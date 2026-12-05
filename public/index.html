@@ -62,7 +62,7 @@ label{display:block;font-weight:600;margin:0 0 6px}
     <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" value="(307) 555-0142">
     <label for="pw" style="margin-top:14px">Password</label>
     <input class="in" id="pw" type="password" autocomplete="current-password" value="preview">
-    <div class="note" style="margin-top:8px">First time? Use the password you were given. You'll pick your own after you sign in.</div>
+    <div class="note" style="margin-top:8px">Forgot your password? Ask RJ or the office.</div>
     <p class="err hide" id="loginErr" role="alert"></p>
     <div class="roles" role="group" aria-label="Preview as role">
       <button type="button" class="rb" data-role="field" aria-pressed="true">Field</button>
@@ -899,7 +899,7 @@ ol.steps li{margin:6px 0}
   <p class="sub">Only these numbers can sign in. The role sets what each person sees. If you remove someone, they're signed out on their next tap.</p>
   <form id="addP" class="ctl hide" style="margin-bottom:18px" autocomplete="off">
     <div class="two"><div><label for="apN">Name</label><input class="in" id="apN"></div><div><label for="apC">Cell number</label><input class="in" id="apC" type="tel" inputmode="tel"></div></div>
-    <div class="two"><div><label for="apR">Role</label><select class="in" id="apR"><option value="field">Field</option><option value="office">Office</option><option value="management">Management</option></select></div><div><label for="apP">Starting password</label><div style="display:flex;gap:6px"><input class="in" id="apP"><button type="button" class="mbtn" id="apG">New</button></div></div></div>
+    <div class="two"><div><label for="apR">Role</label><select class="in" id="apR"><option value="field">Field</option><option value="office">Office</option><option value="management">Management</option></select></div><div><label for="apP">Password (6-digit birthday, MMDDYY)</label><input class="in" id="apP" inputmode="numeric" maxlength="20"></div></div>
     <button class="go" type="submit" style="margin-top:0">Add to invite list</button>
     <p class="note" id="apMsg" role="status" style="margin:0"></p>
   </form>
@@ -1383,18 +1383,19 @@ async function loadPeople(){if(!LIVE)return;$('#addP').classList.remove('hide');
   const {data,error}=await sb.from('profiles').select('id,name,phone,role,must_change_pw').order('name');
   if(error){$('#people').innerHTML='<tbody><tr><td>Couldn\'t load the list.</td></tr></tbody>';return;}
   PEOPLE_LIVE=data;
-  $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th><th></th></tr></thead><tbody>'+data.map(p=>`<tr data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b>${p.must_change_pw?'<br><span class="note" style="margin:0">Hasn\'t set a password yet</span>':''}</td><td style="white-space:nowrap">${esc(fmtPh(p.phone))}</td><td><select class="mini pr" style="text-align:left" aria-label="Role for ${esc(p.name)}">${['field','office','management'].map(r=>`<option value="${r}"${r===p.role?' selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="mbtn pre">Reset password</button> <button class="mbtn prm">Remove</button></td></tr><tr class="pmsg hide" data-for="${esc(p.id)}"><td colspan="4"></td></tr>`).join('')+'</tbody>';}
+  $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th><th></th></tr></thead><tbody>'+data.map(p=>`<tr data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${esc(fmtPh(p.phone))}</td><td><select class="mini pr" style="text-align:left" aria-label="Role for ${esc(p.name)}">${['field','office','management'].map(r=>`<option value="${r}"${r===p.role?' selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="mbtn pre">Change password</button> <button class="mbtn prm">Remove</button></td></tr><tr class="pmsg hide" data-for="${esc(p.id)}"><td colspan="4"></td></tr>`).join('')+'</tbody>';}
 function rowMsg(id,t){const r=document.querySelector(`.pmsg[data-for="${id}"]`);if(!r)return;r.classList.toggle('hide',!t);r.firstElementChild.textContent=t||'';}
-$('#apG').addEventListener('click',()=>{$('#apP').value=newPw();});
 $('#addP').addEventListener('submit',async e=>{e.preventDefault();const m=$('#apMsg');m.textContent='Adding…';
   try{await call({action:'create',name:$('#apN').value,phone:$('#apC').value,role:$('#apR').value,password:$('#apP').value});
-    m.textContent=`Added ${$('#apN').value}. Starting password: ${$('#apP').value}. They'll pick their own after signing in.`;
+    m.textContent=`Added ${$('#apN').value}. They sign in with their cell number and that password.`;
     $('#apN').value='';$('#apC').value='';$('#apP').value='';loadPeople();}catch(x){m.textContent=x.message;}});
 $('#people').addEventListener('change',async e=>{const s=e.target.closest('.pr');if(!s)return;const id=s.closest('tr').dataset.id;
   rowMsg(id,'Saving…');try{await call({action:'role',id,role:s.value});rowMsg(id,'Role updated. It takes effect the next time they open the app.');}catch(x){rowMsg(id,x.message);loadPeople();}});
-$('#people').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id,p=PEOPLE_LIVE.find(x=>x.id===id);if(!p)return;
-  if(b.classList.contains('pre')){const np=newPw();rowMsg(id,'Resetting…');
-    try{await call({action:'reset',id,password:np});rowMsg(id,`New password for ${p.name}: ${np}. They'll pick their own after signing in.`);}catch(x){rowMsg(id,x.message);}}
+$('#people').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id,p=PEOPLE_LIVE.find(x=>x.id===id);if(!p&&!b.classList.contains('psave'))return;
+  if(b.classList.contains('pre')){const r=document.querySelector(`.pmsg[data-for="${id}"]`);r.classList.remove('hide');
+    r.firstElementChild.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label for="np-${esc(id)}" style="margin:0">New password for ${esc(p.name)}</label><input class="in" id="np-${esc(id)}" inputmode="numeric" style="max-width:12em"><button class="mbtn psave">Save</button></div>`;r.querySelector('input').focus();}
+  if(b.classList.contains('psave')){const r=b.closest('.pmsg'),pid=r.dataset.for,pp=PEOPLE_LIVE.find(x=>x.id===pid),v=r.querySelector('input').value.trim();
+    rowMsg(pid,'Saving…');try{await call({action:'reset',id:pid,password:v});rowMsg(pid,`Password changed for ${pp.name}.`);}catch(x){rowMsg(pid,x.message);}}
   if(b.classList.contains('prm')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove';},4000);return;}
     rowMsg(id,'Removing…');try{await call({action:'remove',id});loadPeople();}catch(x){rowMsg(id,x.message);}}});
 /* access check: removed people get signed out on their next tap */
