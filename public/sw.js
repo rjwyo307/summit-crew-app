@@ -29,6 +29,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.hostname.endsWith('supabase.co')) return; // live data only
   if (url.pathname.endsWith('.enc')) return;        // office SOP stays online-only
+  if (url.pathname === '/version.txt') return;      // always ask the server which version is live
 
   // The app page: network first, saved copy when there's no signal.
   if (req.mode === 'navigate' || (url.origin === location.origin && (url.pathname === '/' || url.pathname === '/index.html'))) {

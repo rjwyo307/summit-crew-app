@@ -2025,6 +2025,11 @@ addEventListener('offline',netBar);
 addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();load20s();if(realRole==='office'||realRole==='management')loadSop();if(realRole==='management')loadPeople();});
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+/* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
+const BUILD='20261205184824';let lastVer=0;
+async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<60000)return;lastVer=Date.now();
+  try{const v=(await (await fetch('/version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==BUILD&&!document.querySelector('input:focus,textarea:focus'))location.reload();}catch(x){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck();});addEventListener('online',verCheck);
 for(const id of ['t-local','t-home','t-safe','t-truck','t-com','t-res'])telify($('#'+id));pills(document.querySelector('#app'));
 if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me&&navigator.onLine){forgetMe();me=null;showLogin('Please sign in again.');}});loadMe();}
 else if(LIVE)showLogin('Sign-in couldn\'t load. Check your signal and refresh.');
