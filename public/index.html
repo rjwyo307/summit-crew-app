@@ -101,6 +101,7 @@ nav{display:flex;overflow-x:auto}
 nav button{flex:none;min-height:46px;padding:0 14px;border:0;border-bottom:4px solid transparent;background:none;font-weight:700;cursor:pointer;color:var(--grey);text-transform:uppercase;letter-spacing:.04em;font-size:14px}
 nav button[aria-selected=true]{color:#fff;border-color:#7fa4e0}
 nav button:hover{color:#fff}
+#viewAs{height:36px;padding:0 8px;border:2px solid var(--grey);border-radius:99px;background:#16191f;color:#fff;font-size:14px;font-weight:700}
 .gs{position:relative;padding-block:2px 8px}
 .gs input{width:100%;height:44px;padding:0 12px 0 40px;border:2px solid var(--grey);border-radius:8px;background:#16191f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23acaea9' stroke-width='2.5'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E") 12px center no-repeat;color:#fff}
 .gs input::placeholder{color:#9aa0a8}
@@ -179,6 +180,7 @@ th{font-size:13px;color:var(--mute)}
     <div class="logo" role="img" aria-label="Summit Electrical Solutions"></div>
     <h2>Summit <span>crew app</span></h2>
     <span class="chip" id="who"></span>
+    <select id="viewAs" class="hide" aria-label="View the app as"><option value="management">Management view</option><option value="field">Field view</option><option value="office">Office view</option></select>
     <button class="out" id="signout">Sign out</button>
   </div>
   <div class="wrap gs"><label for="gq" class="hide">Search the whole app</label><input id="gq" type="search" placeholder="Search the whole app" autocomplete="off"><div id="gr" class="hide" role="listbox"></div></div>
@@ -980,7 +982,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
 const r1=v=>Math.round(v*10)/10;
 const inch=v=>{const w=Math.floor(v+1e-9),f=Math.round((v-w)*16);const fr=f===0?'':f===16?'':(()=>{let n=f,d=16;while(n%2===0&&d>1){n/=2;d/=2;}return n+'/'+d;})();const W=f===16?w+1:w;return (W||!fr?W:'')+(fr?(W?' ':'')+fr:'')+'"';};
-let role='field';
+let role='field',realRole=null;
 const LIVE=/(\.pages\.dev|seswyo\.com)$/.test(location.hostname);
 const sb=LIVE&&window.supabase?window.supabase.createClient('https://pnniomxkwbihakwatlmw.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBubmlvbXhrd2JpaGFrd2F0bG13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzU0OTUsImV4cCI6MjExMjA1MTQ5NX0.4jOHO8rLBNwYRFDzvFB0gRbj5AJ7p61xfIMloJsjv58',{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let me=null;
@@ -990,7 +992,7 @@ async function loadMe(){const {data:{session}}=await sb.auth.getSession();if(!se
   const {data,error}=await sb.from('profiles').select('id,name,role,must_change_pw').eq('id',session.user.id).maybeSingle();
   if(error)return showLogin('Couldn\'t reach the server. Check your signal and try again.');
   if(!data){await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
-  me=data;role=data.role;
+  me=data;role=data.role;realRole=data.role;
   if(data.must_change_pw){$('#login').classList.add('hide');$('#app').classList.add('hide');$('#pwset').classList.remove('hide');return;}
   $('#pwset').classList.add('hide');enter();}
 if(LIVE){$('.roles').classList.add('hide');$('#previewNote').classList.add('hide');$('#phone').value='';$('#pw').value='';$('#login').classList.add('hide');}
@@ -1348,6 +1350,7 @@ function enter(){
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
+  const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
   if(role!=='field')loadSop();if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
@@ -1410,13 +1413,14 @@ $('#gr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   $('#gr').classList.add('hide');$('#gq').blur();show(h.tab);const el=h.go();
   if(el){const hd=document.querySelector('header').offsetHeight;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-hd-12,behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}});
 $('#sopList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
+$('#viewAs').addEventListener('change',e=>{role=e.target.value;enter();});
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
 for(const a of document.querySelectorAll('.jump a'))a.addEventListener('click',e=>{e.preventDefault();const t=$(a.getAttribute('href'));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});});
 document.querySelector('.roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;role=b.dataset.role;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);});
 /* ---------- live login (Supabase) ---------- */
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();
-  if(!LIVE){enter();return;}
+  if(!LIVE){realRole=role;enter();return;}
   const em=toEmail($('#phone').value);if(!em)return showLogin('Enter your 10-digit cell number.');
   const b=$('#loginForm .go');b.disabled=true;b.textContent='Signing in…';
   const {error}=await sb.auth.signInWithPassword({email:em,password:$('#pw').value});
@@ -1472,7 +1476,7 @@ async function checkAccess(){if(!LIVE||!me||Date.now()-lastCheck<5000)return;las
   const {data,error}=await sb.from('profiles').select('role').eq('id',me.id).maybeSingle();
   if(error&&!/fetch|network/i.test(error.message||'')){await sb.auth.signOut();me=null;return showLogin('Please sign in again.');}
   if(!error&&!data){await sb.auth.signOut();me=null;return showLogin('Your access to this app was removed.');}
-  if(data&&data.role!==role){role=data.role;enter();}}
+  if(data&&data.role!==realRole){realRole=data.role;role=data.role;enter();}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkAccess();});
 if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;showLogin('Please sign in again.');}});loadMe();}
 else if(LIVE)showLogin('Sign-in couldn\'t load. Check your signal and refresh.');
