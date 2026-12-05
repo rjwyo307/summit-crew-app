@@ -306,6 +306,108 @@ th{font-size:13px;color:var(--mute)}
   </div>
 </section>
 
+<section class="tab" id="t-com" data-roles="field estimator management">
+  <h1>Commercial</h1>
+  <p class="sub">Rules that come up on commercial jobs, from the 2023 NEC. Gillette city limits enforce the 2026 NEC, so check section numbers there.</p>
+  <div class="jump">
+    <a href="#c-gfci">GFCI</a><a href="#c-kit">Kitchens</a><a href="#c-afci">AFCI and TR</a><a href="#c-rec">Required outlets</a><a href="#c-load">Load numbers</a><a href="#c-wm">Wiring methods</a><a href="#c-lab">Labels</a><a href="#c-svc">Services and gear</a>
+  </div>
+
+  <div class="rs" id="c-gfci"><h2>GFCI in commercial (210.8(B))</h2>
+    <p style="margin:0 0 8px;max-width:70ch">GFCI applies to receptacles up to 150 V to ground: 50 A or less single-phase, and 100 A or less three-phase.</p>
+    <div class="scroll"><table class="txt stack"><thead><tr><th>Location</th><th>Notes</th></tr></thead><tbody>
+      <tr><td data-l="Location"><b>Bathrooms</b></td><td data-l="Notes">All receptacles.</td></tr>
+      <tr><td data-l="Location"><b>Kitchens and food prep areas</b></td><td data-l="Notes">Any area with a sink and permanent provisions for food prep or cooking. Includes break rooms. See Kitchens below.</td></tr>
+      <tr><td data-l="Location"><b>Rooftops</b></td><td data-l="Notes">All receptacles, including the HVAC service receptacle.</td></tr>
+      <tr><td data-l="Location"><b>Outdoors</b></td><td data-l="Notes">All receptacles.</td></tr>
+      <tr><td data-l="Location"><b>Within 6 ft of a sink</b></td><td data-l="Notes">Measured from the top inside edge of the bowl.</td></tr>
+      <tr><td data-l="Location"><b>Within 6 ft of a tub or shower</b></td><td data-l="Notes">Measured from the outside edge.</td></tr>
+      <tr><td data-l="Location"><b>Indoor damp or wet locations</b></td><td data-l="Notes">Wash-down areas, car washes and similar.</td></tr>
+      <tr><td data-l="Location"><b>Locker rooms with showers</b></td><td data-l="Notes">All receptacles.</td></tr>
+      <tr><td data-l="Location"><b>Garages, service bays, accessory buildings</b></td><td data-l="Notes">Not vehicle showrooms or exhibition halls.</td></tr>
+      <tr><td data-l="Location"><b>Crawl spaces and unfinished basements</b></td><td data-l="Notes">At or below grade.</td></tr>
+      <tr><td data-l="Location"><b>Laundry areas</b></td><td data-l="Notes">All receptacles.</td></tr>
+      <tr><td data-l="Location"><b>Aquariums, bait wells and similar</b></td><td data-l="Notes">All receptacles.</td></tr>
+    </tbody></table></div>
+    <ul style="margin-top:12px">
+      <li><b>Equipment that needs GFCI even when hardwired</b> (422.5(A)): vending machines, drinking water coolers and bottle-fill stations, automotive vacuums, tire inflation machines, cord-and-plug pressure washers, sump pumps and dishwashers.</li>
+      <li><b>HVAC service receptacles</b> also need GFCI (210.8(E)).</li>
+    </ul>
+  </div>
+
+  <div class="rs" id="c-kit"><h2>Commercial kitchens</h2>
+    <ul>
+      <li>Every receptacle in the kitchen needs GFCI, including 208 V and 240 V receptacles for cord-connected equipment like fryers, ovens and mixers, up to the amp limits above.</li>
+      <li>Hardwired cooking equipment isn't covered by 210.8(B), which is about receptacles. Dishwashers and the other appliances in the 422.5 list are the exception.</li>
+      <li>Big equipment can nuisance-trip a standard 5 mA GFCI. Check the equipment's instructions, and ask the inspector before swapping to anything else.</li>
+      <li>Walk-in coolers and freezers: get the disconnect, receptacle and light requirements from the box manufacturer and the mechanical contractor before rough-in.</li>
+      <li>Hood lights and fans usually come pre-wired with the hood. Get the hood electrical schedule early.</li>
+      <li>Break rooms with a sink and a microwave or coffee maker count as food prep areas, so GFCI them.</li>
+    </ul>
+  </div>
+
+  <div class="rs" id="c-afci"><h2>AFCI and tamper-resistant</h2>
+    <ul>
+      <li><b>AFCI:</b> not required in regular commercial spaces. It is required in dormitory units (210.12(B)) and in hotel and motel guest rooms (210.12(C)).</li>
+      <li><b>Tamper-resistant receptacles</b> (406.12): required in child care, preschools and schools; clinic, medical and dental waiting rooms and corridors; bus and airport waiting areas; gyms, skating rinks and auditoriums; places of worship; dormitories; assisted living; and hotel guest rooms.</li>
+      <li><b>Wet locations:</b> 15 and 20 A receptacles need weather-resistant devices and extra-duty in-use covers (406.9).</li>
+    </ul>
+  </div>
+
+  <div class="rs" id="c-rec"><h2>Required outlets</h2>
+    <ul>
+      <li><b>HVAC service receptacle</b> within 25 ft of the equipment, on the same level, including rooftops (210.63).</li>
+      <li><b>Electrical rooms:</b> a receptacle within 50 ft of indoor service equipment (210.64).</li>
+      <li><b>Sign outlet</b> at each entrance for pedestrians, on a 20 A circuit with no other outlets (600.5). The sign needs a disconnect within sight (600.6).</li>
+      <li><b>Show windows:</b> one receptacle for every 12 ft of window, within 18 in of the top of the window (210.62).</li>
+      <li><b>Equipment disconnects:</b> A/C within sight of the unit (440.14). Motors within sight of the motor and the controller (430.102). Disconnects for appliances (422.31). Lockable disconnects have to stay lockable with the cover open or closed (110.25).</li>
+    </ul>
+  </div>
+
+  <div class="rs" id="c-load"><h2>Load calculation numbers</h2>
+    <ul>
+      <li><b>General receptacles:</b> 180 VA per yoke, whether single or duplex (220.14(I)). Count the first 10 kVA at 100% and the rest at 50% (220.44).</li>
+      <li><b>Multioutlet assembly</b> (plugmold): 180 VA per 5 ft, or per 1 ft where lots of things plug in at once (220.14(H)).</li>
+      <li><b>Show windows:</b> 200 VA per linear foot (220.14(G)).</li>
+      <li><b>Sign outlet:</b> 1,200 VA minimum (220.14(F)).</li>
+      <li><b>General lighting:</b> from the VA per square foot table for the occupancy type, and counted as continuous at 125% (220.12).</li>
+      <li><b>Continuous loads</b> (3 hours or more): wire and breaker at 125% (210.19, 210.20, 215.2).</li>
+    </ul>
+  </div>
+
+  <div class="rs" id="c-wm"><h2>Wiring methods</h2>
+    <ul>
+      <li><b>NM (Romex)</b> is only allowed in Type III, IV and V construction, concealed or protected. It's not allowed in Type I or II buildings, and not exposed where it can get damaged (334.10, 334.12). Check the construction type on the plans.</li>
+      <li><b>Above ceilings:</b> nothing gets supported by the ceiling grid or its wires. Add independent support wires, identified and tied off at both ends (300.11).</li>
+      <li><b>Plenums</b> (air-handling ceilings): use EMT, rigid, MC without a plastic jacket, or plenum-rated cable (300.22(C)). No standard NM or PVC.</li>
+      <li><b>Fire-rated walls and ceilings:</b> seal every penetration with a listed firestop system, and keep box spacing per the wall's listing (300.21).</li>
+      <li><b>Rooftop raceways:</b> keep them at least ⅞ in off the roof on supports, or apply the temperature adder (310.15(B)(2)).</li>
+      <li><b>Strapping:</b> see Strapping and securing on the Code tab.</li>
+    </ul>
+  </div>
+
+  <div class="rs" id="c-lab"><h2>Labels and markings</h2>
+    <ul>
+      <li><b>Arc flash warning</b> on switchboards, panelboards and similar gear that might be worked on energized (110.16).</li>
+      <li><b>Available fault current</b> marked on the service equipment, with the date it was calculated (110.24).</li>
+      <li><b>Panel source:</b> mark every panel with where it's fed from (408.4(B)).</li>
+      <li><b>Panel directory:</b> label each circuit clearly and specifically (408.4(A)). Field-applied labels have to be durable, not handwritten tape (110.21(B)).</li>
+      <li><b>Disconnects:</b> label each one with what it serves (110.22).</li>
+    </ul>
+  </div>
+
+  <div class="rs" id="c-svc"><h2>Services and gear</h2>
+    <ul>
+      <li><b>Working space:</b> see the Safety tab. Gear rated 800 A or more needs outward-swinging doors with panic hardware within 25 ft (110.26(C)(3)).</li>
+      <li><b>Service disconnects:</b> up to six per service, grouped and marked (230.71, 230.72).</li>
+      <li><b>Ground-fault protection of equipment:</b> required on solidly grounded wye services over 150 V to ground and 1000 A or more, such as 480Y/277 V (230.95).</li>
+      <li><b>Multi-tenant buildings:</b> each tenant needs access to their own breakers (240.24(B)).</li>
+      <li><b>Plans over 400 A</b> in Gillette need a Wyoming PE stamp (see the Local tab).</li>
+      <li><b>Emergency and exit lighting:</b> come from the building and fire codes. Battery units generally need 90 minutes. Confirm the layout on the plans.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="tab" id="t-calc" data-roles="field estimator management">
   <h1>Calculators</h1>
   <div class="tools" id="calcPick">
@@ -1393,7 +1495,7 @@ const PEOPLE=[['Sample Tech','(307) 555-0142','Field'],['Sample Apprentice','(30
 $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th></tr></thead><tbody>'+PEOPLE.map(p=>`<tr><td>${p[0]}</td><td style="white-space:nowrap">${p[1]}</td><td>${p[2]}</td></tr>`).join('')+'</tbody>';
 
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-res','Residential'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-truck','Truck policy'],['t-admin','Invite list']];
+const TABS=[['t-home','Home'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-truck','Truck policy'],['t-admin','Invite list']];
 function show(id){if(LIVE)checkAccess();if(id==='t-sop')setTimeout(()=>{sopFit();},50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);window.scrollTo(0,0);}
 const SUBS=['t-duties','t-appr','t-jman','t-sop','t-truck'],CHILD=['t-appr','t-jman'];
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.'};
