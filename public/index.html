@@ -1210,7 +1210,7 @@ ol.steps li{margin:6px 0}
   #more .grid button{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 12px;border:2px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:700 16px/1.2 Barlow,sans-serif;text-align:left;cursor:pointer}
   #more .grid button svg{width:24px;height:24px;flex:none;color:var(--blue)}
   #more .grid button[aria-current=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--bg))}
-  #more .foot{margin-top:14px;display:flex;justify-content:center}
+  #more .foot{margin-top:14px;display:flex;justify-content:center;gap:28px}
   #more .foot .out{display:block;color:var(--mute)}
   /* chip rows swipe sideways instead of stacking */
   #cCat,#calcPick .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
@@ -1832,7 +1832,7 @@ const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const SHORT={'t-home':'Home','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
 const PRI=['t-home','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
-{const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
+{const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
 function buildBnav(navl){NAVL=navl;const ids=navl.map(([t])=>t);BOT=PRI.filter(t=>ids.includes(t)).slice(0,4);
   $('#bnav').innerHTML=BOT.map(t=>`<button type="button" data-t="${t}">${icon(t)}<span>${SHORT[t]||t}</span></button>`).join('')+`<button type="button" data-t="more">${icon('more')}<span>More</span></button>`;
   $('#more .grid').innerHTML=navl.map(([t,n])=>`<button type="button" data-t="${t}">${icon(t)}<span>${esc(n)}</span></button>`).join('');}
@@ -1840,6 +1840,7 @@ function markBnav(nav){for(const b of $('#bnav').children)b.setAttribute('aria-s
 $('#bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='more'){$('#more').classList.remove('hide');return;}show(b.dataset.t);});
 $('#more').addEventListener('click',e=>{if(e.target===$('#more')||e.target.closest('.x')){$('#more').classList.add('hide');return;}const b=e.target.closest('.grid button');if(b){$('#more').classList.add('hide');show(b.dataset.t);}});
 $('#signout2').addEventListener('click',()=>{$('#more').classList.add('hide');$('#signout').click();});
+$('#refresh2').addEventListener('click',()=>location.reload());
 function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('a,script,style,input,textarea,select,svg,button,#people')?NodeFilter.FILTER_REJECT:(re.lastIndex=0,re.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP)});
   const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
@@ -2028,10 +2029,10 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261205185352';let lastVer=0;
-async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<60000)return;lastVer=Date.now();
+const BUILD='20261205185714';let lastVer=0;
+async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const v=(await (await fetch('/version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==BUILD&&!document.querySelector('input:focus,textarea:focus'))location.reload();}catch(x){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck();});addEventListener('online',verCheck);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck();});addEventListener('online',verCheck);addEventListener('pageshow',e=>{if(e.persisted)verCheck();});addEventListener('focus',verCheck);
 for(const id of ['t-local','t-home','t-safe','t-truck','t-com','t-res'])telify($('#'+id));pills(document.querySelector('#app'));
 if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me&&navigator.onLine){forgetMe();me=null;showLogin('Please sign in again.');}});loadMe();}
 else if(LIVE)showLogin('Sign-in couldn\'t load. Check your signal and refresh.');
