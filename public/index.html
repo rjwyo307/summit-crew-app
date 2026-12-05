@@ -231,6 +231,7 @@ th{font-size:13px;color:var(--mute)}
 .t20 .scroll table{width:100%}.t20 p{margin:4px 0}
 .res{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:700;font-size:13px}.res.hit{background:#d7efd9;color:#1d5e26}.res.partial{background:#fff1c2;color:#7a5600}.res.miss{background:#f6d4d4;color:#8a1f1f}
 .leader{margin-top:18px}
+.t20 .hl{margin:6px 0 0;padding-left:20px}.t20 .hl li{margin:6px 0}
 .t20 td,.t20 th{text-align:left}
 </style>
 <section class="tab" id="t-home" data-roles="field office estimator management">
@@ -1770,6 +1771,7 @@ const fmtD=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return `${+m}/${+dd}/
 const resTag=r=>{const k=String(r||'').toLowerCase();return k?`<span class="res ${/hit/.test(k)?'hit':/part/.test(k)?'partial':'miss'}">${esc(r)}</span>`:'';};
 const tbl=(head,rows)=>rows&&rows.length?`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
 function t20Detail(t){const r=t.recap||{},L=esc(r.leader_name||'RJ'),n=T20N[t.id];let h='<div class="t20">';
+  if(r.kind==='note'){if(r.highlights&&r.highlights.length)h+=`<ul class="hl">${r.highlights.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;if(r.next_steps&&r.next_steps.length)h+=`<h4>Next steps</h4><ul class="hl">${r.next_steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
   if(r.last_goals&&r.last_goals.length)h+='<h4>Last time\'s goals</h4>'+tbl(['Goal','Result','Note'],r.last_goals.map(g=>[esc(g.goal),resTag(g.result),esc(g.note||'')]));
   if(r.wins&&r.wins.length)h+='<h4>Wins</h4>'+tbl(['Win','What you did','What it did'],r.wins.map(w=>[esc(w.win),esc(w.did||''),esc(w.impact||'')]));
   if(r.focus&&(r.focus.challenge||r.focus.plan))h+=`<h4>Focus</h4><p><b>The real challenge:</b> ${esc(r.focus.challenge||'')}</p><p><b>What's in your control:</b> ${esc(r.focus.control||'')}</p><p><b>Your plan:</b> ${esc(r.focus.plan||'')}</p>`;
@@ -1788,9 +1790,9 @@ function t20Render(){const box=$('#t20Body'),uid=LIVE&&me?me.id:'me';
   else t20Sel=uid;
   const list=T20.filter(t=>t.person_id===t20Sel).sort((a,b)=>b.meeting_date.localeCompare(a.meeting_date));
   if(!list.length){box.innerHTML='<div class="empty">No 20s yet. After your next 20, your goals and notes show up here.</div>';return;}
-  const cur=list[0],g=(cur.recap||{}).goals||[],self=t20Sel===uid;
-  let h=`<div class="t20goals"><h2>${self?'Your goals':'Their goals'} until the next 20</h2><span class="sample" style="margin:0">Set ${fmtD(cur.meeting_date)}${cur.next_date?' · Next 20: '+fmtD(cur.next_date):''}</span>${g.length?`<ol>${g.map(x=>`<li>${esc(x.goal)}${x.by||x.how?`<span>${esc([x.by,x.how].filter(Boolean).join(' · '))}</span>`:''}</li>`).join('')}</ol>`:'<p>No goals recorded.</p>'}${(cur.recap||{}).coaching&&cur.recap.coaching.commit?`<p style="margin-top:8px"><b>${esc(cur.recap.leader_name||'RJ')} is doing:</b> ${esc(cur.recap.coaching.commit)}</p>`:''}</div><h2>Past 20s</h2>`;
-  h+=list.map((t,i)=>`<div class="item ci${i===0?' open':''}"><button type="button" class="cbtn t20b" aria-expanded="${i===0}"><span class="cat">${esc(t.golden_lane||'The 20')}</span><h3>${fmtD(t.meeting_date)}</h3><span class="pg">${((t.recap||{}).goals||[]).length} goals</span></button><div class="cbody"${i===0?'':' hidden'}>${t20Detail(t)}</div></div>`).join('');
+  const cur=list.find(t=>((t.recap||{}).goals||[]).length)||list[0],g=(cur.recap||{}).goals||[],self=t20Sel===uid;
+  let h=!g.length?'<h2>Past meetings</h2>':`<div class="t20goals"><h2>${self?'Your goals':'Their goals'} until the next 20</h2><span class="sample" style="margin:0">Set ${fmtD(cur.meeting_date)}${cur.next_date?' · Next 20: '+fmtD(cur.next_date):''}</span>${g.length?`<ol>${g.map(x=>`<li>${esc(x.goal)}${x.by||x.how?`<span>${esc([x.by,x.how].filter(Boolean).join(' · '))}</span>`:''}</li>`).join('')}</ol>`:'<p>No goals recorded.</p>'}${(cur.recap||{}).coaching&&cur.recap.coaching.commit?`<p style="margin-top:8px"><b>${esc(cur.recap.leader_name||'RJ')} is doing:</b> ${esc(cur.recap.coaching.commit)}</p>`:''}</div><h2>Past 20s</h2>`;
+  h+=list.map((t,i)=>`<div class="item ci${i===0?' open':''}"><button type="button" class="cbtn t20b" aria-expanded="${i===0}"><span class="cat">${(t.recap||{}).kind==='note'?'Meeting notes':esc(t.golden_lane||'The 20')}</span><h3>${(t.recap||{}).kind==='note'&&t.recap.title?esc(t.recap.title)+' · ':''}${fmtD(t.meeting_date)}</h3><span class="pg">${(t.recap||{}).kind==='note'?'':((t.recap||{}).goals||[]).length+' goals'}</span></button><div class="cbody"${i===0?'':' hidden'}>${t20Detail(t)}</div></div>`).join('');
   box.innerHTML=h;}
 $('#t20Body').addEventListener('click',e=>{const b=e.target.closest('.t20b');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');it.classList.toggle('open',op);b.setAttribute('aria-expanded',op);it.querySelector('.cbody').hidden=!op;});
 $('#t20Sel').addEventListener('change',e=>{t20Sel=e.target.value;t20Render();});
