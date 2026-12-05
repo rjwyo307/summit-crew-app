@@ -5,6 +5,7 @@ Keep your own copy of this in your app's repo in the same format, so the two sho
 
 ## 2026-12-05
 - **Three more encrypted office SOPs.** Daily office routine, Intake calls, and Quote fee invoices, each its own card under SOPs for office and management only. Same encryption as the invoice SOP: one `.enc` file and one `doc_keys` row per SOP (`off-02`, `off-04`, `off-05`). Links inside a page jump to another SOP tab (`href="#go:t-off2"`), and the whole-app search finds text inside them. Your kit has the tabs but not Summit's `.enc` files: encrypt your own pages with `tools/encrypt_doc.py`, or delete the three entries from `TABS`, `SUBS` and `XSOP`. Files: public/index.html (`XSOP`, `loadX`, `indexX`).
+- **Office SOP updates (Summit content only).** Answered open questions in OFF-02, OFF-04 and OFF-05; re-encrypted with the same keys. No code change.
 - **Search inside SOP pages fixed.** Search now indexes the encrypted SOP pages once they load (it was only checking top-row tabs). Files: public/index.html.
 - **Auto-refresh on reopen.** Every time the app comes back on screen with signal, it compares the live page's fingerprint (ETag) and `version.txt` and reloads if anything changed. A **Refresh app** button is in More. Files: public/index.html (`verCheck`, `pageTag`), public/_headers, public/sw.js.
 - **Removed people stay locked out.** Only a lost connection can open the saved offline copy. A rejected or deleted login erases the saved copy and shows sign-in. Files: public/index.html (`netErr`, `loadMe`).
