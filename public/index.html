@@ -2029,9 +2029,16 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261205185714';let lastVer=0;
+const BUILD='20261205185734';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
-  try{const v=(await (await fetch('/version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==BUILD&&!document.querySelector('input:focus,textarea:focus'))location.reload();}catch(x){}}
+  try{const typing=document.querySelector('input:focus,textarea:focus');
+    const v=(await (await fetch('/version.txt',{cache:'no-store'})).text()).trim();
+    const tag=await pageTag();const changed=(v&&v!==BUILD)||(tag&&baseTag&&tag!==baseTag);
+    if(changed&&!typing)location.reload();}catch(x){}}
+/* the live page's fingerprint when this copy loaded; any later change on the server means a new version */
+let baseTag=null;
+async function pageTag(){try{const r=await fetch('/',{method:'HEAD',cache:'no-store'});return r.headers.get('etag')||r.headers.get('last-modified');}catch(x){return null;}}
+if(LIVE)pageTag().then(t=>{baseTag=t;});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck();});addEventListener('online',verCheck);addEventListener('pageshow',e=>{if(e.persisted)verCheck();});addEventListener('focus',verCheck);
 for(const id of ['t-local','t-home','t-safe','t-truck','t-com','t-res'])telify($('#'+id));pills(document.querySelector('#app'));
 if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me&&navigator.onLine){forgetMe();me=null;showLogin('Please sign in again.');}});loadMe();}
