@@ -853,6 +853,9 @@ th{font-size:13px;color:var(--mute)}
 .askA .srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .askA .srcs button{min-height:36px;padding:0 10px;border:2px solid var(--blue);border-radius:99px;background:var(--bg);color:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .askA .note{margin-top:8px}
+.srcTag{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.srcTag.app{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--red)}
+.srcTag.gen{background:#fff1c2;color:#6b4e00}
 :root[data-theme=dark] .ask{border-color:var(--grey)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ask{border-color:var(--grey)}}
 
@@ -905,7 +908,7 @@ ol.steps li{margin:6px 0}
   <h1>Code sections</h1>
   <p class="sub">The code rules we look up most, written in plain language with the article to check. Written from the 2023 NEC. Gillette city limits enforce the 2026 NEC, so check section numbers there. See the Local tab.</p>
   <form class="ask" id="askF" autocomplete="off">
-    <label for="askQ">Ask a code question</label>
+    <label for="askQ">Ask any code question</label>
     <div class="askrow"><input class="in" id="askQ" placeholder="How deep does PVC go under a driveway?" maxlength="600"><button class="go askb" type="submit">Ask</button></div>
     <div id="askA" class="askA hide" aria-live="polite"></div>
   </form>
@@ -1654,13 +1657,15 @@ function buildCtx(){if(askCtx)return askCtx;const n=t=>t.replace(/\s+/g,' ').tri
   const g=document.createElement('div');g.innerHTML=GB();parts.push('## Grounding and bonding details\n'+n(g.textContent));
   for(const id of ['t-res','t-com','t-local'])parts.push(`## ${$('#'+id+' h1').textContent} tab\n`+n($('#'+id).textContent));
   return askCtx=parts.join('\n\n');}
-function showAnswer(txt){const box=$('#askA');let src=[];const lines=txt.split('\n').filter(l=>{if(/^sections:/i.test(l.trim())){src=l.replace(/^\s*sections:\s*/i,'').split('|').map(x=>x.trim()).filter(Boolean);return false;}return true;});
+function showAnswer(txt){const box=$('#askA');let src=[],origin=[];const lines=txt.split('\n').filter(l=>{const t=l.trim();if(/^sections:/i.test(t)){src=t.replace(/^sections:\s*/i,'').split('|').map(x=>x.trim()).filter(Boolean);return false;}if(/^source:/i.test(t)){origin.push(t.replace(/^source:\s*/i,''));return false;}return true;});
   let html='',inList=false;for(const l of lines){const t=l.trim();if(!t){if(inList){html+='</ul>';inList=false;}continue;}
     if(/^[-•*]\s+/.test(t)){if(!inList){html+='<ul>';inList=true;}html+='<li>'+esc(t.replace(/^[-•*]\s+/,''))+'</li>';}else{if(inList){html+='</ul>';inList=false;}html+='<p>'+esc(t)+'</p>';}}
   if(inList)html+='</ul>';
   const known=src.filter(t=>CODE.some(x=>x.t===t));
   if(known.length)html+='<div class="lbl">Open the section</div><div class="srcs">'+known.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')+'</div>';
-  html+='<p class="note">Answers come from the app\'s code sections. Double-check anything that matters in the code book.</p>';
+  const gen=origin.some(o=>/general/i.test(o));
+  html=(origin.length?`<div class="srcTag ${gen?'gen':'app'}">${gen?'From general NEC knowledge: verify in the code book':'From the Summit app'}</div>`:'')+html;
+  html+='<p class="note">Always confirm anything that matters in the code book or with RJ.</p>';
   box.innerHTML=html;box.classList.remove('hide');}
 $('#askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('#askQ').value.trim(),box=$('#askA');if(q.length<3)return;
   box.classList.remove('hide');
