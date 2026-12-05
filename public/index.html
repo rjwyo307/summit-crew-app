@@ -225,6 +225,13 @@ th{font-size:13px;color:var(--mute)}
 .quick button:hover{background:var(--panel)}
 :root[data-theme=dark] .quick button{border-color:var(--grey)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .quick button{border-color:var(--grey)}}
+.t20goals{border:3px solid var(--blue);border-radius:8px;padding:12px 14px;margin:0 0 18px}
+.t20goals h2{margin:0 0 4px}.t20goals ol{margin:8px 0 0;padding-left:22px}.t20goals li{margin:6px 0;font-weight:700}.t20goals li span{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.t20 h4{font:400 20px Staatliches,Impact,sans-serif;letter-spacing:.02em;margin:16px 0 6px}
+.t20 .scroll table{width:100%}.t20 p{margin:4px 0}
+.res{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:700;font-size:13px}.res.hit{background:#d7efd9;color:#1d5e26}.res.partial{background:#fff1c2;color:#7a5600}.res.miss{background:#f6d4d4;color:#8a1f1f}
+.leader{margin-top:18px}
+.t20 td,.t20 th{text-align:left}
 </style>
 <section class="tab" id="t-home" data-roles="field office estimator management">
   <div class="hero">
@@ -238,6 +245,12 @@ th{font-size:13px;color:var(--mute)}
   <div class="quick" id="quick"></div>
 </section>
 
+<section class="tab" id="t-20s" data-roles="field office estimator management">
+  <h1>The 20</h1>
+  <p class="sub">Your goals, wins and notes from each 20. Only you and the person who ran your 20 can see these.</p>
+  <div id="t20Pick" class="hide" style="margin:0 0 16px"><label for="t20Sel">Whose 20s</label><select class="in" id="t20Sel" style="max-width:22em"></select></div>
+  <div id="t20Body"><p class="sample">Loading…</p></div>
+</section>
 <section class="tab" id="t-res" data-roles="field estimator management">
   <h1>Residential</h1>
   <p class="sub">House rough-in and trim rules in one place. Written from the 2023 NEC and 2021 IRC. Gillette city limits enforce the 2026 NEC and 2024 IRC, so check section numbers there. See the Local tab.</p>
@@ -1189,7 +1202,7 @@ function showLogin(msg){$('#app').classList.add('hide');$('#pwset').classList.ad
 const ME_KEY='crew.me';
 const saveMe=d=>{try{localStorage.setItem(ME_KEY,JSON.stringify(d));}catch(x){}};
 const savedMe=()=>{try{return JSON.parse(localStorage.getItem(ME_KEY)||'null');}catch(x){return null;}};
-const forgetMe=()=>{try{localStorage.removeItem(ME_KEY);}catch(x){}};
+const forgetMe=()=>{try{localStorage.removeItem(ME_KEY);localStorage.removeItem('crew.20s');}catch(x){}};
 let offlineEntry=false;
 function enterSaved(){const d=savedMe();if(!d)return false;me=d;role=d.role;realRole=d.role;offlineEntry=true;$('#pwset').classList.add('hide');enter();return true;}
 async function loadMe(){let session=null,serr=null;
@@ -1693,8 +1706,57 @@ $('#hbq').addEventListener('input',hb);$('#cq').addEventListener('input',cd);
 const PEOPLE=[['Sample Tech','(307) 555-0142','Field'],['Sample Apprentice','(307) 555-0167','Field'],['Sample Office','(307) 555-0118','Office'],['Sample Manager','(307) 555-0103','Management']];
 $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th></tr></thead><tbody>'+PEOPLE.map(p=>`<tr><td>${p[0]}</td><td style="white-space:nowrap">${p[1]}</td><td>${p[2]}</td></tr>`).join('')+'</tbody>';
 
+
+/* ---------- The 20: per-person recaps (and the leader's private notes) ---------- */
+const T20_KEY='crew.20s';let T20=[],T20N={},t20Sel=null;
+const SAMPLE20=[{id:'s1',person_id:'me',leader_id:'lead',meeting_date:'2026-11-09',next_date:'2026-11-23',golden_lane:'Skill Development',person:'Sample Tech',
+  recap:{leader_name:'RJ',last_goals:[{goal:'Close out the shop panel punch list',result:'Hit',note:'Done a day early'},{goal:'Clock in/out on every job',result:'Partial',note:'Missed two jobs Friday'},{goal:'Read the GFCI changes',result:'Miss',note:'Rolled to this week'}],
+  wins:[{win:'Service upgrade passed inspection first try',did:'Walked the job against the checklist',impact:'No re-trip; 5-star review naming you'}],
+  focus:{challenge:'Getting pulled off jobs mid-day for service calls',control:'Leaving a job restart-ready',plan:'Two-minute stop-notes in Jobber when pulled'},
+  kpis:[{kpi:'Billable hours',target:'80%',actual:'74%',status:'Below',trend:'Up from 70%'}],
+  goals:[{goal:'Stop-notes every time I get pulled off a job',by:'All week',how:'Notes show in Jobber'},{goal:'Clock every job, no misses',by:'Friday',how:'Timesheet at 100%'},{goal:'Explain one GFCI change to the crew',by:'Monday meeting',how:'Covered at the meeting'}],
+  coaching:{guidance:'Ask "is this urgent today?" before leaving a job for a call.',commit:'Talk to dispatch about batching service calls to afternoons.'},golden10:'Wants to work toward running his own crew.'}}];
+const fmtD=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return `${+m}/${+dd}/${y}`;};
+const resTag=r=>{const k=String(r||'').toLowerCase();return k?`<span class="res ${/hit/.test(k)?'hit':/part/.test(k)?'partial':'miss'}">${esc(r)}</span>`:'';};
+const tbl=(head,rows)=>rows&&rows.length?`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+function t20Detail(t){const r=t.recap||{},L=esc(r.leader_name||'RJ'),n=T20N[t.id];let h='<div class="t20">';
+  if(r.last_goals&&r.last_goals.length)h+='<h4>Last time\'s goals</h4>'+tbl(['Goal','Result','Note'],r.last_goals.map(g=>[esc(g.goal),resTag(g.result),esc(g.note||'')]));
+  if(r.wins&&r.wins.length)h+='<h4>Wins</h4>'+tbl(['Win','What you did','What it did'],r.wins.map(w=>[esc(w.win),esc(w.did||''),esc(w.impact||'')]));
+  if(r.focus&&(r.focus.challenge||r.focus.plan))h+=`<h4>Focus</h4><p><b>The real challenge:</b> ${esc(r.focus.challenge||'')}</p><p><b>What's in your control:</b> ${esc(r.focus.control||'')}</p><p><b>Your plan:</b> ${esc(r.focus.plan||'')}</p>`;
+  if(r.kpis&&r.kpis.length)h+='<h4>Numbers</h4>'+tbl(['KPI','Target','Actual','Status','Trend'],r.kpis.map(k=>[esc(k.kpi),esc(k.target||''),esc(k.actual||''),esc(k.status||''),esc(k.trend||'')]));
+  if(r.goals&&r.goals.length)h+='<h4>Goals set</h4>'+tbl(['Goal','By when','How we\'ll know'],r.goals.map(g=>[esc(g.goal),esc(g.by||''),esc(g.how||'')]));
+  if(r.coaching&&(r.coaching.guidance||r.coaching.commit))h+=`<h4>Coaching and support</h4>${r.coaching.guidance?`<p><b>Guidance:</b> ${esc(r.coaching.guidance)}</p>`:''}${r.coaching.commit?`<p><b>What ${L} is doing for you:</b> ${esc(r.coaching.commit)}</p>`:''}`;
+  if(r.golden10)h+=`<h4>Golden 10${t.golden_lane?': '+esc(t.golden_lane):''}</h4><p>${esc(r.golden10)}</p>`;
+  if(n){const N=n.notes||{};h+=`<div class="alert leader"><h3>Leader notes: only you can see these</h3>${[['Corrections and feedback','corrections'],['Private Golden 10 notes','private_g10'],['Trends and flags','trends'],['Your follow-ups','followups'],['Golden 10 lane next time','next_lane']].filter(([,k])=>N[k]).map(([l,k])=>`<p><b>${l}:</b> ${esc(N[k])}</p>`).join('')}</div>`;}
+  return h+'</div>';}
+function t20Render(){const box=$('#t20Body'),uid=LIVE&&me?me.id:'me';
+  const people=[...new Map(T20.filter(t=>t.person_id!==uid).map(t=>[t.person_id,t.person||'Crew member'])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  const mine=T20.some(t=>t.person_id===uid);
+  $('#t20Pick').classList.toggle('hide',!people.length);
+  if(people.length){const opts=(mine?[[uid,'My own 20s']]:[]).concat(people);if(!t20Sel||!opts.some(o=>o[0]===t20Sel))t20Sel=opts[0][0];
+    $('#t20Sel').innerHTML=opts.map(([id,nm])=>`<option value="${esc(id)}"${id===t20Sel?' selected':''}>${esc(nm)}</option>`).join('');}
+  else t20Sel=uid;
+  const list=T20.filter(t=>t.person_id===t20Sel).sort((a,b)=>b.meeting_date.localeCompare(a.meeting_date));
+  if(!list.length){box.innerHTML='<div class="empty">No 20s yet. After your next 20, your goals and notes show up here.</div>';return;}
+  const cur=list[0],g=(cur.recap||{}).goals||[],self=t20Sel===uid;
+  let h=`<div class="t20goals"><h2>${self?'Your goals':'Their goals'} until the next 20</h2><span class="sample" style="margin:0">Set ${fmtD(cur.meeting_date)}${cur.next_date?' · Next 20: '+fmtD(cur.next_date):''}</span>${g.length?`<ol>${g.map(x=>`<li>${esc(x.goal)}${x.by||x.how?`<span>${esc([x.by,x.how].filter(Boolean).join(' · '))}</span>`:''}</li>`).join('')}</ol>`:'<p>No goals recorded.</p>'}${(cur.recap||{}).coaching&&cur.recap.coaching.commit?`<p style="margin-top:8px"><b>${esc(cur.recap.leader_name||'RJ')} is doing:</b> ${esc(cur.recap.coaching.commit)}</p>`:''}</div><h2>Past 20s</h2>`;
+  h+=list.map((t,i)=>`<div class="item ci${i===0?' open':''}"><button type="button" class="cbtn t20b" aria-expanded="${i===0}"><span class="cat">${esc(t.golden_lane||'The 20')}</span><h3>${fmtD(t.meeting_date)}</h3><span class="pg">${((t.recap||{}).goals||[]).length} goals</span></button><div class="cbody"${i===0?'':' hidden'}>${t20Detail(t)}</div></div>`).join('');
+  box.innerHTML=h;}
+$('#t20Body').addEventListener('click',e=>{const b=e.target.closest('.t20b');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');it.classList.toggle('open',op);b.setAttribute('aria-expanded',op);it.querySelector('.cbody').hidden=!op;});
+$('#t20Sel').addEventListener('change',e=>{t20Sel=e.target.value;t20Render();});
+async function load20s(){
+  if(!LIVE){T20=SAMPLE20;T20N={};t20Render();return;}
+  if(!me)return;
+  const cached=()=>{try{const c=JSON.parse(localStorage.getItem(T20_KEY)||'null');if(c&&c.uid===me.id){T20=c.rows;T20N=c.notes;t20Render();return true;}}catch(x){}return false;};
+  if(!navigator.onLine){if(!cached())$('#t20Body').innerHTML='<div class="empty">Your 20s load the first time you open this with signal.</div>';return;}
+  try{const {data,error}=await sb.from('twenties').select('id,person_id,leader_id,meeting_date,next_date,golden_lane,recap,person:profiles!twenties_person_id_fkey(name)');if(error)throw error;
+    const {data:nd}=await sb.from('twenty_leader_notes').select('twenty_id,notes');
+    T20=(data||[]).map(t=>({...t,person:t.person?t.person.name:null}));T20N=Object.fromEntries((nd||[]).map(n=>[n.twenty_id,n]));
+    try{localStorage.setItem(T20_KEY,JSON.stringify({uid:me.id,rows:T20,notes:T20N}));}catch(x){}
+    t20Render();
+  }catch(x){if(!cached())$('#t20Body').innerHTML='<div class="empty">Couldn\'t load your 20s. Check your signal and try again.</div>';}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-truck','Truck policy'],['t-admin','Invite list']];
+const TABS=[['t-home','Home'],['t-20s','The 20'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-truck','Truck policy'],['t-admin','Invite list']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);window.scrollTo(0,0);}
 const SUBS=['t-duties','t-appr','t-jman','t-sop','t-truck'],CHILD=['t-appr','t-jman'];
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.'};
@@ -1710,7 +1772,7 @@ function enter(){
   if(role==='office'||role==='management')loadSop();if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
-  hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);
+  hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();
 }
 /* ---------- global search ---------- */
 const CALCS=[['amp','Ampacity: wire size by amps','ampacity wire size romex nm thhn amps breaker 60 75 table 310.16 aluminum'],['amp','A/C unit wire and breaker','ac a/c air conditioner condenser mini split heat pump mca mocp hacr nameplate','ac'],['amp','Dwelling service conductor size','service feeder 310.12 83% dwelling 200 amp','svc'],['vd','Voltage drop','voltage drop vd long run distance 3% 5%'],['box','Box fill','box fill 314.16 cubic inch device box volume'],['cf','Conduit fill','conduit fill emt pvc flex fmc sealtight lfmc raceway pipe size chapter 9'],['load','Dwelling load calc','load calculation 220.82 service size house optional method'],['ev','EV charger sizing','ev charger electric vehicle tesla continuous 125% 625'],['boxcap','Box capacity','box capacity volume cubic inch max conductors 314.16 table'],['gec','Grounding electrode conductor (GEC)','gec grounding electrode conductor ground rod ufer 250.66'],['egc','Equipment grounding conductor (EGC)','egc equipment ground ground wire size 250.122 upsize'],['motor','Motor full-load current','motor flc full load amps hp horsepower 430.250 430.248 single phase three phase synchronous pump'],['lra','Locked rotor current','locked rotor lra code letter starting amps inrush generator'],['ohm','Ohm\'s law','ohms law volts amps watts resistance power'],['phase','3 phase delta / wye','three phase delta wye kva line phase voltage high leg'],['xfmr','Transformer amps','transformer kva fla primary secondary'],['frac','Fractions and decimals','decimal equivalents fraction inches mm 64ths'],['temp','Temperature converter','temperature fahrenheit celsius'],['len','Length converter','length feet meters inches mm conversion'],['pr','Parallel resistance','parallel resistors resistance']];
@@ -1873,7 +1935,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* offline: bar at the top, and catch up when signal comes back */
 function netBar(){$('#offBar').classList.toggle('hide',navigator.onLine);}
 addEventListener('offline',netBar);
-addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();if(realRole==='office'||realRole==='management')loadSop();if(realRole==='management')loadPeople();});
+addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();load20s();if(realRole==='office'||realRole==='management')loadSop();if(realRole==='management')loadPeople();});
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me&&navigator.onLine){forgetMe();me=null;showLogin('Please sign in again.');}});loadMe();}
