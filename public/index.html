@@ -1256,13 +1256,15 @@ const savedMe=()=>{try{return JSON.parse(localStorage.getItem(ME_KEY)||'null');}
 const forgetMe=()=>{try{localStorage.removeItem(ME_KEY);localStorage.removeItem('crew.20s');}catch(x){}};
 let offlineEntry=false;
 function enterSaved(){const d=savedMe();if(!d)return false;me=d;role=d.role;realRole=d.role;offlineEntry=true;$('#pwset').classList.add('hide');enter();return true;}
+/* only a lost connection may fall back to the saved copy; a rejected or deleted login never does */
+const netErr=e=>!navigator.onLine||!!e&&(e.name==='AuthRetryableFetchError'||/fetch|network|timeout|load failed|offline/i.test(e.message||''));
 async function loadMe(){let session=null,serr=null;
   const late=ms=>new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms));
   try{const r=await Promise.race([sb.auth.getSession(),late(navigator.onLine?12000:4000)]);session=r.data.session;serr=r.error;}catch(x){serr=x;}
-  if(!session){if((serr||!navigator.onLine)&&enterSaved())return;return showLogin(serr?'Couldn\'t reach the server. Check your signal and try again.':'');}
+  if(!session){if(netErr(serr)&&enterSaved())return;forgetMe();return showLogin(netErr(serr)?'Couldn\'t reach the server. Check your signal and try again.':(serr?'Please sign in again.':''));}
   let data=null,error=null;
   try{const r=await Promise.race([sb.from('profiles').select('id,name,role,must_change_pw').eq('id',session.user.id).maybeSingle(),late(12000)]);data=r.data;error=r.error;}catch(x){error=x;}
-  if(error){if(enterSaved())return;return showLogin('Couldn\'t reach the server. Check your signal and try again.');}
+  if(error){if(netErr(error)&&enterSaved())return;if(!netErr(error)){forgetMe();try{await sb.auth.signOut();}catch(x){}return showLogin('Please sign in again.');}return showLogin('Couldn\'t reach the server. Check your signal and try again.');}
   if(!data){forgetMe();await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
   me=data;role=data.role;realRole=data.role;offlineEntry=false;saveMe(data);
   if(data.must_change_pw){$('#login').classList.add('hide');$('#app').classList.add('hide');$('#pwset').classList.remove('hide');return;}
@@ -2026,7 +2028,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261205184824';let lastVer=0;
+const BUILD='20261205185352';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<60000)return;lastVer=Date.now();
   try{const v=(await (await fetch('/version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==BUILD&&!document.querySelector('input:focus,textarea:focus'))location.reload();}catch(x){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck();});addEventListener('online',verCheck);
