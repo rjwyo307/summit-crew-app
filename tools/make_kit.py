@@ -13,7 +13,7 @@ SRC, KIT_SRC = os.path.join(ROOT, 'public'), os.path.join(ROOT, 'kit-src')
 OUT_DIR = os.path.join(ROOT, 'dist')
 NAME = 'crew-app-starter-kit'
 STAGE = os.path.join(OUT_DIR, NAME)
-SKIP = {'invoice-sop.enc', 'invoice-sop.html', 'summit-logo.png'}
+SKIP = {'invoice-sop.enc', 'invoice-sop.html', 'off-02.enc', 'off-04.enc', 'off-05.enc', 'summit-logo.png'}
 FORBIDDEN = re.compile(r'pnniomxkwbihakwatlmw|seswyo|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBubmlv')
 
 shutil.rmtree(STAGE, ignore_errors=True)

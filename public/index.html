@@ -1133,6 +1133,24 @@ ol.steps li{margin:6px 0}
   <p class="sub">Invoice and past-due follow-up, SOP OFF-01. Scripts have Copy buttons.</p>
   <iframe id="sopF" title="Invoice follow-up SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
+<section class="tab" id="t-off4" data-roles="office management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Daily office routine</h1>
+  <p class="sub">The office day, weekly and monthly tasks, SOP OFF-04. Each task links to its own SOP.</p>
+  <iframe class="xsopF" title="Daily and weekly office routine SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-off2" data-roles="office management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Intake calls</h1>
+  <p class="sub">Every new call: the request, quote fees, whose schedule, logging the lead, pricing questions. SOP OFF-02.</p>
+  <iframe class="xsopF" title="Intake calls SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-off5" data-roles="office management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Quote fee invoices</h1>
+  <p class="sub">Sending quote fee invoices and crediting them back, SOP OFF-05.</p>
+  <iframe class="xsopF" title="Quote fee invoices SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
 
 <section class="tab" id="t-appr" data-roles="field office estimator management">
   <button class="mbtn back" type="button" data-to="t-duties" style="margin-bottom:12px">← Job duties</button>
@@ -1853,10 +1871,11 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list']];
-function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
-const SUBS=['t-duties','t-appr','t-jman','t-sop','t-truck'],CHILD=['t-appr','t-jman'];
-const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.'};
+const TABS=[['t-home','Home'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list']];
+function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
+const XSOP={'t-off4':'off-04','t-off2':'off-02','t-off5':'off-05'};
+const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-truck'],CHILD=['t-appr','t-jman'];
+const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
   const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role));
@@ -1866,7 +1885,7 @@ function enter(){
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  if(role==='office'||role==='management')loadSop();if(role==='management')loadPeople();
+  if(role==='office'||role==='management'){loadSop();loadX();}if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();
@@ -1889,7 +1908,7 @@ function indexSop(){
   const S=sopF.contentWindow.sopData||[];
   for(const g of S)for(const it of g.items)IDX.push({tab:'t-sop',title:'Script: '+it.t,text:it.b,lc:('script template '+g.tab+' '+it.t+' '+it.b).toLowerCase(),go:()=>{sopF.contentWindow.sopShow(g.id);setTimeout(()=>{const box=[...d.querySelectorAll('.sbox h3')].find(h=>h.textContent===it.t);if(box)sopScroll(box.parentNode);},60);return null;}});
 }
-sopF.addEventListener('load',()=>{sopTheme();sopFit();const d=sopDoc();if(d){try{new ResizeObserver(sopFit).observe(d.body);}catch(e){}d.addEventListener('click',sopFit);}if(!$('#app').classList.contains('hide')){const ok=[...$('#tabs').children].map(b=>[b.dataset.t,b.textContent]);buildIdx(ok);}});
+sopF.addEventListener('load',()=>{sopTheme();sopFit();const d=sopDoc();if(d){try{new ResizeObserver(sopFit).observe(d.body);}catch(e){}d.addEventListener('click',sopFit);}if(!$('#app').classList.contains('hide')){buildIdx(TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)));}});
 new MutationObserver(sopTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function buildIdx(ok){
   IDX=[];const allowed=new Set(ok.map(t=>t[0]));
@@ -1906,6 +1925,7 @@ function buildIdx(ok){
     for(const h of sec.querySelectorAll('.bend h2'))add(t,h.textContent,'bending calculator '+h.textContent,()=>h.parentNode);
   }
   if(allowed.has('t-sop'))indexSop();
+  for(const t in XSOP)if(allowed.has(t))indexX(t);
   for(const [t,n] of ok)add(t,n,'tab '+n,()=>null);
 }
 function hl(txt,words){const ws=words.filter(Boolean).sort((x,y)=>y.length-x.length).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!ws.length)return esc(txt);const re=new RegExp('('+ws.join('|')+')','ig');return txt.split(re).map((p,i)=>i%2?'<mark>'+esc(p)+'</mark>':esc(p)).join('');}
@@ -1995,6 +2015,33 @@ async function loadSop(){if(sopLoaded)return;sopLoaded=true;
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
     sopF.src=URL.createObjectURL(new Blob([pt],{type:'text/html'}));
   }catch(x){sopLoaded=false;}}
+/* office SOPs OFF-02/04/05: encrypted like the invoice SOP */
+const xF=t=>document.querySelector('#'+t+' iframe');
+const xDoc=t=>{try{return xF(t).contentDocument;}catch(e){return null;}};
+function xFit(t){const d=xDoc(t);if(d&&d.body)xF(t).style.height=(d.documentElement.scrollHeight+4)+'px';}
+function xTheme(t){const d=xDoc(t);if(!d)return;const th=document.documentElement.dataset.theme;if(th)d.documentElement.dataset.theme=th;else delete d.documentElement.dataset.theme;}
+function xScroll(t,el){const r=el.getBoundingClientRect(),f=xF(t).getBoundingClientRect();window.scrollTo({top:window.scrollY+f.top+r.top-hdH()-12,behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+function indexX(t){const d=xDoc(t);if(!d||!d.body||!d.querySelector('section'))return;
+  if(!d.getElementById('flashcss')){const st=d.createElement('style');st.id='flashcss';st.textContent='.flash{animation:fl 1.6s ease-out}@keyframes fl{0%,40%{background:rgba(45,80,138,.22)}100%{background:transparent}}';d.head.appendChild(st);}
+  for(const el of d.querySelectorAll('section li, section .leaf, section .fee, section .card, section .say, section .cols div, section .loop>div, section .lede')){if(el.closest('li')&&el.tagName!=='LI')continue;
+    const head=el.closest('section')?.querySelector('h2')?.textContent||TN[t];
+    IDX.push({tab:t,title:head,text:el.textContent.replace(/\s+/g,' ').trim(),lc:(TN[t]+' '+head+' '+el.textContent).toLowerCase(),go:()=>{setTimeout(()=>xScroll(t,el),60);return null;}});}}
+let xLoaded=false;
+async function loadX(){if(xLoaded)return;xLoaded=true;
+  for(const [t,slug] of Object.entries(XSOP)){const f=xF(t);
+    f.addEventListener('load',()=>{xTheme(t);xFit(t);const d=xDoc(t);if(!d)return;try{new ResizeObserver(()=>xFit(t)).observe(d.body);}catch(e){}
+      d.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();
+        if(h.startsWith('#go:')){const to=h.slice(4);if(TN[to])show(to);return;}const el=d.getElementById(h.slice(1));if(el)xScroll(t,el);});
+      if(!$('#app').classList.contains('hide')){buildIdx(TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)));}});
+    if(!LIVE){f.src=slug+'.html';continue;}
+    try{const {data,error}=await sb.from('doc_keys').select('key_b64').eq('slug',slug).maybeSingle();if(error||!data)throw 0;
+      const raw=Uint8Array.from(atob(data.key_b64),ch=>ch.charCodeAt(0));
+      const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+      const buf=new Uint8Array(await (await fetch(slug+'.enc',{cache:'no-cache'})).arrayBuffer());
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+      f.src=URL.createObjectURL(new Blob([pt],{type:'text/html'}));
+    }catch(x){xLoaded=false;}}}
+new MutationObserver(()=>{for(const t in XSOP)xTheme(t);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 /* invite list */
 const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
@@ -2036,7 +2083,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261205192452';let lastVer=0;
+const BUILD='20261205205241';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
