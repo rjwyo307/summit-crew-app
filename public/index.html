@@ -57,6 +57,13 @@ label{display:block;font-weight:600;margin:0 0 6px}
 .go:hover{filter:brightness(1.1)}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
 .err{color:#c62828;font-weight:700;margin:12px 0 0}
+.sopl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.sopl button{text-align:left;border:3px solid var(--blk);border-radius:10px;background:var(--bg);padding:14px 16px;cursor:pointer;box-shadow:0 4px 0 var(--blue);color:inherit;min-height:88px}
+.sopl button:hover{background:var(--panel)}
+.sopl b{display:block;font:400 26px Staatliches,Impact,sans-serif}
+.sopl span{color:var(--mute);font-size:15px}
+:root[data-theme=dark] .sopl button{border-color:var(--grey)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sopl button{border-color:var(--grey)}}
 .mbtn{min-height:44px;padding:0 12px;border:2px solid var(--rule);background:var(--bg);border-radius:4px;font-weight:600;cursor:pointer;color:inherit}
 .go:disabled{opacity:.6}
 </style>
@@ -840,6 +847,7 @@ ol.steps li{margin:6px 0}
 </section>
 
 <section class="tab" id="t-safe" data-roles="field management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
   <h1>Safety</h1>
   <div class="rs"><h2>Lockout / tagout</h2>
     <p class="sample">Draft steps. Match these to Summit's written safety program.</p>
@@ -868,6 +876,7 @@ ol.steps li{margin:6px 0}
 </section>
 
 <section class="tab" id="t-truck" data-roles="field management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
   <h1>Truck policy</h1>
   <p class="sub">The truck is the shop and the first thing a customer sees. Keep it like you'd want the boss to find it.</p>
   <p class="sample">Draft policy. RJ edits before it goes live.</p>
@@ -897,9 +906,16 @@ ol.steps li{margin:6px 0}
 </section>
 
 <section class="tab" id="t-sop" data-roles="office management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
   <h1>Invoice SOP</h1>
   <p class="sub">Invoice and past-due follow-up, SOP OFF-01. Scripts have Copy buttons.</p>
   <iframe id="sopF" title="Invoice follow-up SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+
+<section class="tab" id="t-sops" data-roles="field office management">
+  <h1>SOPs</h1>
+  <p class="sub">Summit's standard operating procedures. Tap one to open it.</p>
+  <div class="sopl" id="sopList"></div>
 </section>
 
 <section class="tab" id="t-admin" data-roles="management">
@@ -1283,16 +1299,21 @@ const PEOPLE=[['Sample Tech','(307) 555-0142','Field'],['Sample Apprentice','(30
 $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th></tr></thead><tbody>'+PEOPLE.map(p=>`<tr><td>${p[0]}</td><td style="white-space:nowrap">${p[1]}</td><td>${p[2]}</td></tr>`).join('')+'</tbody>';
 
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-res','Residential'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sop','Invoice SOP'],['t-safe','Safety'],['t-truck','Trucks'],['t-admin','Invite list']];
-function show(id){if(LIVE)checkAccess();if(id==='t-sop')setTimeout(()=>{sopFit();},50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===id);window.scrollTo(0,0);}
+const TABS=[['t-home','Home'],['t-res','Residential'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-sop','Invoice follow-up'],['t-safe','Safety: lockout and panels'],['t-truck','Truck policy'],['t-admin','Invite list']];
+function show(id){if(LIVE)checkAccess();if(id==='t-sop')setTimeout(()=>{sopFit();},50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);window.scrollTo(0,0);}
+const SUBS=['t-sop','t-safe','t-truck'];
+const SOPD={'t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.'};
+document.addEventListener('click',e=>{if(e.target.closest('.back'))show('t-sops');});
 function enter(){
   const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
-  $('#tabs').innerHTML=ok.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');
+  const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
+  $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');
+  $('#sopList').innerHTML=subs.map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
   if(role!=='field')loadSop();if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
-  $('#quick').innerHTML=ok.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
+  $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);
 }
 /* ---------- global search ---------- */
@@ -1350,6 +1371,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.gs'))$('#gr').class
 $('#gr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=hits[+b.dataset.i];
   $('#gr').classList.add('hide');$('#gq').blur();show(h.tab);const el=h.go();
   if(el){const hd=document.querySelector('header').offsetHeight;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-hd-12,behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}});
+$('#sopList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
 $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
 for(const a of document.querySelectorAll('.jump a'))a.addEventListener('click',e=>{e.preventDefault();const t=$(a.getAttribute('href'));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});});
