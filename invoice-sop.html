@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Follow-Up Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Staatliches&family=Barlow:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#55607a,#a3acc4);--line:light-dark(#d9deea,#2d2d2d);--panel:light-dark(#eef0f3,#171a1f);--band:#2d508a;--al:light-dark(#2d508a,#7fa4e0);--jb:light-dark(#7d879c,#8f99b0);--rj:light-dark(#d10f58,#ff5c95);--ok:light-dark(#1d7a4a,#4cc98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Staatliches,Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.01em;text-wrap:balance;margin:0}
+h3{font-family:Barlow,system-ui,sans-serif;font-weight:700;line-height:1.15;margin:0}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--soft);max-width:68ch;margin:6px 0 22px}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.who i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.al{color:var(--al)}.jb{color:var(--jb)}.rj{color:var(--rj)}
+.bg-al{background:var(--al)}.bg-jb{background:var(--jb)}.bg-rj{background:var(--rj)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top h1{font-size:clamp(36px,5vw,56px);max-width:18ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:14px;color:#d3dcec}
+.meta b{color:#fff;font-weight:700}
+.draft{display:inline-block;margin-top:16px;background:#ffffff18;border:1px solid #ffffff40;border-radius:6px;padding:6px 12px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:22px;padding-top:18px;border-top:1px solid #ffffff30}
+.legend .who{color:#fff;font-weight:500}
+.legend .who b{font-weight:700}
+.top .bg-al{background:#9fbdf0}.top .bg-jb{background:#c3c9d6}.top .bg-rj{background:#ff5c95}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--al);color:var(--al);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <h1>Invoice &amp; past-due follow-up</h1>
+  <p style="margin:10px 0 0;font-size:18px;color:#e6ecf6;max-width:62ch">Job done → invoiced the same day → followed up the same way every time → paid, or handed to RJ.</p>
+  <div class="meta"><span>SOP <b>OFF-01</b></span><span>Department <b>Office</b></span><span>Owner <b>Alicia Heying (CSR / Office)</b></span><span>Approver <b>RJ Thomas (Owner)</b></span><span>Revision <b>Rev 3 · Dec 4, 2026</b></span></div>
+  <div class="draft">Status: Draft. Items marked <i>Proposed – RJ to confirm</i> still need RJ's OK.</div>
+  <div class="legend">
+   <span class="who"><i class="bg-jb"></i><b>Jobber</b> sends it automatically</span>
+   <span class="who"><i class="bg-al"></i><b>Alicia</b> does it</span>
+   <span class="who"><i class="bg-rj"></i><b>RJ</b> decides</span>
+  </div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+ <a href="#timeline">Residential timeline</a><a href="#path">Which path?</a><a href="#call">On the call</a><a href="#promise">Promise to pay</a><a href="#plans">Payment plans</a><a href="#booking">Booking new work</a><a href="#routine">Routine</a><a href="#escalate">Escalation</a><a href="#jobber">Jobber automations</a><a href="#log">Logging</a><a href="#scripts">Scripts</a><a href="#notices">Notices 1–3</a><a href="#tracka">Track A list</a><a href="#rev">Revisions</a>
+</nav>
+
+<style>
+.tl-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.tl-grid{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:96px 22px minmax(0,1fr);gap:0 14px;position:relative;padding-bottom:18px}
+.tl li::before{content:"";position:absolute;left:calc(96px + 14px + 10px);top:14px;bottom:-4px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.day{font-family:Staatliches,Impact,sans-serif;font-weight:400;font-size:30px;line-height:1;text-align:right;padding-top:2px;white-space:nowrap}
+.day small{display:block;font-family:Barlow,sans-serif;font-size:12px;font-weight:500;color:var(--soft);margin-top:4px;white-space:normal}
+.dot{width:22px;height:22px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 2px currentColor;margin-top:3px;background:currentColor;position:relative;z-index:1}
+.dot.hollow{background:var(--bg)}
+.tl .body{padding:0 0 2px}
+.tl .body h3{font-size:17px;margin-bottom:2px}
+.tl .body p{margin:0;color:var(--soft);font-size:15px}
+.tl .body p b{color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:2px;border:1px solid currentColor}
+.tl li.quiet .body h3{color:var(--soft)}
+.branch{margin:4px 0 22px 124px;border-left:3px dashed var(--al);padding:8px 14px;font-size:15px;background:var(--panel);border-radius:0 8px 8px 0}
+@media(max-width:520px){.tl li{grid-template-columns:62px 22px minmax(0,1fr);gap:0 10px}.tl li::before{left:calc(62px + 10px + 10px)}.day{font-size:22px}.branch{margin-left:0}}
+.gate ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:g}
+.gate li{counter-increment:g;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gate li:last-child{border:0}
+.gate li::before{content:counter(g);width:28px;height:28px;border-radius:50%;background:var(--al);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.gate li b{display:block}
+.gate li span{color:var(--soft);font-size:15px}
+.never{margin-top:16px;border-left:4px solid var(--jb)}
+.never p{margin:4px 0 0;font-size:15px}
+.rules{margin:16px 0 0;padding-left:20px;font-size:15px}
+.rules li{margin-bottom:6px}
+</style>
+<section class="band" id="timeline">
+ <div class="wrap">
+  <h2>Residential: one route from invoice to RJ</h2>
+  <p class="lede">Count days from the invoice <b>due date</b>, not the job date. Jobber defaults are <b>Net 3 residential</b> and <b>Net 10 commercial</b>; some clients have their own terms, so always check the due date on the invoice. Commercial customers don't use this timeline (see <a href="#path">Which path?</a>).</p>
+  <div class="tl-grid">
+   <div>
+    <ol class="tl">
+     <li><div class="day" style="font-size:20px">Job done<small>same day</small></div><div class="dot al"></div><div class="body"><h3>Send the invoice from Jobber</h3><p>Email, plus text if the customer allows texts. Includes the "Pay now" link. Check it first (step A below).</p></div></li>
+     <li class="quiet"><div class="day jb">0<small>8:00 AM</small></div><div class="dot jb hollow"></div><div class="body"><h3>Jobber due-date reminder <span class="tag jb">auto</span></h3><p><b>Alicia: no contact today.</b></p></div></li>
+     <li class="quiet"><div class="day jb">2<small>10:30 AM</small></div><div class="dot jb hollow"></div><div class="body"><h3>Jobber reminder #1 <span class="tag jb">auto</span></h3><p>Sent the same way the invoice was last sent. <b>Alicia: no contact today.</b></p></div></li>
+     <li><div class="day al">4</div><div class="dot al"></div><div class="body"><h3>Friendly text from the Quo main line</h3><p>Personal, worded differently from Jobber's. No textable number → send the Day 4 email. Don't re-send the invoice unless they ask.</p></div></li>
+     <li><div class="day al">7</div><div class="dot al"></div><div class="body"><h3>Call</h3><p>Goal: <b>a pay date and how they'll pay</b>. No answer → voicemail, log it, call again Day 9.</p></div></li>
+     <li><div class="day al">9</div><div class="dot al"></div><div class="body"><h3>Call back</h3><p><b>Only if</b> Day 7 got no answer or no pay date. No answer → voicemail + after-voicemail text.</p></div></li>
+     <li class="quiet"><div class="day jb">12<small>11:30 AM</small></div><div class="dot jb hollow"></div><div class="body"><h3>Jobber reminder #2 (last one) <span class="tag jb">auto</span></h3><p><b>Alicia: no contact today.</b> After this, Jobber sends nothing more.</p></div></li>
+     <li><div class="day al">15<small>14–16, never 12</small></div><div class="dot al"></div><div class="body"><h3>Call</h3><p>Same steps as Day 7. No answer → voicemail + after-voicemail text.</p></div></li>
+     <li><div class="day al">30</div><div class="dot al" style="box-shadow:0 0 0 2px var(--al),0 0 0 5px var(--rj)"></div><div class="body"><h3>Firm call, then Notice 1 the same day</h3><p>Ask for payment in full or a set date. Notice 1 by email <b>and</b> text, <b>CC RJ</b>. Tell RJ.</p></div></li>
+     <li><div class="day al">~37</div><div class="dot al" style="box-shadow:0 0 0 2px var(--al),0 0 0 5px var(--rj)"></div><div class="body"><h3>Notice 2</h3><p>Only if still unpaid <b>and</b> no reply. Email + text, CC RJ. Specific deadline date, 5 business days out.</p></div></li>
+     <li><div class="day rj">45–60</div><div class="dot rj"></div><div class="body"><h3>Hand to RJ with the Jobber notes</h3><p>RJ decides: payment plan, stop work, Notice 3 (final, RJ approves, RJ's name) or lien review. Never threaten a lien, collections or court unless RJ approved it.</p></div></li>
+    </ol>
+    <div class="branch"><b class="al">Got a promise to pay at any step?</b> Log it and stop your follow-ups → <a href="#promise">Promise-to-pay loop</a>.<br><b class="al">Customer replies during Notices 1–3?</b> Stop the notices; work out a pay date or a plan that fits <a href="#plans">step H</a>.</div>
+   </div>
+   <aside>
+    <div class="card gate">
+     <h3>Before every text, call or email</h3>
+     <ol>
+      <li><div><b>Check communication history in Jobber</b><span>Jobber or anyone on the team contacted them today? Move yours to the next business day.</span></div></li>
+      <li><div><b>Check the invoice is still unpaid</b><span>ACH showing <i>Pending</i> counts as paid. Don't chase it.</span></div></li>
+      <li><div><b>Check it went to the right person and email</b><span>Bounced? Fix the address in Jobber and re-send.</span></div></li>
+      <li><div><b>Check for a question or complaint about the work</b><span>If there's one, stop and tell RJ instead.</span></div></li>
+     </ol>
+    </div>
+    <div class="card never">
+     <h3>Don't double up with Jobber</h3>
+     <ul class="rules">
+      <li><b>Never contact on a Jobber day</b> (0, 2, 12). Alicia's days (4, 7, 9, 15, 30, 37) never land on them.</li>
+      <li>Weekend or holiday → next open business day.</li>
+      <li>Customer calls or texts first → answer them.</li>
+      <li>Sound like a person: use the <a href="#scripts">scripts</a>, not Jobber's wording.</li>
+      <li>Payment plan, dispute or PO/AP customer? Jobber's reminders keep going while it shows Awaiting payment. Tell RJ; he decides whether to stop them. <b>Don't change Jobber settings yourself.</b></li>
+     </ul>
+    </div>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<style>
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.alt .card{background:var(--bg)}
+.flow{display:grid;gap:0;justify-items:center}
+.node{border:2px solid var(--ink);border-radius:10px;padding:12px 16px;background:var(--bg);text-align:center;font-weight:700;max-width:420px;width:100%}
+.node.q{border-style:solid;border-color:var(--al);border-radius:40px}
+.node small{display:block;font-weight:400;color:var(--soft);font-size:14px;margin-top:2px}
+.arrow{width:2px;height:26px;background:var(--soft);position:relative}
+.arrow::after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top-color:var(--soft);border-bottom:0}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;width:100%;margin-top:0}
+.leaf{border-radius:10px;padding:16px 18px;border:1px solid var(--line);background:var(--bg);border-top:5px solid var(--c,var(--al))}
+.leaf h3{margin-bottom:4px}
+.leaf .lbl{font-size:13px;font-weight:700;color:var(--c,var(--al));margin-bottom:4px}
+.leaf p,.leaf li{font-size:15px;margin:0 0 6px}
+.leaf ul,.leaf ol{padding-left:18px;margin:6px 0 0}
+</style>
+<section class="band alt" id="path">
+ <div class="wrap">
+  <h2>Which path is this customer on?</h2>
+  <p class="lede">The residential timeline and step C do <b>not</b> apply to commercial. Every commercial customer is Track A or Track B, and the Jobber toggle decides.</p>
+  <div class="flow">
+   <div class="node q">Residential or commercial?</div>
+   <div class="arrow"></div>
+   <div class="split">
+    <div class="leaf" style="--c:var(--al)"><div class="lbl">Residential</div><h3>Follow the timeline</h3><p>Day 4 text → 7 call → 9 call back → 15 call → 30 Notice 1 → ~37 Notice 2 → RJ at 45–60.</p><p><a href="#timeline">See the timeline ↑</a></p></div>
+    <div class="leaf" style="--c:var(--ink)"><div class="lbl">Commercial</div><h3>Check the toggle</h3><p>Jobber → client → <b>Edit → Communication settings</b> → "Overdue invoice follow-ups".</p><p>Still not sure? Ask RJ before you contact them.</p></div>
+   </div>
+   <div class="arrow"></div>
+   <div class="split">
+    <div class="leaf" style="--c:var(--jb)"><div class="lbl">Toggle OFF → Track A</div><h3>Regular GCs and pay-when-paid</h3><ul><li><b>No invoice contact.</b> No texts, calls or notices.</li><li>They <b>do</b> get the monthly statement (step F), the only invoice email Alicia sends them. Don't follow up on it.</li><li>RJ watches their open invoices himself.</li><li>Something unusual (short payment, job problem)? Tell RJ.</li><li>Jobber's reminders already skip them.</li><li>New GC? RJ turns the toggle off, which puts them on Track A automatically. 54 clients now: <a href="#tracka">list</a>.</li></ul></div>
+    <div class="leaf" style="--c:var(--al)"><div class="lbl">Toggle ON → Track B</div><h3>All other commercial</h3><p>Includes shop or in-house work at a commercial customer's own facility (e.g. BLS Electrical, Good 2 Go, Taco Johns). <b>Powder River Heating and AC stays Track A</b>, even for shop work.</p><ol><li>One courteous call (<a href="#scripts">Track B script</a>): pay date, PO/AP contact, paperwork (PO #, W-9, lien waiver, PDF in their format).</li><li>Log: "Expected pay date: [date]. AP contact: [name/email]. Needs: [paperwork]."</li><li>Send paperwork the same day.</li><li>Unpaid the day after that date → call or AP email.</li><li>30+ days → tell RJ. RJ decides next step, including Notices 1–3.</li></ol></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="call">
+ <div class="wrap">
+  <h2>On the call: four ways it can go</h2>
+  <p class="lede">Day 7, 9 and 15 calls (and any other contact) end in one of these. <b>Always end with a date</b> and repeat it back.</p>
+  <div class="split">
+   <div class="leaf" style="--c:var(--ok)"><div class="lbl">Will pay</div><h3>Get the date and method</h3><p>Card through the link, check or ACH. Log <b>"Promise to pay: [date], [method]"</b>. Stop your follow-ups while it's open.</p><p><a href="#promise">→ Promise-to-pay loop</a></p></div>
+   <div class="leaf" style="--c:var(--al)"><div class="lbl">No answer</div><h3>Voicemail, log, next step</h3><p>Day 7 → call again Day 9. Day 9 and 15 → voicemail <b>plus</b> the after-voicemail text. Log both.</p></div>
+   <div class="leaf" style="--c:var(--rj)"><div class="lbl">Problem with the work or price</div><h3>Stop and tell RJ today</h3><p>Stop the follow-ups, note it, tell RJ the same day. Don't argue about the work. "I'll get RJ to call you about that."</p></div>
+   <div class="leaf" style="--c:var(--jb)"><div class="lbl">Can't pay it all</div><h3>Use the payment-plan rules</h3><p>Note the reason, then follow <a href="#plans">step H</a>. Fits → set it up. Doesn't → Wisetack or RJ.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><b>Says they already paid?</b> Thank them, ask the date and how they paid, and check Jobber. Not there → tell RJ. Note it. &nbsp;·&nbsp; <b>Rude or threatening?</b> End the call politely and tell RJ. &nbsp;·&nbsp; <b>Once it's paid:</b> confirm it shows Paid in Jobber, add a closing note ("Paid in full 12/10"), stop follow-ups.</div>
+ </div>
+</section>
+
+<style>
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch}
+.loop>div{position:relative;padding:16px 18px 16px 16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;margin-right:18px;font-size:15px}
+.loop>div:not(:last-child)::after{content:"";position:absolute;right:-15px;top:50%;border:7px solid transparent;border-left-color:var(--soft);transform:translateY(-50%)}
+.loop b{display:block;font-size:16px;margin-bottom:4px}
+@media(max-width:900px){.loop{grid-template-columns:minmax(0,1fr)}.loop>div{margin:0 0 18px}.loop>div:not(:last-child)::after{right:auto;left:24px;top:auto;bottom:-15px;transform:none;border-left-color:transparent;border-top-color:var(--soft)}}
+</style>
+<section class="band alt" id="promise">
+ <div class="wrap">
+  <h2>Promise to pay: pause, then restart if it's missed</h2>
+  <p class="lede">Applies at any step: the Day 4 text, the Day 7 call or any other contact.</p>
+  <div class="loop">
+   <div><b>1 · Log it</b>"Promise to pay: [date], [method]" on the client in Jobber.</div>
+   <div><b>2 · Pause</b>Skip the remaining Day 7, 9 and 15 contacts. Jobber's Day 2 and Day 12 reminders may still go out. That's fine.</div>
+   <div><b style="color:var(--ok)">3a · Paid by the date</b>Done.</div>
+   <div><b>3b · Not paid</b>Call the <b>next business day</b> after the date (missed-promise line). Counts as a <b>fresh Day 7 call</b>. Lands on Day 12? Call Day 13.</div>
+   <div><b class="rj">4 · Second broken promise</b>Hand it to RJ.</div>
+  </div>
+  <p style="font-size:15px;color:var(--soft);margin:16px 0 0;max-width:80ch"><b style="color:var(--ink)">Restart after a missed promise:</b> no answer → voicemail, call back 2 business days later → next call about a week later → Day 30 steps if it reaches Day 30. A restarted contact that lands on Day 12 moves to Day 13.</p>
+ </div>
+</section>
+
+<section class="band" id="plans">
+ <div class="wrap">
+  <h2>Payment plans (step H): RJ's rules</h2>
+  <p class="lede">Alicia can set up an in-house plan herself only when it fits these rules exactly.</p>
+  <div class="flow">
+   <div class="node q">What kind of work, and how much?</div>
+   <div class="arrow"></div>
+   <div class="split">
+    <div class="leaf" style="--c:var(--ok)"><div class="lbl">True emergency work, $2,000 or less</div><h3>In-house plan</h3><ul><li><b>Card on file required</b>, auto-charged through Jobber.</li><li>Under $500 → <b>$50/month</b> minimum.</li><li>$500 to $2,000 → <b>$200/month</b> minimum.</li><li>Missed payment → Alicia calls.</li><li>Log: balance, monthly amount, start date.</li></ul></div>
+    <div class="leaf" style="--c:var(--al)"><div class="lbl">Quoted, upgrade, planned work, or over $2,000</div><h3>Wisetack only</h3><p>No in-house financing. Offer Wisetack 0% financing: "We offer 0% financing through Wisetack. I can send you the details."</p></div>
+    <div class="leaf" style="--c:var(--rj)"><div class="lbl">Anything outside these rules</div><h3>Send it to RJ</h3><p>"Let me check with RJ and get back to you."</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="booking">
+ <div class="wrap">
+  <h2>Booking new work (step I): check for a past-due balance first</h2>
+  <p class="lede">No new work for any customer with a past-due balance unless RJ approves. Applies to residential and Track B. Track A is excluded unless RJ says otherwise.</p>
+  <div class="flow">
+   <div class="node">Customer wants a new job or assessment<small>Open the client in Jobber</small></div>
+   <div class="arrow"></div>
+   <div class="node q">Any past-due invoice?</div>
+   <div class="arrow"></div>
+   <div class="split">
+    <div class="leaf" style="--c:var(--ok)"><div class="lbl">No</div><h3>Book it as usual</h3></div>
+    <div class="leaf" style="--c:var(--rj)"><div class="lbl">Yes</div><h3>Don't book it. Ask RJ.</h3><ul><li><b>RJ approves</b> → book it, note RJ's approval on the client.</li><li><b>RJ says no</b> → use the "Balance before scheduling" script.</li><li>Customer says it's an emergency → "Let me check with RJ and call you right back."</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.rt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.rt .card h3{margin-bottom:6px}
+.rt .card p,.rt .card li{font-size:15px;margin:0 0 6px}
+.rt .card ol{padding-left:18px;margin:0}
+.when{font-size:13px;font-weight:700;color:var(--al);margin-bottom:4px}
+</style>
+<section class="band" id="routine">
+ <div class="wrap">
+  <h2>The routine</h2>
+  <p class="lede">What runs on a schedule, outside the day-by-day follow-ups.</p>
+  <div class="rt">
+   <div class="card"><div class="when">Same day the job is complete</div><h3>A · Send the invoice</h3><ol><li>Customer name and billing contact right. For a company: right company, right AP email (some names look alike).</li><li>Job (service) address on it.</li><li>PO number on it if they gave one.</li><li>Any deposit applied.</li><li>Due date and terms right.</li><li>Send from Jobber by email, and text if allowed.</li><li>Big commercial with AP: separate PDF per invoice to their AP inbox, with PO #, service address and invoice date.</li><li>Anything special → client note (e.g. "Send invoices to AP email, PO required").</li></ol></div>
+   <div class="card"><div class="when">As it happens</div><h3>B · Keep Jobber true</h3><ol><li><b>ACH payment:</b> record it in Jobber as soon as you're notified, same day, so a paid customer doesn't get a reminder.</li><li><b>Pending ACH</b> through "Pay now" shows Pending for a few days. Normal. Don't chase.</li><li><b>Bounced email:</b> fix the address in Jobber, re-send.</li><li><b>Duplicate payment:</b> don't refund on your own. Email RJ.</li><li>Do each follow-up on its day; log every contact.</li></ol></div>
+   <div class="card"><div class="when">Every Monday morning · 30–45 min</div><h3>E · Past-due work queue</h3><ol><li>Jobber → Invoices → filter <b>Past due</b>, oldest due date first.</li><li>Bucket each one: <b>coming due</b>, <b>1–30</b>, <b>30+</b>, <b>45–60+</b> (RJ's list).</li><li>Check each has its next step scheduled and noted.</li></ol><p style="color:var(--soft);margin-top:8px">Your own queue. No summary to RJ; he reviews AR himself. Escalations still go to RJ as they come up.</p></div>
+   <div class="card"><div class="when">1st business day of the month</div><h3>F · Commercial statements</h3><ol><li>Every commercial customer with <b>more than one open invoice</b>, Track A included.</li><li>Email from hello@seswyo.com with the statement email: invoice #, date, PO #, amount, due date. PDFs if their AP needs them.</li><li>To their AP contact if they have one.</li><li>Log: "[Date] - Email - Monthly statement - [#] open invoices, $[total]".</li></ol><p style="color:var(--soft);margin-top:8px">A statement doesn't replace follow-ups.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="escalate">
+ <div class="wrap">
+  <h2>When it goes to RJ</h2>
+  <p class="lede">RJ decides anything about money or legal steps: plans outside step H, stopping work, write-offs, liens, collections and small claims.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Situation</th><th>What Alicia does</th></tr></thead>
+   <tbody>
+    <tr><td><b>30 days past due</b></td><td>Tell RJ. CC him on Notice 1.</td></tr>
+    <tr><td><b>45–60 days past due</b></td><td>Hand it to RJ with the Jobber notes. RJ decides: payment plan, stop work, Notice 3 (RJ approves) or lien review.</td></tr>
+    <tr><td><b>Disputes the work or price</b></td><td>Stop the follow-ups. Tell RJ the same day.</td></tr>
+    <tr><td><b>Asks for a payment plan</b></td><td>Fits step H → set it up yourself. Outside the rules → RJ.</td></tr>
+    <tr><td><b>New work with a past-due balance</b></td><td>Don't book it. Ask RJ (step I). Residential and Track B; Track A excluded unless RJ says otherwise.</td></tr>
+    <tr><td><b>Any mention of lien, collections or court</b></td><td>RJ only. Wyoming lien rights have strict deadlines and notice rules; tell RJ early so he can check with his attorney. Don't promise or threaten a lien.</td></tr>
+    <tr><td><b>Rude or threatening</b></td><td>End the call politely and tell RJ.</td></tr>
+    <tr><td><b>Duplicate payment or overpayment</b></td><td>Mention to RJ and see what can be done.</td></tr>
+    <tr><td><b>Late fees</b></td><td>Never mention them. RJ handles any late-fee conversation.</td></tr>
+    <tr><td><b>Invoice amount looks wrong</b></td><td>Don't edit a sent invoice without RJ's OK.</td></tr>
+   </tbody>
+  </table></div>
+  <p style="font-size:14px;color:var(--soft);margin:14px 0 0"><i>This SOP is general business guidance, not legal advice. For liens, collections or court, RJ confirms deadlines and requirements with an attorney.</i></p>
+ </div>
+</section>
+
+<section class="band" id="jobber">
+ <div class="wrap">
+  <h2>What Jobber does on its own</h2>
+  <p class="lede">Summit's real Jobber settings as of Dec 4, 2026. Alicia doesn't change them; RJ does. Each only sends if the invoice is still awaiting payment, the same way it was last sent (email or text).</p>
+  <div class="rt">
+   <div class="card" style="border-top:5px solid var(--jb)"><div class="when" style="color:var(--jb)">Day 0 · 8:00 AM · ON</div><h3>"Invoice due date"</h3><p><b>Text:</b> "Hi {{CLIENT_FIRST_NAME}}, friendly reminder from Summit Electrical: your invoice for {{INVOICE_TOTAL}} is due today. Thanks for choosing us!"</p><p><b>Email subject:</b> "Friendly reminder: your Summit Electrical invoice is due today"</p><p><b>Email body:</b> "Hi {{CLIENT_NAME}}, Just a friendly reminder that Invoice {{INVOICE_NUMBER}} is due today. You can view and pay it online using the link in this email. If you've already sent payment, thank you, and please disregard this note. Thanks again for choosing Summit Electrical Solutions!"</p></div>
+   <div class="card" style="border-top:5px solid var(--jb)"><div class="when" style="color:var(--jb)">Day 2 · 10:30 AM and Day 12 · 11:30 AM · ON</div><h3>Overdue reminders #1 and #2</h3><p>Same template for both.</p><p><b>Email subject:</b> "Your invoice from Summit Electrical Solutions llc is [X days overdue]". Body reminds them it's [X days overdue], "please ignore this if you've already sent it."</p><p><b>Text</b> (~253 characters, arrives as 2 texts): "Hi [first name], just a quick note about your outstanding invoice from Summit Electrical Solutions llc for [invoice total] that is [X days overdue]. If the payment has already been sent, please ignore this message. Thanks, Summit Electrical Solutions llc" + invoice link.</p></div>
+   <div class="card" style="border-top:5px solid var(--jb)"><div class="when" style="color:var(--jb)">Always</div><h3>Receipts and replies</h3><p><b>Payment receipts:</b> Jobber emails them automatically. Alicia doesn't send one.</p><p><b>Replies to invoices</b> go to <b>RJ</b>, not Alicia. RJ fields them and forwards as needed.</p></div>
+  </div>
+  <h3 style="margin:30px 0 10px">Tools</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Tool</th><th>What it's for</th></tr></thead>
+   <tbody>
+    <tr><td><b>Jobber</b></td><td>Where invoices live and the record. Send/re-send, status (Awaiting payment / Past due), record and review payments, client notes.</td></tr>
+    <tr><td><b>Jobber client hub</b></td><td>Customer's page to view and pay by card or ACH. Link is in every Jobber invoice email.</td></tr>
+    <tr><td><b>Jobber automations</b></td><td>The Day 0, 2 and 12 reminders above.</td></tr>
+    <tr><td><b>Quo main line (307) 228-7778</b></td><td>All calls and texts. Never a personal cell. Texting is carrier-approved.</td></tr>
+    <tr><td><b>Gmail hello@seswyo.com</b></td><td>Follow-up emails, notices, statements, invoice copies, ACH alerts. CC RJ (rj@seswyo.com) on anything at 30+ days.</td></tr>
+    <tr><td><b>Wisetack</b></td><td>0% financing, already printed on some quotes and invoices. For quoted, upgrade, planned work and anything over $2,000.</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<style>
+.logline{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--al);border-radius:6px;padding:12px 14px;overflow-wrap:anywhere}
+.done{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
+.done ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+</style>
+<section class="band alt" id="log">
+ <div class="wrap">
+  <h2>Log every contact. If it isn't in the notes, it didn't happen.</h2>
+  <p class="lede">Note on the <b>client</b> in Jobber after every call, text, voicemail, email or notice. These notes are the record if RJ ever goes to collections, a lien or small claims.</p>
+  <div class="logline">[Date] - [Call / Text / Email / VM / Notice #] - Inv #[number] - [what happened] - Next: [next step + date]</div>
+  <p style="font-size:15px;margin:10px 0 0"><b>Example:</b> <i>12/7 - Call - Inv #3XXX - Spoke w/ owner, will pay by card Fri 12/11 - Next: check 12/12</i></p>
+  <p style="font-size:15px;color:var(--soft);margin:6px 0 0">For Notices 1–3: which notice, the date, how (email and text), and whether they replied.</p>
+  <div class="done">
+   <div class="card"><h3>An invoice is done when</h3><ul><li>It shows <b>Paid</b> in Jobber with a closing note, or</li><li>RJ has taken it over (plan, final notice, lien review, write-off) and that's noted.</li></ul></div>
+   <div class="card"><h3>A week is done when</h3><ul><li>Every past-due invoice has a contact note from the last 7 days and a dated next step.</li><li>No completed job sits un-invoiced more than 1 business day.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.tabs button:focus-visible,.copy:focus-visible{outline:3px solid var(--al);outline-offset:2px}
+.sc{display:grid;gap:14px}
+.sbox{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px 18px;position:relative}
+.sbox h3{font-size:16px;margin:0 90px 8px 0}
+.sbox .txt{white-space:pre-wrap;font-size:15.5px;line-height:1.6}
+.sbox .note{font-size:14px;color:var(--soft);margin-top:8px;white-space:pre-wrap}
+.copy{position:absolute;top:12px;right:12px;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--al);background:var(--bg);color:var(--al);cursor:pointer}
+.scintro{font-size:15px;color:var(--soft);margin:0 0 14px;max-width:80ch}
+</style>
+<section class="band" id="scripts">
+ <div class="wrap">
+  <h2>Scripts and templates</h2>
+  <p class="scintro">Fill in every [bracket]. First name for homeowners, the contact's name for businesses. Keep it friendly: most people just forgot. Your texts and calls should sound like you, not like Jobber.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="sc" id="sc"></div>
+ </div>
+</section>
+
+<section class="band alt" id="notices">
+ <div class="wrap">
+  <h2>Unresponsive clients: Notices 1–3</h2>
+  <p class="lede">Written notices for residential customers still unpaid at Day 30. Track A never gets notices; Track B only if RJ says so.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Notice</th><th>When</th><th>Tone</th><th>Window</th><th>Signed</th></tr></thead>
+   <tbody>
+    <tr><td><b>1 · Reminder</b></td><td>Day 30, after the firm call</td><td>Neutral, assumes an oversight</td><td>None stated</td><td>Alicia</td></tr>
+    <tr><td><b>2 · Second notice</b></td><td>~Day 37 (7 days after Notice 1), only if no payment and no reply</td><td>Firm, asks for a payment date</td><td>5 business days</td><td>Alicia</td></tr>
+    <tr><td><b class="rj">3 · Final notice</b></td><td>Day 45–60, <b>only after RJ approves</b></td><td>Formal, states next steps</td><td>10 calendar days</td><td>RJ</td></tr>
+   </tbody>
+  </table></div>
+  <div class="card" style="margin-top:18px"><h3>Rules for every notice</h3><ul class="rules"><li>Email and text the same day. CC RJ on the email.</li><li>Customer replies at any stage → stop the notices; set a pay date or a plan that fits step H.</li><li>Replace every bracket: [CLIENT NAME], [INVOICE #], [INVOICE DATE], [AMOUNT DUE], [DAYS PAST DUE], [JOB ADDRESS], [SERVICE DESCRIPTION] (e.g. "panel upgrade and trim-out"), [DEADLINE DATE] (a real calendar date, never "soon"), [YOUR NAME].</li><li>No payment link in these messages; point them to the "Pay now" link in the original invoice email.</li><li>No collections, lien or court in Notice 1 or 2. Notice 3 lists only the next steps RJ approved; RJ confirms the lien filing deadline for that job before a lien is mentioned (Wyoming lien rights expire if not filed in time).</li><li>Log every notice in Jobber.</li></ul><p style="font-size:15px;margin:8px 0 0">The notice templates are in the <a href="#scripts" data-jump="n1">Scripts</a> tabs.</p></div>
+ </div>
+</section>
+
+<style>
+.ta{columns:3 230px;column-gap:28px;font-size:15px;padding-left:22px;margin:14px 0 0}
+.ta li{break-inside:avoid;margin-bottom:4px}
+details{border:1px solid var(--line);border-radius:10px;padding:14px 18px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700;font-size:18px;min-height:32px}
+.rev td:first-child,.rev td:nth-child(2){white-space:nowrap}
+</style>
+<section class="band" id="tracka">
+ <div class="wrap">
+  <h2>Appendix A: Track A clients</h2>
+  <p class="lede">54 clients with Overdue invoice follow-ups OFF in Jobber, as of Dec 4, 2026. Alicia doesn't contact them about invoices. If RJ turns the toggle off for a new client, they're Track A even before this list is updated.</p>
+  <details><summary>Show all 54</summary><ol class="ta" id="ta"></ol></details>
+ </div>
+</section>
+
+<section class="band alt" id="rev">
+ <div class="wrap">
+  <h2>Open decision and revisions</h2>
+  <div class="card" style="border-left:4px solid var(--rj);margin:12px 0 18px"><b>Open decision for RJ</b> <i>(Proposed – RJ to confirm)</i>: shorten Jobber's automatic reminder text to under 160 characters so it arrives as one text, not two.<br><b>Next review</b> <i>(Proposed – RJ to confirm)</i>: March 2027, or sooner if the process changes.</div>
+  <details><summary>Revision history</summary>
+   <div class="scroll" style="margin-top:10px"><table class="stack rev">
+    <thead><tr><th>Rev</th><th>Date</th><th>By</th><th>Change</th></tr></thead>
+    <tbody>
+     <tr><td>1</td><td>Dec 4, 2026</td><td>Drafted for RJ</td><td>First version.</td></tr>
+     <tr><td>2</td><td>Dec 4, 2026</td><td>Updated for RJ</td><td>Combined timeline: Alicia's follow-ups run alongside Jobber's automatic reminders (Day 2 and Day 12) and never on the same day. Added "What Jobber does automatically" and open decisions for RJ.</td></tr>
+     <tr><td>3</td><td>Dec 4, 2026</td><td>Updated for RJ</td><td>Residential sequence changed to RJ's Day 4 text, Day 7 call and Day 9 callback, with "Promise to pay" notes. Added commercial Tracks A and B, and the commitment and commercial check-in scripts. Track A list added from Jobber settings. Merged Unresponsive Clients SOP (Nov 4); old PDF retired. Financing updated to Wisetack; bookkeeping handoff removed (payments tracked in Jobber). Monday summary to RJ removed; monthly commercial statements confirmed; "check communication history first" rule added; Track A list grown to 54. Reminder #1 confirmed at 2 days; invoice replies stay with RJ; payment plan rules added (step H). Stop-work rule added (step I). Early-alert rule and KPI targets removed. Daily morning check replaced with as-it-happens rules. "Promise to pay" rule added. Jobber's due-date reminder (8:00 AM) turned ON by RJ with new templates; Day 0 added as a no-contact Jobber day.</td></tr>
+    </tbody>
+   </table></div>
+  </details>
+ </div>
+</section>
+
+<footer class="band top" style="padding-block:28px">
+ <div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:#d3dcec">
+  <span><b style="color:#fff">Summit Electrical Solutions LLC</b> · Gillette, WY</span><span>(307) 228-7778</span><span>hello@seswyo.com</span><span>SOP OFF-01 · Rev 3 · Draft</span>
+ </div>
+</footer>
+
+<script>
+{
+const S=[
+{id:'d4',tab:'Day 4 text / email',items:[
+{t:'Day 4 text (friendly, personal)',b:`Hi [Name], it's Alicia over at Summit Electrical. Hope your week's going well! I wanted to check in on invoice #[ ] for the [job] at your place ($[ ]). If it slipped through the cracks, no worries. The pay link is in the invoice we sent, or I can text it to you. Holler if you have any questions!`},
+{t:'Day 4 email (only if there\'s no textable number)',b:`Subject: Friendly reminder - Invoice #[ ] from Summit Electrical
+
+Hi [Name],
+
+Hope you're doing well! Just a quick reminder that invoice #[ ] for [short job description] at [address] was due on [date]. The balance is $[ ].
+
+You can pay by card or bank transfer using the "Pay now" link in the invoice email we sent. If you'd like me to send it again, just say so. If you've already sent payment, thank you, and please let me know so I can update our records.
+
+Any questions, just reply here or call us at (307) 228-7778.
+
+Thank you,
+Alicia Heying
+Summit Electrical Solutions LLC
+hello@seswyo.com · (307) 228-7778`}]},
+{id:'call',tab:'Day 7, 9, 15 call',items:[
+{t:'Opening',b:`"Hi [Name], this is Alicia with Summit Electrical. How are you doing? … I'm calling about invoice [#] for the [job] we did at [address]. It shows $[ ] still open and it was due [date]. I wanted to check in and make sure you got it okay."`},
+{t:'If they forgot',b:`"No problem at all. Can I put you down for paying by [day]? I can text you the link right now."`},
+{t:'If they have a question about the work',b:`"Thanks for telling me. I'll get RJ to call you about that."`,n:'Note it and tell RJ today.'},
+{t:'If money is tight',b:`"I understand. Let me see what we can do."`,n:`Emergency work of $2,000 or less: offer an in-house plan (card on file, auto-charged through Jobber; at least $50/month under $500, $200/month for $500 to $2,000).
+Quoted or planned work, or over $2,000: "We offer 0% financing through Wisetack. I can send you the details."
+Anything else: "Let me check with RJ and get back to you."`},
+{t:'Always end with a date',b:`"Great, so I'll look for that by [date]. Thanks, [Name]!"`}]},
+{id:'commit',tab:'Commitment / missed promise',items:[
+{t:'Getting a commitment',b:`"Great, thank you! What day can we expect that? … And will that be card through the link, check, or ACH?"
+
+"Perfect. So I've got [day, date] by [method]. I'll make a note of that. Thanks, [Name]!"`,n:'Then repeat the date and method back. Log "Promise to pay: [date], [method]".'},
+{t:'Missed promise (call the next business day after the date)',b:`"Hi [Name], it's Alicia with Summit Electrical. You'd mentioned you'd get invoice [#] paid by [date], and I haven't seen it come through yet. Just checking in. Did it go out?"`}]},
+{id:'vm',tab:'Voicemail + text',items:[
+{t:'Voicemail',b:`"Hi [Name], this is Alicia with Summit Electrical Solutions, calling about invoice [#]. Please give me a call back at 307-228-7778 when you get a minute. Thanks, have a good one!"`},
+{t:'Text after a voicemail',b:`Hi [Name], Alicia with Summit Electrical. I just left you a voicemail about invoice #[ ] ($[ ]). Give me a call or text back at this number when you get a chance. Thanks!`}]},
+{id:'d30',tab:'Day 30 call',items:[
+{t:'Day 30 call (firm, still polite)',b:`"Hi [Name], it's Alicia with Summit Electrical. I'm following up on invoice [#] for $[ ]. It's now about 30 days past due, and I've reached out a few times. I need to get this taken care of. Can you pay it in full this week, or tell me a date you can?"`,n:`Then: get a firm date or a plan, and repeat it back. "I'll send you an email with the details today so you have it in writing."
+If there's no answer: leave the voicemail, then send Notice 1.`}]},
+{id:'bal',tab:'Balance before scheduling',items:[
+{t:'Balance before scheduling (stop-work rule)',b:`"Thanks for calling, [Name]! Before I can get you on the schedule, I see there's a past-due balance of $[ ] on invoice [#]. We need that cleared before we book new work. You can pay with the "Pay now" link in your invoice email, or I can text it to you right now. As soon as it's taken care of, I'll get you scheduled."`,n:`If they ask for an exception or say it's an emergency: "Let me check with RJ and call you right back." (Then ask RJ.)`}]},
+{id:'n1',tab:'Notice 1',items:[
+{t:'Notice 1 email (Day 30, CC RJ)',b:`Subject: Past-due invoice [INVOICE #] - Summit Electrical Solutions
+
+Hi [CLIENT NAME],
+
+(If they didn't answer the Day 30 call:) We've tried to reach you by phone about invoice [INVOICE #] for [SERVICE DESCRIPTION] at [JOB ADDRESS] and haven't been able to connect.
+(If they answered the Day 30 call:) Thanks for talking with me today about invoice [INVOICE #] for [SERVICE DESCRIPTION] at [JOB ADDRESS]. Here are the details in writing, as promised.
+
+Invoice: [INVOICE #]
+Invoice date: [INVOICE DATE]
+Amount due: [AMOUNT DUE]
+Status: [DAYS PAST DUE] days past due
+
+You can pay online through the "Pay now" link in the original invoice email we sent you. If this has already been paid, please reply with the payment date so we can update our records. If there's a question about the work or the invoice, reply here or call (307) 228-7778 and we'll get it sorted out.
+
+Thank you,
+[YOUR NAME]
+Summit Electrical Solutions LLC
+hello@seswyo.com · (307) 228-7778`,n:'Keep only the one opening line that fits.'},
+{t:'Notice 1 text',b:`Hi [CLIENT NAME], this is [YOUR NAME] with Summit Electrical. Invoice [INVOICE #] for [AMOUNT DUE] is [DAYS PAST DUE] days past due. You can pay through the "Pay now" link in our original invoice email. If you have questions or already paid, reply here or call (307) 228-7778.`}]},
+{id:'n2',tab:'Notice 2',items:[
+{t:'Notice 2 email (about Day 37, CC RJ)',b:`Subject: Second notice - invoice [INVOICE #] past due
+
+[CLIENT NAME],
+
+We have not received payment or a response regarding invoice [INVOICE #], and our calls and previous email have gone unanswered.
+
+Invoice: [INVOICE #]
+Invoice date: [INVOICE DATE]
+Amount due: [AMOUNT DUE]
+Status: [DAYS PAST DUE] days past due
+Work performed: [SERVICE DESCRIPTION] at [JOB ADDRESS]
+
+Please pay in full or contact us by [DEADLINE DATE] to set a payment date. If paying the full amount at once isn't possible, contact us so we can go over your payment options.
+
+Pay online: use the "Pay now" link in our original invoice email
+Call or text: (307) 228-7778
+
+[YOUR NAME]
+Summit Electrical Solutions LLC`},
+{t:'Notice 2 text',b:`[CLIENT NAME], this is [YOUR NAME] with Summit Electrical. Second notice: invoice [INVOICE #] for [AMOUNT DUE] is still unpaid. Please pay or contact us by [DEADLINE DATE] to set a payment date. Ask us about payment options. Pay through the "Pay now" link in our invoice email or call (307) 228-7778.`}]},
+{id:'n3',tab:'Notice 3 (RJ only)',items:[
+{t:'Notice 3 email (Day 45–60, RJ approves first)',b:`Subject: FINAL NOTICE - invoice [INVOICE #], response required by [DEADLINE DATE]
+
+[CLIENT NAME],
+
+This is our final notice regarding invoice [INVOICE #] for [AMOUNT DUE], now [DAYS PAST DUE] days past due. We have attempted to reach you by phone, email, and text without a response.
+
+Invoice: [INVOICE #]
+Invoice date: [INVOICE DATE]
+Amount due: [AMOUNT DUE]
+Work performed: [SERVICE DESCRIPTION] at [JOB ADDRESS]
+
+If we do not receive payment in full, or hear from you to arrange payment, by [DEADLINE DATE], we will proceed with the following:
+• Referral of the account to a collection agency
+• Filing a lien on the property at [JOB ADDRESS]
+• Pursuing the balance in small claims court
+
+We would prefer to resolve this directly with you. Pay online through the "Pay now" link in our original invoice email, or call (307) 228-7778.
+
+RJ Thomas
+Owner, Summit Electrical Solutions LLC
+(307) 228-7778`,n:'Keep only the steps RJ approved. RJ confirms the lien filing deadline for that job before a lien is mentioned.'},
+{t:'Notice 3 text',b:`[CLIENT NAME], this is Summit Electrical. FINAL NOTICE: invoice [INVOICE #] for [AMOUNT DUE] remains unpaid. If we don't receive payment or hear from you by [DEADLINE DATE], [the next step RJ approved, for example: the account will be sent to collections]. Details were emailed to you today. Pay through the "Pay now" link in our invoice email or call (307) 228-7778.`}]},
+{id:'tb',tab:'Commercial (Track B)',items:[
+{t:'Track B check-in call',b:`"Hi, this is Alicia with Summit Electrical Solutions. I'm calling about invoice [#] for the [job] at [location], for $[ ]. I just wanted to make sure it got to the right place. When do you expect to issue payment on it? … Great. Who's the best AP contact for us, and do you need anything else from us, like a PO number, a W-9 or a PDF copy?"
+
+"Perfect, I'll get that over to you today. Thanks so much for your help!"`,n:'Then log it: "Expected pay date: [date]. AP contact: [name/email]. Needs: [paperwork]."'},
+{t:'Commercial AP follow-up email',b:`Subject: Invoice status - Summit Electrical Solutions, Invoice #[ ] (PO #[ ])
+
+Hello [AP contact],
+
+I'm following up on invoice #[ ] dated [date] for $[ ], PO #[ ]. Could you let me know if it was received and when payment is scheduled? A PDF copy is attached for your records.
+
+Thank you for your help,
+Alicia Heying
+Summit Electrical Solutions LLC`},
+{t:'Monthly statement email (1st business day)',b:`Subject: Statement of open invoices - Summit Electrical Solutions LLC
+
+Hello [contact name],
+
+Here is your monthly statement from Summit Electrical Solutions. These invoices are currently open on your account:
+
+Invoice #[ ] - dated [date] - PO #[ ] - $[amount] - due [date]
+Invoice #[ ] - dated [date] - PO #[ ] - $[amount] - due [date]
+Total open: $[ ]
+
+If any of these have already been paid, or you need a copy of an invoice, a PO number or a W-9, just reply here and I'll get it to you.
+
+Thank you,
+Alicia Heying
+Summit Electrical Solutions LLC
+hello@seswyo.com · (307) 228-7778`}]}
+];
+const TA=["Powder River Construction","Powder River Heating and AC (Track A even for shop or in-house work)","Crosswinds Construction","Norton Construction","Falcon Construction","Long's Plumbing","10d Custom Woodworks","High Plains Builders","Kingdom Handyman","Whispering Springs Construction","Gillette Construction Company","B Seen Construction LLC","O'Dell Construction Inc","Peak Contracting","Van Ewing Construction","Air-Tech Heating & AC","Architectural Specialties","Reliable Flooring","Iron River Construction","KG Construction","CoRed Welding","AKJ Chemicals","Amerail Systems","Sign Boss","Campbell County Health","30 Gig Technologies","Center for Surgical Excellence","Quality Interiors","Melgaard Construction","S&S Builders, LLC","Donkey Creek Devco","Pursuit Development","TKT Concrete, LLC","Copperleaf Construction","Custom Contracting LLC","Paragon Plumbing & Heating","MAD Plumbing Services","2 Guys' Deco Flooring America","Homestead Structures-New","Saddle Roofing","BluSky Restoration","Way Out Mfg, llc","Z Mill Inc","EGC Services","4J Court LLC","TIMCO Services & Supply","Western Midstream","Liberty Energy","Gardner Investments LLC","WebPros Media","Camplex","First Northern Bank of Wyoming - Gillette","The Ice Cream Cafe","Spectrum"];
+const ta=document.getElementById('ta');
+TA.forEach(n=>{const li=document.createElement('li');li.textContent=n;ta.appendChild(li)});
+const tabs=document.getElementById('tabs'),sc=document.getElementById('sc');
+let cur=S[0].id;
+try{const s=localStorage.getItem('sopTab');if(s&&S.some(x=>x.id===s))cur=s}catch(e){}
+function show(id){
+ cur=id;try{localStorage.setItem('sopTab',id)}catch(e){}
+ tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));
+ sc.innerHTML='';
+ S.find(x=>x.id===id).items.forEach(it=>{
+  const d=document.createElement('div');d.className='sbox';
+  const h=document.createElement('h3');h.textContent=it.t;
+  const t=document.createElement('div');t.className='txt';t.textContent=it.b;
+  const c=document.createElement('button');c.className='copy';c.type='button';c.textContent='Copy';
+  c.addEventListener('click',()=>{navigator.clipboard.writeText(it.b).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)}).catch(()=>{c.textContent='Select text';setTimeout(()=>c.textContent='Copy',1500)})});
+  d.append(h,t,c);
+  if(it.n){const n=document.createElement('div');n.className='note';n.textContent=it.n;d.appendChild(n)}
+  sc.appendChild(d);
+ });
+}
+S.forEach(x=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.id=x.id;b.textContent=x.tab;b.addEventListener('click',()=>show(x.id));tabs.appendChild(b)});
+show(cur);
+window.sopShow=show;window.sopData=S;
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',()=>show(a.dataset.jump)));
+}
+</script>
+</body>
+</html>
