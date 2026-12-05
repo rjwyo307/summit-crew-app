@@ -12,8 +12,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#060200">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Staatliches&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Staatliches;font-weight:400;font-display:swap;src:url(/fonts/staatliches-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-800-normal.woff2) format("woff2")}
+</style>
 <style>
 /* VOICE work: a field tool for Summit Electrical's crew, branded like the truck decal
    IDEA the Summit badge: black-outlined block letters over a blue and grey peak
@@ -35,6 +40,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>.offbar{background:#b07c00;color:#fff;font:700 13px/1.3 Barlow,sans-serif;text-align:center;padding:6px 10px}</style>
 </head>
 <body>
 
@@ -177,6 +183,7 @@ th{font-size:13px;color:var(--mute)}
 </section>
 <div id="app" class="hide">
 <header>
+<div id="offBar" class="offbar hide" role="status">No signal. Saved copy: everything works except Ask, the Invite list and office SOPs.</div>
   <div class="wrap bar">
     <div class="logo" role="img" aria-label="Summit Electrical Solutions"></div>
     <h2>Summit <span>crew app</span></h2>
@@ -1165,7 +1172,7 @@ ol.steps li{margin:6px 0}
 </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/vendor/supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1179,11 +1186,21 @@ const sb=LIVE&&window.supabase?window.supabase.createClient('https://pnniomxkwbi
 let me=null;
 const toEmail=p=>{const d=String(p).replace(/\D/g,'').slice(-10);return d.length===10?d+'@crew.seswyo.com':null;};
 function showLogin(msg){$('#app').classList.add('hide');$('#pwset').classList.add('hide');$('#login').classList.remove('hide');const e=$('#loginErr');e.textContent=msg||'';e.classList.toggle('hide',!msg);}
-async function loadMe(){const {data:{session}}=await sb.auth.getSession();if(!session)return showLogin();
-  const {data,error}=await sb.from('profiles').select('id,name,role,must_change_pw').eq('id',session.user.id).maybeSingle();
-  if(error)return showLogin('Couldn\'t reach the server. Check your signal and try again.');
-  if(!data){await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
-  me=data;role=data.role;realRole=data.role;
+const ME_KEY='crew.me';
+const saveMe=d=>{try{localStorage.setItem(ME_KEY,JSON.stringify(d));}catch(x){}};
+const savedMe=()=>{try{return JSON.parse(localStorage.getItem(ME_KEY)||'null');}catch(x){return null;}};
+const forgetMe=()=>{try{localStorage.removeItem(ME_KEY);}catch(x){}};
+let offlineEntry=false;
+function enterSaved(){const d=savedMe();if(!d)return false;me=d;role=d.role;realRole=d.role;offlineEntry=true;$('#pwset').classList.add('hide');enter();return true;}
+async function loadMe(){let session=null,serr=null;
+  const late=ms=>new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms));
+  try{const r=await Promise.race([sb.auth.getSession(),late(navigator.onLine?12000:4000)]);session=r.data.session;serr=r.error;}catch(x){serr=x;}
+  if(!session){if((serr||!navigator.onLine)&&enterSaved())return;return showLogin(serr?'Couldn\'t reach the server. Check your signal and try again.':'');}
+  let data=null,error=null;
+  try{const r=await Promise.race([sb.from('profiles').select('id,name,role,must_change_pw').eq('id',session.user.id).maybeSingle(),late(12000)]);data=r.data;error=r.error;}catch(x){error=x;}
+  if(error){if(enterSaved())return;return showLogin('Couldn\'t reach the server. Check your signal and try again.');}
+  if(!data){forgetMe();await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
+  me=data;role=data.role;realRole=data.role;offlineEntry=false;saveMe(data);
   if(data.must_change_pw){$('#login').classList.add('hide');$('#app').classList.add('hide');$('#pwset').classList.remove('hide');return;}
   $('#pwset').classList.add('hide');enter();}
 if(LIVE){$('.roles').classList.add('hide');$('#previewNote').classList.add('hide');$('#phone').value='';$('#pw').value='';$('#login').classList.add('hide');}
@@ -1779,6 +1796,7 @@ function showAnswer(txt){const box=$('#askA');let src=[],origin=[];const lines=t
 $('#askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('#askQ').value.trim(),box=$('#askA');if(q.length<3)return;
   box.classList.remove('hide');
   if(!LIVE||!sb){box.innerHTML='<p>Ask works in the live app at app.seswyo.com.</p>';return;}
+  if(!navigator.onLine){box.innerHTML='<p>Ask needs signal. Everything else in the Code tab works offline: search the list below.</p>';return;}
   box.innerHTML='<p>Looking it up…</p>';const b=$('#askF .askb');b.disabled=true;
   try{const {data,error}=await sb.functions.invoke('ask-code',{body:{question:q,context:buildCtx()}});
     if(error){let m='Couldn\'t get an answer. Try again.';try{const j=await error.context.json();if(j.error)m=j.error;}catch(x){}throw new Error(m);}
@@ -1794,18 +1812,19 @@ $('#askA').addEventListener('click',e=>{const b=e.target.closest('.srcs button')
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!LIVE){realRole=role;enter();return;}
   const em=toEmail($('#phone').value);if(!em)return showLogin('Enter your 10-digit cell number.');
+  if(!navigator.onLine)return showLogin('No signal. Sign in once with signal, and after that the app opens without it.');
   const b=$('#loginForm .go');b.disabled=true;b.textContent='Signing in…';
   const {error}=await sb.auth.signInWithPassword({email:em,password:$('#pw').value});
   b.disabled=false;b.textContent='Sign in';
   if(error)return showLogin(/invalid/i.test(error.message)?'Wrong cell number or password.':'Couldn\'t sign in. Check your signal and try again.');
   $('#pw').value='';loadMe();});
-$('#signout').addEventListener('click',async()=>{if(LIVE){await sb.auth.signOut();me=null;showLogin();}else{$('#app').classList.add('hide');$('#login').classList.remove('hide');}});
+$('#signout').addEventListener('click',async()=>{if(LIVE){forgetMe();await sb.auth.signOut();me=null;showLogin();}else{$('#app').classList.add('hide');$('#login').classList.remove('hide');}});
 $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#np1').value,c=$('#np2').value,m=$('#pwMsg');
   if(a.length<8){m.textContent='Use at least 8 characters.';return;}if(a!==c){m.textContent='The two passwords don\'t match.';return;}
   m.textContent='Saving…';const {error}=await sb.auth.updateUser({password:a});
   if(error){m.textContent=/different|same/i.test(error.message)?'Pick a password different from the one you were given.':'Couldn\'t save it. Try again.';return;}
   await sb.rpc('password_changed');$('#np1').value='';$('#np2').value='';m.textContent='';loadMe();});
-$('#pwOut').addEventListener('click',async()=>{await sb.auth.signOut();showLogin();});
+$('#pwOut').addEventListener('click',async()=>{forgetMe();await sb.auth.signOut();showLogin();});
 /* invoice SOP: encrypted file, key only for office and management */
 let sopLoaded=false;
 async function loadSop(){if(sopLoaded)return;sopLoaded=true;
@@ -1825,7 +1844,7 @@ async function call(body){const {data,error}=await sb.functions.invoke('admin-us
 let PEOPLE_LIVE=[];
 async function loadPeople(){if(!LIVE)return;$('#addP').classList.remove('hide');$('#pSample').classList.add('hide');
   const {data,error}=await sb.from('profiles').select('id,name,phone,role,must_change_pw').order('name');
-  if(error){$('#people').innerHTML='<tbody><tr><td>Couldn\'t load the list.</td></tr></tbody>';return;}
+  if(error){$('#people').innerHTML='<tbody><tr><td>Couldn\'t load the list. The Invite list needs signal.</td></tr></tbody>';return;}
   PEOPLE_LIVE=data;
   $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th><th></th></tr></thead><tbody>'+data.map(p=>`<tr data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${esc(fmtPh(p.phone))}</td><td><select class="mini pr" style="text-align:left" aria-label="Role for ${esc(p.name)}">${['field','office','estimator','management'].map(r=>`<option value="${r}"${r===p.role?' selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="mbtn pre">Change password</button> <button class="mbtn prm">Remove</button></td></tr><tr class="pmsg hide" data-for="${esc(p.id)}"><td colspan="4"></td></tr>`).join('')+'</tbody>';}
 function rowMsg(id,t){const r=document.querySelector(`.pmsg[data-for="${id}"]`);if(!r)return;r.classList.toggle('hide',!t);r.firstElementChild.textContent=t||'';}
@@ -1844,13 +1863,20 @@ $('#people').addEventListener('click',async e=>{const b=e.target.closest('button
     rowMsg(id,'Removing…');try{await call({action:'remove',id});loadPeople();}catch(x){rowMsg(id,x.message);}}});
 /* access check: removed people get signed out on their next tap */
 let lastCheck=0;
-async function checkAccess(){if(!LIVE||!me||Date.now()-lastCheck<5000)return;lastCheck=Date.now();
+async function checkAccess(){if(!LIVE||!me||!navigator.onLine||Date.now()-lastCheck<5000)return;lastCheck=Date.now();
+  if(offlineEntry)return loadMe();
   const {data,error}=await sb.from('profiles').select('role').eq('id',me.id).maybeSingle();
-  if(error&&!/fetch|network/i.test(error.message||'')){await sb.auth.signOut();me=null;return showLogin('Please sign in again.');}
-  if(!error&&!data){await sb.auth.signOut();me=null;return showLogin('Your access to this app was removed.');}
-  if(data&&data.role!==realRole){realRole=data.role;role=data.role;enter();}}
+  if(error&&!/fetch|network|jwt/i.test(error.message||'')){forgetMe();await sb.auth.signOut();me=null;return showLogin('Please sign in again.');}
+  if(!error&&!data){forgetMe();await sb.auth.signOut();me=null;return showLogin('Your access to this app was removed.');}
+  if(data&&data.role!==realRole){realRole=data.role;role=data.role;me.role=data.role;saveMe(me);enter();}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkAccess();});
-if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;showLogin('Please sign in again.');}});loadMe();}
+/* offline: bar at the top, and catch up when signal comes back */
+function netBar(){$('#offBar').classList.toggle('hide',navigator.onLine);}
+addEventListener('offline',netBar);
+addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();if(realRole==='office'||realRole==='management')loadSop();if(realRole==='management')loadPeople();});
+netBar();
+if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me&&navigator.onLine){forgetMe();me=null;showLogin('Please sign in again.');}});loadMe();}
 else if(LIVE)showLogin('Sign-in couldn\'t load. Check your signal and refresh.');
 else loadSop();
 }
