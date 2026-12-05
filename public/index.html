@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .tag{font-weight:700;color:var(--blue)!important}
 label{display:block;font-weight:600;margin:0 0 6px}
 .in{width:100%;height:48px;padding:0 12px;border:2px solid var(--rule);background:var(--bg);border-radius:4px}
-.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0 0}
 .rb{height:52px;font-size:15px;padding:0 4px;border:2px solid var(--rule);background:var(--bg);border-radius:4px;font-weight:700;cursor:pointer}
 .rb:hover{background:var(--panel)}
 .rb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -82,6 +82,7 @@ label{display:block;font-weight:600;margin:0 0 6px}
     <div class="roles" role="group" aria-label="Preview as role">
       <button type="button" class="rb" data-role="field" aria-pressed="true">Field</button>
       <button type="button" class="rb" data-role="office" aria-pressed="false">Office</button>
+      <button type="button" class="rb" data-role="estimator" aria-pressed="false">Estimator</button>
       <button type="button" class="rb" data-role="management" aria-pressed="false">Management</button>
     </div>
     <button class="go" type="submit">Sign in</button>
@@ -180,7 +181,7 @@ th{font-size:13px;color:var(--mute)}
     <div class="logo" role="img" aria-label="Summit Electrical Solutions"></div>
     <h2>Summit <span>crew app</span></h2>
     <span class="chip" id="who"></span>
-    <select id="viewAs" class="hide" aria-label="View the app as"><option value="management">Management view</option><option value="field">Field view</option><option value="office">Office view</option></select>
+    <select id="viewAs" class="hide" aria-label="View the app as"><option value="management">Management view</option><option value="field">Field view</option><option value="office">Office view</option><option value="estimator">Estimator view</option></select>
     <button class="out" id="signout">Sign out</button>
   </div>
   <div class="wrap gs"><label for="gq" class="hide">Search the whole app</label><input id="gq" type="search" placeholder="Search the whole app" autocomplete="off"><div id="gr" class="hide" role="listbox"></div></div>
@@ -218,7 +219,7 @@ th{font-size:13px;color:var(--mute)}
 :root[data-theme=dark] .quick button{border-color:var(--grey)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .quick button{border-color:var(--grey)}}
 </style>
-<section class="tab" id="t-home" data-roles="field office management">
+<section class="tab" id="t-home" data-roles="field office estimator management">
   <div class="hero">
     <svg viewBox="0 0 420 220" aria-hidden="true"><polygon fill="#3d64a8" points="0,220 90,130 160,180 260,70 330,150 420,90 420,220"/><polygon fill="#acaea9" points="150,220 290,40 430,220"/><polygon fill="#24426f" points="150,220 222,128 246,140 268,116 290,132 312,112 340,140 430,220"/></svg>
     <div class="lbl">Summit Electrical Solutions</div>
@@ -230,7 +231,7 @@ th{font-size:13px;color:var(--mute)}
   <div class="quick" id="quick"></div>
 </section>
 
-<section class="tab" id="t-res" data-roles="field management">
+<section class="tab" id="t-res" data-roles="field estimator management">
   <h1>Residential</h1>
   <p class="sub">House rough-in and trim rules in one place. Written from the 2023 NEC and 2021 IRC. Gillette city limits enforce the 2026 NEC and 2024 IRC, so check section numbers there. See the Local tab.</p>
   <div class="jump">
@@ -305,7 +306,7 @@ th{font-size:13px;color:var(--mute)}
   </div>
 </section>
 
-<section class="tab" id="t-calc" data-roles="field management">
+<section class="tab" id="t-calc" data-roles="field estimator management">
   <h1>Calculators</h1>
   <div class="tools" id="calcPick">
     <div class="pgrp"><span class="lbl">Wire</span><div class="seg"><button data-v="amp" aria-pressed="true">Ampacity</button><button data-v="vd" aria-pressed="false">Voltage drop</button><button data-v="box" aria-pressed="false">Box fill</button><button data-v="boxcap" aria-pressed="false">Box capacity</button><button data-v="cf" aria-pressed="false">Conduit fill</button><button data-v="gec" aria-pressed="false">GEC</button><button data-v="egc" aria-pressed="false">EGC</button></div></div>
@@ -746,7 +747,7 @@ th{font-size:13px;color:var(--mute)}
 ol.steps{padding-left:22px;max-width:70ch}
 ol.steps li{margin:6px 0}
 </style>
-<section class="tab" id="t-code" data-roles="field management">
+<section class="tab" id="t-code" data-roles="field estimator management">
   <h1>Code sections</h1>
   <p class="sub">The code rules we look up most, written in plain language with the article to check. Written from the 2023 NEC. Gillette city limits enforce the 2026 NEC, so check section numbers there. See the Local tab.</p>
   <div class="search"><label for="cq">Search</label><input class="in" id="cq" type="search" placeholder="Try: GFCI, bonding, PVC, closet"></div>
@@ -759,12 +760,12 @@ ol.steps li{margin:6px 0}
   <div class="list" id="codeList" style="margin-top:16px"></div>
 </section>
 
-<section class="tab" id="t-local" data-roles="field office management">
+<section class="tab" id="t-local" data-roles="field office estimator management">
   <h1>Local rules: Gillette</h1>
   <p class="sub">What the City of Gillette and the state enforce here, pulled from the city code (Chapter 5, revised June 2026), the City utility's line extension policy and the state electrical site. Call to confirm anything that matters on a job.</p>
   <div class="alert" style="margin:0 0 18px"><h3>Inside city limits: 2026 NEC</h3>Gillette adopted the 2026 NEC (Gillette City Code 5-I-6). Outside city limits, the state enforces the 2023 NEC. The Code, Residential and Calculator tabs were written from 2023 numbering, so check section numbers against the 2026 book on city jobs.</div>
 
-  <div class="rs" data-roles="office management"><h2>Who to call</h2>
+  <div class="rs" data-roles="office estimator management"><h2>Who to call</h2>
     <div class="scroll"><table class="txt stack"><thead><tr><th>Who</th><th>Number</th><th>For</th></tr></thead><tbody>
       <tr><td data-l="Who"><b>Building Inspection</b><br>City Hall, 201 E 5th St, 2nd floor</td><td data-l="Number" style="white-space:nowrap">(307) 686-5260</td><td data-l="For">Permits, inspections, licenses. Mon–Fri, 8–5.</td></tr>
       <tr><td data-l="Who"><b>Electrical Engineering / Services</b><br>611 N Exchange Ave</td><td data-l="Number" style="white-space:nowrap">(307) 686-5277</td><td data-l="For">New or changed services, temp power, line extensions.</td></tr>
@@ -785,7 +786,7 @@ ol.steps li{margin:6px 0}
     </ul>
   </div>
 
-  <div class="rs" data-roles="office management"><h2>Residential inspections</h2>
+  <div class="rs" data-roles="office estimator management"><h2>Residential inspections</h2>
     <ul>
       <li><b>Temporary electric:</b> once the temp meter post is set with an approved ground.</li>
       <li><b>Rough electric:</b> once all wiring and boxes are in, before insulation. It has to pass before the rough framing and insulation inspections.</li>
@@ -796,7 +797,7 @@ ol.steps li{margin:6px 0}
     </ul>
   </div>
 
-  <div class="rs" data-roles="office management"><h2>Electrical permit fees (city)</h2>
+  <div class="rs" data-roles="office estimator management"><h2>Electrical permit fees (city)</h2>
     <div class="scroll"><table class="txt"><thead><tr><th>Item</th><th>Fee</th></tr></thead><tbody>
       <tr><td>Minimum permit</td><td>$10</td></tr>
       <tr><td>Service 0–60 A / 61–100 A / 101–200 A</td><td>$10 / $12 / $13</td></tr>
@@ -833,7 +834,7 @@ ol.steps li{margin:6px 0}
     </ul>
   </div>
 
-  <div class="rs" data-roles="office management"><h2>Licensing in the city</h2>
+  <div class="rs" data-roles="office estimator management"><h2>Licensing in the city</h2>
     <ul>
       <li>Electrical work in city limits can be done only by the owner or a city-licensed electrical contractor.</li>
       <li>A contractor needs a master electrician on staff, plus one master or journeyman on site for every two apprentices. Keep copies of state cards on file with the city.</li>
@@ -843,7 +844,7 @@ ol.steps li{margin:6px 0}
   </div>
 </section>
 
-<section class="tab" id="t-hb" data-roles="field office management">
+<section class="tab" id="t-hb" data-roles="field office estimator management">
   <h1>Company handbook</h1>
   <p class="sub">Search the handbook. Page numbers match the printed binder.</p>
   <div class="search"><label for="hbq">Search</label><input class="in" id="hbq" type="search" placeholder="Try: truck, PTO, extras"></div>
@@ -851,7 +852,7 @@ ol.steps li{margin:6px 0}
   <div class="list" id="hbList"></div>
 </section>
 
-<section class="tab" id="t-safe" data-roles="field office management">
+<section class="tab" id="t-safe" data-roles="field office estimator management">
   <h1>Safety</h1>
   <div class="rs"><h2>Lockout / tagout</h2>
     <p class="sample">Draft steps. Match these to Summit's written safety program.</p>
@@ -916,7 +917,7 @@ ol.steps li{margin:6px 0}
   <iframe id="sopF" title="Invoice follow-up SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 
-<section class="tab" id="t-appr" data-roles="field office management">
+<section class="tab" id="t-appr" data-roles="field office estimator management">
   <button class="mbtn back" type="button" data-to="t-duties" style="margin-bottom:12px">← Job duties</button>
   <h1>Apprentice job duties</h1>
   <p class="sub">What every apprentice does, from the shop to the job site.</p>
@@ -931,7 +932,7 @@ ol.steps li{margin:6px 0}
   </div>
 </section>
 
-<section class="tab" id="t-jman" data-roles="field office management">
+<section class="tab" id="t-jman" data-roles="field office estimator management">
   <button class="mbtn back" type="button" data-to="t-duties" style="margin-bottom:12px">← Job duties</button>
   <h1>Journeyman job duties</h1>
   <p class="sub">What every journeyman does, from the shop to the job site.</p>
@@ -946,14 +947,14 @@ ol.steps li{margin:6px 0}
   </div>
 </section>
 
-<section class="tab" id="t-duties" data-roles="field office management">
+<section class="tab" id="t-duties" data-roles="field office estimator management">
   <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
   <h1>Job duties</h1>
   <p class="sub">Pick your position.</p>
   <div class="sopl"><button type="button" data-t="t-appr"><b>Apprentice</b><span>Shop time, the drive and the job site.</span></button><button type="button" data-t="t-jman"><b>Journeyman</b><span>Shop time, the drive and the job site.</span></button></div>
 </section>
 
-<section class="tab" id="t-sops" data-roles="field office management">
+<section class="tab" id="t-sops" data-roles="field office estimator management">
   <h1>SOPs</h1>
   <p class="sub">Summit's standard operating procedures. Tap one to open it.</p>
   <div class="sopl" id="sopList"></div>
@@ -964,7 +965,7 @@ ol.steps li{margin:6px 0}
   <p class="sub">Only these numbers can sign in. The role sets what each person sees. If you remove someone, they're signed out on their next tap.</p>
   <form id="addP" class="ctl hide" style="margin-bottom:18px" autocomplete="off">
     <div class="two"><div><label for="apN">Name</label><input class="in" id="apN"></div><div><label for="apC">Cell number</label><input class="in" id="apC" type="tel" inputmode="tel"></div></div>
-    <div class="two"><div><label for="apR">Role</label><select class="in" id="apR"><option value="field">Field</option><option value="office">Office</option><option value="management">Management</option></select></div><div><label for="apP">Password (6-digit birthday, MMDDYY)</label><input class="in" id="apP" inputmode="numeric" maxlength="20"></div></div>
+    <div class="two"><div><label for="apR">Role</label><select class="in" id="apR"><option value="field">Field</option><option value="office">Office</option><option value="estimator">Estimator</option><option value="management">Management</option></select></div><div><label for="apP">Password (6-digit birthday, MMDDYY)</label><input class="in" id="apP" inputmode="numeric" maxlength="20"></div></div>
     <button class="go" type="submit" style="margin-top:0">Add to invite list</button>
     <p class="note" id="apMsg" role="status" style="margin:0"></p>
   </form>
@@ -1326,6 +1327,7 @@ const BH=['Location','Direct burial','RMC / IMC','PVC','Dwelling 120 V GFCI','La
 $('#burT tbody').innerHTML=BUR.map(r=>'<tr>'+r.map((v,i)=>`<td data-l="${BH[i]}"${i?'':' style="white-space:normal"'}>${i===0?'<b>'+v+'</b>':v}</td>`).join('')+'</tr>').join('');
 const CATS=['All',...new Set(CODE.map(x=>x.c))];let cCat='All';
 $('#cCat').innerHTML=CATS.map(c=>`<button data-v="${c}" aria-pressed="${c==='All'}">${c}</button>`).join('');
+for(const x of [...CODE,...HB])if(x.r.includes('field')&&!x.r.includes('estimator'))x.r.push('estimator');
 function list(el,q,data,meta){
   q=q.trim().toLowerCase();
   const rows=data.filter(x=>x.r.includes(role)&&(!q||(x.t+' '+x.d+' '+x.p).toLowerCase().includes(q)));
@@ -1353,7 +1355,7 @@ function enter(){
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  if(role!=='field')loadSop();if(role==='management')loadPeople();
+  if(role==='office'||role==='management')loadSop();if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);
@@ -1456,7 +1458,7 @@ async function loadPeople(){if(!LIVE)return;$('#addP').classList.remove('hide');
   const {data,error}=await sb.from('profiles').select('id,name,phone,role,must_change_pw').order('name');
   if(error){$('#people').innerHTML='<tbody><tr><td>Couldn\'t load the list.</td></tr></tbody>';return;}
   PEOPLE_LIVE=data;
-  $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th><th></th></tr></thead><tbody>'+data.map(p=>`<tr data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${esc(fmtPh(p.phone))}</td><td><select class="mini pr" style="text-align:left" aria-label="Role for ${esc(p.name)}">${['field','office','management'].map(r=>`<option value="${r}"${r===p.role?' selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="mbtn pre">Change password</button> <button class="mbtn prm">Remove</button></td></tr><tr class="pmsg hide" data-for="${esc(p.id)}"><td colspan="4"></td></tr>`).join('')+'</tbody>';}
+  $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th><th></th></tr></thead><tbody>'+data.map(p=>`<tr data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${esc(fmtPh(p.phone))}</td><td><select class="mini pr" style="text-align:left" aria-label="Role for ${esc(p.name)}">${['field','office','estimator','management'].map(r=>`<option value="${r}"${r===p.role?' selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="mbtn pre">Change password</button> <button class="mbtn prm">Remove</button></td></tr><tr class="pmsg hide" data-for="${esc(p.id)}"><td colspan="4"></td></tr>`).join('')+'</tbody>';}
 function rowMsg(id,t){const r=document.querySelector(`.pmsg[data-for="${id}"]`);if(!r)return;r.classList.toggle('hide',!t);r.firstElementChild.textContent=t||'';}
 $('#addP').addEventListener('submit',async e=>{e.preventDefault();const m=$('#apMsg');m.textContent='Adding…';
   try{await call({action:'create',name:$('#apN').value,phone:$('#apC').value,role:$('#apR').value,password:$('#apP').value});
