@@ -1190,7 +1190,7 @@ ol.steps li{margin:6px 0}
 /* ---------- phone layout ---------- */
 #bnav,#more{display:none}
 @media(max-width:760px){
-  header{position:relative}
+  header{position:sticky;top:var(--hdTop,-64px)}
   header #tabs{display:none}
   .bar{flex-wrap:nowrap;gap:10px;padding-block:8px 4px}
   .bar .logo{width:44px}
@@ -1809,7 +1809,10 @@ async function load20s(){
   }catch(x){if(!cached())$('#t20Body').innerHTML='<div class="empty">Couldn\'t load your 20s. Check your signal and try again.</div>';}}
 
 /* ---------- phone layout: bottom bar, More sheet, tap-to-call, yes/no pills ---------- */
-function hdH(){const h=document.querySelector('header');return getComputedStyle(h).position==='sticky'?h.offsetHeight:0;}
+function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);return c.position==='sticky'?h.offsetHeight+Math.min(0,parseFloat(c.top)||0):0;}
+/* phone: the logo row scrolls away, the search bar stays pinned */
+function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
+addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
 const IC={'t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
@@ -1856,7 +1859,7 @@ function enter(){
   if(role==='office'||role==='management')loadSop();if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
-  hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();
+  hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();
 }
 /* ---------- global search ---------- */
 const CALCS=[['amp','Ampacity: wire size by amps','ampacity wire size romex nm thhn amps breaker 60 75 table 310.16 aluminum'],['amp','A/C unit wire and breaker','ac a/c air conditioner condenser mini split heat pump mca mocp hacr nameplate','ac'],['amp','Dwelling service conductor size','service feeder 310.12 83% dwelling 200 amp','svc'],['vd','Voltage drop','voltage drop vd long run distance 3% 5%'],['box','Box fill','box fill 314.16 cubic inch device box volume'],['cf','Conduit fill','conduit fill emt pvc flex fmc sealtight lfmc raceway pipe size chapter 9'],['load','Dwelling load calc','load calculation 220.82 service size house optional method'],['ev','EV charger sizing','ev charger electric vehicle tesla continuous 125% 625'],['boxcap','Box capacity','box capacity volume cubic inch max conductors 314.16 table'],['gec','Grounding electrode conductor (GEC)','gec grounding electrode conductor ground rod ufer 250.66'],['egc','Equipment grounding conductor (EGC)','egc equipment ground ground wire size 250.122 upsize'],['motor','Motor full-load current','motor flc full load amps hp horsepower 430.250 430.248 single phase three phase synchronous pump'],['lra','Locked rotor current','locked rotor lra code letter starting amps inrush generator'],['ohm','Ohm\'s law','ohms law volts amps watts resistance power'],['phase','3 phase delta / wye','three phase delta wye kva line phase voltage high leg'],['xfmr','Transformer amps','transformer kva fla primary secondary'],['frac','Fractions and decimals','decimal equivalents fraction inches mm 64ths'],['temp','Temperature converter','temperature fahrenheit celsius'],['len','Length converter','length feet meters inches mm conversion'],['pr','Parallel resistance','parallel resistors resistance']];
