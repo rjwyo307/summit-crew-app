@@ -844,6 +844,47 @@ th{font-size:13px;color:var(--mute)}
 .burial{border:3px solid var(--blk);border-radius:8px;padding:4px 14px 12px;box-shadow:0 5px 0 var(--blue);margin-top:4px}
 .burial summary{font:400 24px Staatliches,Impact,sans-serif}
 .burT td,.burT th{white-space:normal}
+.ask{border:3px solid var(--blk);border-radius:10px;padding:12px 14px;margin:0 0 18px;box-shadow:0 5px 0 var(--blue);background:var(--panel)}
+.askrow{display:flex;gap:8px}
+.askb{width:auto;margin:0;padding:0 18px;height:48px;font-size:20px}
+.askA{margin-top:12px;font-size:16px;line-height:1.5}
+.askA p{margin:0 0 8px}
+.askA ul{margin:0 0 8px;padding-left:20px}
+.askA .srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.askA .srcs button{min-height:36px;padding:0 10px;border:2px solid var(--blue);border-radius:99px;background:var(--bg);color:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.askA .note{margin-top:8px}
+:root[data-theme=dark] .ask{border-color:var(--grey)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ask{border-color:var(--grey)}}
+
+.cfig{margin:4px 0 12px;max-width:560px}
+.cfig figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.cfsvg{width:100%;height:auto;display:block;background:var(--panel);border-radius:8px}
+.cfsvg text{font:600 15px Barlow,system-ui,sans-serif;fill:var(--ink)}
+.cfsvg .sm{font-size:13px;font-weight:600}
+.cfsvg .wt{fill:#fff}
+.cfsvg .dl{fill:var(--red);font-weight:800;font-size:15px;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.cfsvg .ln{stroke:var(--ink);stroke-width:2;fill:none}
+.cfsvg .th{stroke-width:4}
+.cfsvg .dr{fill:var(--bg)}
+.cfsvg .fl{fill:var(--grey);opacity:.3}
+.cfsvg .dm{stroke:var(--red);stroke-width:1.6}
+.cfsvg .ahp{fill:var(--red)}
+.cfsvg .rc{fill:#fff;stroke:var(--ink);stroke-width:1.6}
+.cfsvg .rd{fill:var(--ink)}
+.cfsvg .zn{fill:color-mix(in srgb,var(--red) 12%,transparent);stroke:var(--red);stroke-width:1.6;stroke-dasharray:6 5}
+.cfsvg .pn{fill:#3a3d42;stroke:var(--ink);stroke-width:1.5}
+.cfsvg .dw{fill:#d9d9d4;stroke:var(--ink);stroke-width:1}
+.cfsvg .wd{fill:#d8b27a;stroke:#8a6a3a;stroke-width:1.5}
+.cfsvg .np{fill:#7d8590;stroke:var(--ink);stroke-width:1}
+.cfsvg .cb{fill:#e8e1c8;stroke:var(--ink);stroke-width:1.5}
+.cfsvg .cd{fill:#cfd6df;stroke:var(--ink);stroke-width:2}
+.cfsvg .bar{fill:#c0c4c8;stroke:var(--ink);stroke-width:1.2}
+.cfsvg .barg{fill:#7fbf8a;stroke:var(--ink);stroke-width:1.2}
+.cfsvg .bj,.cfsvg .gnd{stroke:#2e9d4f;stroke-width:3;fill:none}
+.cfsvg .hot{stroke:var(--ink);stroke-width:3}
+.cfsvg .neu{stroke:#9aa0a8;stroke-width:3}
+.cfsvg .no{stroke:#c62828;stroke-width:3}
+
 .gb h4{font:400 22px Staatliches,Impact,sans-serif;margin:16px 0 4px}
 .gb ul{margin:0;padding-left:20px;max-width:70ch}
 .gb li{margin:4px 0}
@@ -863,6 +904,11 @@ ol.steps li{margin:6px 0}
 <section class="tab" id="t-code" data-roles="field estimator management">
   <h1>Code sections</h1>
   <p class="sub">The code rules we look up most, written in plain language with the article to check. Written from the 2023 NEC. Gillette city limits enforce the 2026 NEC, so check section numbers there. See the Local tab.</p>
+  <form class="ask" id="askF" autocomplete="off">
+    <label for="askQ">Ask a code question</label>
+    <div class="askrow"><input class="in" id="askQ" placeholder="How deep does PVC go under a driveway?" maxlength="600"><button class="go askb" type="submit">Ask</button></div>
+    <div id="askA" class="askA hide" aria-live="polite"></div>
+  </form>
   <div class="search"><label for="cq">Search</label><input class="in" id="cq" type="search" placeholder="Try: GFCI, bonding, PVC, closet"></div>
   <div class="seg" id="cCat" style="margin-bottom:14px"></div>
   <p class="sample">Written from the code for Summit. RJ reviews and edits before the crew relies on it.</p>
@@ -1482,10 +1528,34 @@ const GB=()=>`<div class="gb">
 ${EGCT.map(r=>`<tr><td>${r[0]} A</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
 <p class="fine">Upsized the hots for voltage drop? Upsize the EGC by the same proportion (250.122(B)). The GEC and EGC calculators do both automatically.</p>
 </div>`;
+const FIG=(()=>{
+const defs='<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>';
+const hd=(x1,x2,y,t,up=1)=>`<line class="dm" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" marker-start="url(#ah)" marker-end="url(#ah)"/><line class="dm" x1="${x1}" y1="${y-6}" x2="${x1}" y2="${y+6}"/><line class="dm" x1="${x2}" y1="${y-6}" x2="${x2}" y2="${y+6}"/><text class="dl" x="${(x1+x2)/2}" y="${up?y-8:y+18}" text-anchor="middle">${t}</text>`;
+const vd=(x,y1,y2,t,side=1)=>`<line class="dm" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" marker-start="url(#ah)" marker-end="url(#ah)"/><line class="dm" x1="${x-6}" y1="${y1}" x2="${x+6}" y2="${y1}"/><line class="dm" x1="${x-6}" y1="${y2}" x2="${x+6}" y2="${y2}"/><text class="dl" x="${x+8*side}" y="${(y1+y2)/2+5}" text-anchor="${side>0?'start':'end'}">${t}</text>`;
+const svg=(h,label,body)=>`<svg class="cfsvg" viewBox="0 0 400 ${h}" role="img" aria-label="${label}">${defs}${body}</svg>`;
+const rec=(x,y)=>`<rect class="rc" x="${x-6}" y="${y-9}" width="12" height="18" rx="2"/><circle class="rd" cx="${x}" cy="${y-3}" r="1.6"/><circle class="rd" cx="${x}" cy="${y+3}" r="1.6"/>`;
+return {
+'Receptacle spacing':svg(200,'Receptacles no more than 12 ft apart along the wall',
+ `<rect class="fl" x="10" y="40" width="380" height="110"/><rect class="ln dr" x="12" y="52" width="38" height="98"/><text x="31" y="106" text-anchor="middle" class="sm">Door</text><line class="ln th" x1="10" y1="150" x2="390" y2="150"/><line class="ln th" x1="370" y1="40" x2="370" y2="150"/><text x="380" y="100" class="sm" transform="rotate(90 380 100)" text-anchor="middle">Corner</text>${rec(130,132)}${rec(290,132)}${hd(50,130,26,'6 ft max')}${hd(130,290,26,'12 ft max')}${hd(290,370,26,'6 ft max')}<text x="200" y="176" text-anchor="middle">No point along the floor line is more than</text><text x="200" y="193" text-anchor="middle">6 ft from a receptacle.</text>`),
+'Kitchen countertop receptacles':svg(220,'Countertop receptacles 24 in from the end, 48 in apart, 20 in above the counter',
+ `<rect class="fl" x="10" y="10" width="380" height="46"/><text x="200" y="38" text-anchor="middle" class="sm">Upper cabinets</text><rect class="fl" x="10" y="150" width="380" height="50"/><line class="ln th" x1="10" y1="150" x2="390" y2="150"/><path class="ln" d="M215 150 v18 h50 v-18"/><text x="240" y="190" text-anchor="middle" class="sm">Sink</text>${rec(90,125)}${rec(250,125)}${rec(300,125)}${hd(10,90,78,'24 in max')}${hd(90,250,78,'48 in max')}${vd(375,150,84,'20 in',-1)}<text x="200" y="215" text-anchor="middle" class="sm">Receptacles no more than 20 in above the counter.</text>`),
+'Working space':svg(250,'Working space 30 in wide, 36 in deep, 6 and a half ft high',
+ `<text x="95" y="14" text-anchor="middle" class="sm">Front view</text><line class="ln th" x1="10" y1="225" x2="185" y2="225"/><rect class="zn" x="45" y="50" width="100" height="175"/><rect class="pn" x="70" y="80" width="50" height="78" rx="3"/><text x="95" y="124" text-anchor="middle" class="sm wt">Panel</text>${hd(45,145,40,'30 in min')}${vd(162,50,225,'6½ ft',1)}<text x="285" y="14" text-anchor="middle" class="sm">Top view</text><line class="ln th" x1="205" y1="40" x2="385" y2="40"/><rect class="pn" x="255" y="40" width="50" height="12"/><rect class="zn" x="230" y="52" width="100" height="120"/><text x="280" y="118" text-anchor="middle" class="sm">Keep clear</text>${vd(345,52,172,'36 in',1)}${hd(230,330,192,'30 in',0)}<text x="200" y="244" text-anchor="middle" class="sm">0–150 V to ground. Panel door has to open at least 90°.</text>`),
+'Protecting cable in framing':svg(200,'Bored hole at least 1 and a quarter inches from the edge of the stud, or add a steel plate',
+ `<rect class="dw" x="104" y="38" width="10" height="92"/><rect class="dw" x="286" y="38" width="10" height="92"/><text x="99" y="30" class="sm" text-anchor="middle">Drywall</text><text x="301" y="30" class="sm" text-anchor="middle">Drywall</text><rect class="wd" x="114" y="50" width="172" height="68"/><text x="200" y="65" text-anchor="middle" class="sm">2×4 stud, seen from above</text><circle class="ln" cx="190" cy="92" r="16"/><circle class="cb" cx="190" cy="92" r="7"/>${hd(114,174,145,'1¼ in min',0)}<rect class="np" x="94" y="44" width="8" height="80"/><text x="20" y="176" class="sm">Closer than 1¼ in? Add a steel nail plate at least</text><text x="20" y="193" class="sm">1/16 in thick over the face of the stud.</text>`),
+'Underground cover':svg(240,'Minimum cover: rigid 6 in, residential 120 volt GFCI 12 in, PVC 18 in, direct burial cable 24 in',
+ `<rect class="fl" x="10" y="44" width="380" height="166"/><line class="ln th" x1="10" y1="44" x2="390" y2="44"/><text x="18" y="36" class="sm">Finished grade</text>${[[60,6,'Rigid / IMC'],[150,12,'120 V GFCI'],[240,18,'PVC'],[330,24,'UF cable']].map(([x,d,l])=>{const y=44+d*6.4;return `${vd(x-26,44,y-7,d+' in',1)}<circle class="${d===24?'cb':'cd'}" cx="${x}" cy="${y}" r="7"/><text x="${x}" y="${y+24 > 228 ? 228 : y+24}" text-anchor="middle" class="sm">${l}</text>`;}).join('')}`),
+'Neutral and ground bond only at the service':svg(240,'Neutral and ground bonded at the service only, separated at the subpanel',
+ `<rect class="ln" x="10" y="30" width="130" height="160" rx="4"/><text x="75" y="22" text-anchor="middle" class="sm">Service panel</text><rect class="bar" x="28" y="140" width="60" height="10"/><text x="58" y="134" text-anchor="middle" class="sm">N + G bar</text><line class="bj" x1="28" y1="145" x2="12" y2="145"/><text x="22" y="170" class="sm">Main bonding</text><text x="22" y="184" class="sm">jumper</text><line class="gnd" x1="50" y1="190" x2="50" y2="214"/><path class="gnd" d="M38 214h24M42 220h16M46 226h8"/><text x="68" y="222" class="sm">GEC to electrodes</text>
+ <rect class="ln" x="200" y="30" width="130" height="160" rx="4"/><text x="265" y="22" text-anchor="middle" class="sm">Subpanel</text><rect class="bar" x="220" y="120" width="70" height="10"/><text x="255" y="112" text-anchor="middle" class="sm">Neutral, isolated</text><path class="no" d="M298 119l12 12M310 119l-12 12"/><text x="338" y="112" class="sm">No</text><text x="338" y="126" class="sm">bonding</text><text x="338" y="140" class="sm">screw</text><rect class="barg" x="220" y="162" width="70" height="10"/><text x="255" y="155" text-anchor="middle" class="sm">Ground bar</text><line class="bj" x1="290" y1="167" x2="330" y2="167"/><text x="338" y="166" class="sm">Bonded</text><text x="338" y="180" class="sm">to can</text>
+ <line class="hot" x1="140" y1="55" x2="200" y2="55"/><line class="hot" x1="140" y1="67" x2="200" y2="67"/><line class="neu" x1="140" y1="79" x2="200" y2="79"/><line class="gnd" x1="140" y1="91" x2="200" y2="91"/><text x="170" y="114" text-anchor="middle" class="sm">4-wire</text><text x="170" y="128" text-anchor="middle" class="sm">feeder</text>`)
+};})();
+window.__FIG=FIG;
+const figHTML=t=>FIG[t]?`<figure class="cfig">${FIG[t]}<figcaption>Drawn for Summit. Not to scale.</figcaption></figure>`:'';
 let openCode=null;
 function cd(){const q=$('#cq').value.trim().toLowerCase();
   const rows=CODE.filter(x=>(cCat==='All'||x.c===cCat)&&x.r.includes(role)&&(!q||(x.t+' '+x.d+' '+x.p+' '+x.c+(x.t==='Underground cover'?' burial depth bury trench ditch':'')+(x.t==='Strapping and securing'?' strap staple support secure spacing hanger clip '+STRAP.map(r=>r.join(' ')).join(' '):'')+(x.t==='Grounding and bonding'?' ground rod electrode ufer bond bonding jumper water pipe gas csst subpanel neutral bonding screw detached building gec egc':'')).toLowerCase().includes(q)));
-  $('#codeList').innerHTML=rows.length?rows.map(x=>{const op=openCode===x.t;return `<div class="item ci${op?' open':''}"><button type="button" class="cbtn" aria-expanded="${op}" data-t="${esc(x.t)}"><span class="cat">${esc(x.c)}</span><h3>${esc(x.t)}</h3><span class="pg">${esc(x.p)}</span></button><div class="cbody"${op?'':' hidden'}><p>${esc(x.d)}</p>${x.t==='Underground cover'?burHTML():''}${x.t==='Strapping and securing'?strapHTML():''}${x.t==='Grounding and bonding'?GB():''}</div></div>`;}).join(''):'<div class="empty">Nothing matches that search.</div>';}
+  $('#codeList').innerHTML=rows.length?rows.map(x=>{const op=openCode===x.t;return `<div class="item ci${op?' open':''}"><button type="button" class="cbtn" aria-expanded="${op}" data-t="${esc(x.t)}"><span class="cat">${esc(x.c)}</span><h3>${esc(x.t)}</h3><span class="pg">${esc(x.p)}</span></button><div class="cbody"${op?'':' hidden'}>${figHTML(x.t)}<p>${esc(x.d)}</p>${x.t==='Underground cover'?burHTML():''}${x.t==='Strapping and securing'?strapHTML():''}${x.t==='Grounding and bonding'?GB():''}</div></div>`;}).join(''):'<div class="empty">Nothing matches that search.</div>';}
 $('#codeList').addEventListener('click',e=>{const b=e.target.closest('.cbtn');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');
   it.classList.toggle('open',op);b.setAttribute('aria-expanded',op);it.querySelector('.cbody').hidden=!op;openCode=op?b.dataset.t:null;});
 seg('#cCat',v=>{cCat=v;cd();});
@@ -1574,6 +1644,35 @@ $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
 for(const a of document.querySelectorAll('.jump a'))a.addEventListener('click',e=>{e.preventDefault();const t=$(a.getAttribute('href'));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});});
 document.querySelector('.roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;role=b.dataset.role;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);});
+
+/* ---------- ask a code question ---------- */
+let askCtx=null;
+function buildCtx(){if(askCtx)return askCtx;const n=t=>t.replace(/\s+/g,' ').trim();
+  const parts=CODE.map(x=>`## ${x.t} [${x.p}] (${x.c})\n${x.d}`);
+  parts.push('## Underground cover tables\n'+BH.join(' | ')+'\n'+BUR.map(r=>r.join(' | ')).join('\n'));
+  parts.push('## Strapping and securing table\nMethod | First strap from box | Max spacing | Notes | Ref\n'+STRAP.map(r=>r.join(' | ')).join('\n'));
+  const g=document.createElement('div');g.innerHTML=GB();parts.push('## Grounding and bonding details\n'+n(g.textContent));
+  for(const id of ['t-res','t-com','t-local'])parts.push(`## ${$('#'+id+' h1').textContent} tab\n`+n($('#'+id).textContent));
+  return askCtx=parts.join('\n\n');}
+function showAnswer(txt){const box=$('#askA');let src=[];const lines=txt.split('\n').filter(l=>{if(/^sections:/i.test(l.trim())){src=l.replace(/^\s*sections:\s*/i,'').split('|').map(x=>x.trim()).filter(Boolean);return false;}return true;});
+  let html='',inList=false;for(const l of lines){const t=l.trim();if(!t){if(inList){html+='</ul>';inList=false;}continue;}
+    if(/^[-•*]\s+/.test(t)){if(!inList){html+='<ul>';inList=true;}html+='<li>'+esc(t.replace(/^[-•*]\s+/,''))+'</li>';}else{if(inList){html+='</ul>';inList=false;}html+='<p>'+esc(t)+'</p>';}}
+  if(inList)html+='</ul>';
+  const known=src.filter(t=>CODE.some(x=>x.t===t));
+  if(known.length)html+='<div class="lbl">Open the section</div><div class="srcs">'+known.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')+'</div>';
+  html+='<p class="note">Answers come from the app\'s code sections. Double-check anything that matters in the code book.</p>';
+  box.innerHTML=html;box.classList.remove('hide');}
+$('#askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('#askQ').value.trim(),box=$('#askA');if(q.length<3)return;
+  box.classList.remove('hide');
+  if(!LIVE||!sb){box.innerHTML='<p>Ask works in the live app at app.seswyo.com.</p>';return;}
+  box.innerHTML='<p>Looking it up…</p>';const b=$('#askF .askb');b.disabled=true;
+  try{const {data,error}=await sb.functions.invoke('ask-code',{body:{question:q,context:buildCtx()}});
+    if(error){let m='Couldn\'t get an answer. Try again.';try{const j=await error.context.json();if(j.error)m=j.error;}catch(x){}throw new Error(m);}
+    showAnswer(data.answer||'No answer came back. Try asking another way.');
+  }catch(x){box.innerHTML='<p>'+esc(x.message)+'</p>';}finally{b.disabled=false;}});
+window.__ask={buildCtx,showAnswer};
+$('#askA').addEventListener('click',e=>{const b=e.target.closest('.srcs button');if(!b)return;cCat='All';for(const c of $('#cCat').children)c.setAttribute('aria-pressed',c.dataset.v==='All');$('#cq').value='';openCode=b.dataset.t;cd();
+  const o=$('#codeList .ci.open');if(o){const hd=document.querySelector('header').offsetHeight;window.scrollTo({top:o.getBoundingClientRect().top+window.scrollY-hd-12,behavior:'smooth'});}});
 /* ---------- live login (Supabase) ---------- */
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!LIVE){realRole=role;enter();return;}
