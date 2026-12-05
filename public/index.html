@@ -48,6 +48,9 @@ label{display:block;font-weight:600;margin:0 0 6px}
 .go{width:100%;height:54px;margin-top:18px;border:3px solid var(--blk);border-radius:6px;background:var(--blue);color:#fff;font:400 24px Staatliches,Impact,sans-serif;letter-spacing:.04em;cursor:pointer}
 .go:hover{filter:brightness(1.1)}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
+.err{color:#c62828;font-weight:700;margin:12px 0 0}
+.mbtn{min-height:44px;padding:0 12px;border:2px solid var(--rule);background:var(--bg);border-radius:4px;font-weight:600;cursor:pointer;color:inherit}
+.go:disabled{opacity:.6}
 </style>
 <section id="login">
   <div class="sky" aria-hidden="true"><svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cbc6"/><stop offset="1" stop-color="#acaea9"/></linearGradient></defs><polygon fill="#3d64a8" points="0,250 120,150 230,220 360,90 470,200 560,130 700,240 820,110 930,190 1060,80 1200,210 1200,380 0,380"/><polygon fill="url(#snow)" points="250,380 600,40 950,380"/><polygon fill="#2d508a" points="250,380 430,206 490,232 545,190 600,218 660,184 720,226 770,206 950,380"/><polygon fill="#060200" points="0,330 160,270 300,320 460,280 640,340 800,290 980,330 1200,280 1200,380 0,380"/></svg></div>
@@ -59,14 +62,15 @@ label{display:block;font-weight:600;margin:0 0 6px}
     <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" value="(307) 555-0142">
     <label for="pw" style="margin-top:14px">Password</label>
     <input class="in" id="pw" type="password" autocomplete="current-password" value="preview">
-    <div class="note" style="margin-top:8px">First time? You'll get a text with a code, then set your password.</div>
+    <div class="note" style="margin-top:8px">First time? Use the password you were given. You'll pick your own after you sign in.</div>
+    <p class="err hide" id="loginErr" role="alert"></p>
     <div class="roles" role="group" aria-label="Preview as role">
       <button type="button" class="rb" data-role="field" aria-pressed="true">Field</button>
       <button type="button" class="rb" data-role="office" aria-pressed="false">Office</button>
       <button type="button" class="rb" data-role="management" aria-pressed="false">Management</button>
     </div>
     <button class="go" type="submit">Sign in</button>
-    <div class="note">Preview: pick a role to see that view. In the live app the role comes from the invite list, not a button.</div>
+    <div class="note" id="previewNote">Preview: pick a role to see that view. In the live app the role comes from the invite list, not a button.</div>
   </form>
 </section>
 
@@ -142,6 +146,18 @@ th{font-size:13px;color:var(--mute)}
 @media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr)}.read{order:-1}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}}
 </style>
+<section id="pwset" class="hide" style="min-height:100svh;display:grid;place-items:center;padding:28px 16px;background:var(--blue)">
+  <form class="card" id="pwForm" autocomplete="on">
+    <div class="logo" role="img" aria-label="Summit Electrical Solutions"></div>
+    <h1>Pick your password</h1>
+    <p>Use at least 8 characters. You'll use it with your cell number from now on.</p>
+    <label for="np1">New password</label><input class="in" id="np1" type="password" autocomplete="new-password">
+    <label for="np2" style="margin-top:14px">Type it again</label><input class="in" id="np2" type="password" autocomplete="new-password">
+    <button class="go" type="submit">Save password</button>
+    <p class="err" id="pwMsg" role="alert"></p>
+    <button type="button" class="out" id="pwOut" style="color:var(--mute)">Sign out</button>
+  </form>
+</section>
 <div id="app" class="hide">
 <header>
   <div class="wrap bar">
@@ -875,19 +891,26 @@ ol.steps li{margin:6px 0}
 <section class="tab" id="t-sop" data-roles="office management">
   <h1>Invoice SOP</h1>
   <p class="sub">Invoice and past-due follow-up, SOP OFF-01. Scripts have Copy buttons.</p>
-  <iframe id="sopF" src="invoice-sop.html" title="Invoice follow-up SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+  <iframe id="sopF" title="Invoice follow-up SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 
 <section class="tab" id="t-admin" data-roles="management">
   <h1>Invite list</h1>
   <p class="sub">Only these numbers can sign in. The role sets what each person sees. If you remove someone, they're signed out on their next tap.</p>
-  <p class="sample">Sample people.</p>
+  <form id="addP" class="ctl hide" style="margin-bottom:18px" autocomplete="off">
+    <div class="two"><div><label for="apN">Name</label><input class="in" id="apN"></div><div><label for="apC">Cell number</label><input class="in" id="apC" type="tel" inputmode="tel"></div></div>
+    <div class="two"><div><label for="apR">Role</label><select class="in" id="apR"><option value="field">Field</option><option value="office">Office</option><option value="management">Management</option></select></div><div><label for="apP">Starting password</label><div style="display:flex;gap:6px"><input class="in" id="apP"><button type="button" class="mbtn" id="apG">New</button></div></div></div>
+    <button class="go" type="submit" style="margin-top:0">Add to invite list</button>
+    <p class="note" id="apMsg" role="status" style="margin:0"></p>
+  </form>
+  <p class="sample" id="pSample">Sample people.</p>
   <div class="scroll"><table class="txt" id="people"></table></div>
 </section>
 
 </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -896,6 +919,19 @@ const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
 const r1=v=>Math.round(v*10)/10;
 const inch=v=>{const w=Math.floor(v+1e-9),f=Math.round((v-w)*16);const fr=f===0?'':f===16?'':(()=>{let n=f,d=16;while(n%2===0&&d>1){n/=2;d/=2;}return n+'/'+d;})();const W=f===16?w+1:w;return (W||!fr?W:'')+(fr?(W?' ':'')+fr:'')+'"';};
 let role='field';
+const LIVE=/(\.pages\.dev|seswyo\.com)$/.test(location.hostname);
+const sb=LIVE&&window.supabase?window.supabase.createClient('https://pnniomxkwbihakwatlmw.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBubmlvbXhrd2JpaGFrd2F0bG13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzU0OTUsImV4cCI6MjExMjA1MTQ5NX0.4jOHO8rLBNwYRFDzvFB0gRbj5AJ7p61xfIMloJsjv58',{auth:{persistSession:true,autoRefreshToken:true}}):null;
+let me=null;
+const toEmail=p=>{const d=String(p).replace(/\D/g,'').slice(-10);return d.length===10?d+'@crew.seswyo.com':null;};
+function showLogin(msg){$('#app').classList.add('hide');$('#pwset').classList.add('hide');$('#login').classList.remove('hide');const e=$('#loginErr');e.textContent=msg||'';e.classList.toggle('hide',!msg);}
+async function loadMe(){const {data:{session}}=await sb.auth.getSession();if(!session)return showLogin();
+  const {data,error}=await sb.from('profiles').select('id,name,role,must_change_pw').eq('id',session.user.id).maybeSingle();
+  if(error)return showLogin('Couldn\'t reach the server. Check your signal and try again.');
+  if(!data){await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
+  me=data;role=data.role;
+  if(data.must_change_pw){$('#login').classList.add('hide');$('#app').classList.add('hide');$('#pwset').classList.remove('hide');return;}
+  $('#pwset').classList.add('hide');enter();}
+if(LIVE){$('.roles').classList.add('hide');$('#previewNote').classList.add('hide');$('#phone').value='';$('#pw').value='';$('#login').classList.add('hide');}
 
 function seg(id,cb){const g=$(id);g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!g.contains(b))return;for(const x of g.children)x.setAttribute('aria-pressed',x===b);cb(b.dataset.v);});}
 
@@ -1240,12 +1276,13 @@ $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th></tr><
 
 /* ---------- tabs and login ---------- */
 const TABS=[['t-home','Home'],['t-res','Residential'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sop','Invoice SOP'],['t-safe','Safety'],['t-truck','Trucks'],['t-admin','Invite list']];
-function show(id){if(id==='t-sop')setTimeout(()=>{sopFit();},50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===id);window.scrollTo(0,0);}
+function show(id){if(LIVE)checkAccess();if(id==='t-sop')setTimeout(()=>{sopFit();},50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===id);window.scrollTo(0,0);}
 function enter(){
   const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   $('#tabs').innerHTML=ok.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');
-  $('#who').textContent=role[0].toUpperCase()+role.slice(1)+' view';
+  $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
+  if(role!=='field')loadSop();if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=ok.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);
@@ -1309,8 +1346,68 @@ $('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
 for(const a of document.querySelectorAll('.jump a'))a.addEventListener('click',e=>{e.preventDefault();const t=$(a.getAttribute('href'));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});});
 document.querySelector('.roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;role=b.dataset.role;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);});
-$('#loginForm').addEventListener('submit',e=>{e.preventDefault();enter();});
-$('#signout').addEventListener('click',()=>{$('#app').classList.add('hide');$('#login').classList.remove('hide');});
+/* ---------- live login (Supabase) ---------- */
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();
+  if(!LIVE){enter();return;}
+  const em=toEmail($('#phone').value);if(!em)return showLogin('Enter your 10-digit cell number.');
+  const b=$('#loginForm .go');b.disabled=true;b.textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:em,password:$('#pw').value});
+  b.disabled=false;b.textContent='Sign in';
+  if(error)return showLogin(/invalid/i.test(error.message)?'Wrong cell number or password.':'Couldn\'t sign in. Check your signal and try again.');
+  $('#pw').value='';loadMe();});
+$('#signout').addEventListener('click',async()=>{if(LIVE){await sb.auth.signOut();me=null;showLogin();}else{$('#app').classList.add('hide');$('#login').classList.remove('hide');}});
+$('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#np1').value,c=$('#np2').value,m=$('#pwMsg');
+  if(a.length<8){m.textContent='Use at least 8 characters.';return;}if(a!==c){m.textContent='The two passwords don\'t match.';return;}
+  m.textContent='Saving…';const {error}=await sb.auth.updateUser({password:a});
+  if(error){m.textContent=/different|same/i.test(error.message)?'Pick a password different from the one you were given.':'Couldn\'t save it. Try again.';return;}
+  await sb.rpc('password_changed');$('#np1').value='';$('#np2').value='';m.textContent='';loadMe();});
+$('#pwOut').addEventListener('click',async()=>{await sb.auth.signOut();showLogin();});
+/* invoice SOP: encrypted file, key only for office and management */
+let sopLoaded=false;
+async function loadSop(){if(sopLoaded)return;sopLoaded=true;
+  if(!LIVE){sopF.src='invoice-sop.html';return;}
+  try{const {data,error}=await sb.from('doc_keys').select('key_b64').eq('slug','invoice-sop').maybeSingle();if(error||!data)throw 0;
+    const raw=Uint8Array.from(atob(data.key_b64),ch=>ch.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const buf=new Uint8Array(await (await fetch('invoice-sop.enc',{cache:'no-cache'})).arrayBuffer());
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+    sopF.src=URL.createObjectURL(new Blob([pt],{type:'text/html'}));
+  }catch(x){sopLoaded=false;}}
+/* invite list */
+const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
+async function call(body){const {data,error}=await sb.functions.invoke('admin-users',{body});
+  if(error){let msg='Something went wrong. Try again.';try{const j=await error.context.json();if(j.error)msg=j.error;}catch(x){}throw new Error(msg);}return data;}
+let PEOPLE_LIVE=[];
+async function loadPeople(){if(!LIVE)return;$('#addP').classList.remove('hide');$('#pSample').classList.add('hide');
+  const {data,error}=await sb.from('profiles').select('id,name,phone,role,must_change_pw').order('name');
+  if(error){$('#people').innerHTML='<tbody><tr><td>Couldn\'t load the list.</td></tr></tbody>';return;}
+  PEOPLE_LIVE=data;
+  $('#people').innerHTML='<thead><tr><th>Name</th><th>Cell</th><th>Role</th><th></th></tr></thead><tbody>'+data.map(p=>`<tr data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b>${p.must_change_pw?'<br><span class="note" style="margin:0">Hasn\'t set a password yet</span>':''}</td><td style="white-space:nowrap">${esc(fmtPh(p.phone))}</td><td><select class="mini pr" style="text-align:left" aria-label="Role for ${esc(p.name)}">${['field','office','management'].map(r=>`<option value="${r}"${r===p.role?' selected':''}>${r[0].toUpperCase()+r.slice(1)}</option>`).join('')}</select></td><td style="white-space:nowrap"><button class="mbtn pre">Reset password</button> <button class="mbtn prm">Remove</button></td></tr><tr class="pmsg hide" data-for="${esc(p.id)}"><td colspan="4"></td></tr>`).join('')+'</tbody>';}
+function rowMsg(id,t){const r=document.querySelector(`.pmsg[data-for="${id}"]`);if(!r)return;r.classList.toggle('hide',!t);r.firstElementChild.textContent=t||'';}
+$('#apG').addEventListener('click',()=>{$('#apP').value=newPw();});
+$('#addP').addEventListener('submit',async e=>{e.preventDefault();const m=$('#apMsg');m.textContent='Adding…';
+  try{await call({action:'create',name:$('#apN').value,phone:$('#apC').value,role:$('#apR').value,password:$('#apP').value});
+    m.textContent=`Added ${$('#apN').value}. Starting password: ${$('#apP').value}. They'll pick their own after signing in.`;
+    $('#apN').value='';$('#apC').value='';$('#apP').value='';loadPeople();}catch(x){m.textContent=x.message;}});
+$('#people').addEventListener('change',async e=>{const s=e.target.closest('.pr');if(!s)return;const id=s.closest('tr').dataset.id;
+  rowMsg(id,'Saving…');try{await call({action:'role',id,role:s.value});rowMsg(id,'Role updated. It takes effect the next time they open the app.');}catch(x){rowMsg(id,x.message);loadPeople();}});
+$('#people').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id,p=PEOPLE_LIVE.find(x=>x.id===id);if(!p)return;
+  if(b.classList.contains('pre')){const np=newPw();rowMsg(id,'Resetting…');
+    try{await call({action:'reset',id,password:np});rowMsg(id,`New password for ${p.name}: ${np}. They'll pick their own after signing in.`);}catch(x){rowMsg(id,x.message);}}
+  if(b.classList.contains('prm')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove';},4000);return;}
+    rowMsg(id,'Removing…');try{await call({action:'remove',id});loadPeople();}catch(x){rowMsg(id,x.message);}}});
+/* access check: removed people get signed out on their next tap */
+let lastCheck=0;
+async function checkAccess(){if(!LIVE||!me||Date.now()-lastCheck<5000)return;lastCheck=Date.now();
+  const {data,error}=await sb.from('profiles').select('role').eq('id',me.id).maybeSingle();
+  if(error&&!/fetch|network/i.test(error.message||'')){await sb.auth.signOut();me=null;return showLogin('Please sign in again.');}
+  if(!error&&!data){await sb.auth.signOut();me=null;return showLogin('Your access to this app was removed.');}
+  if(data&&data.role!==role){role=data.role;enter();}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkAccess();});
+if(LIVE&&sb){sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;showLogin('Please sign in again.');}});loadMe();}
+else if(LIVE)showLogin('Sign-in couldn\'t load. Check your signal and refresh.');
+else loadSop();
 }
 </script>
 </body>
