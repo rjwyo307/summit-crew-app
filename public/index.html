@@ -2029,10 +2029,10 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261205185734';let lastVer=0;
+const BUILD='20261205190112';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
-    const v=(await (await fetch('/version.txt',{cache:'no-store'})).text()).trim();
+    const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
     const tag=await pageTag();const changed=(v&&v!==BUILD)||(tag&&baseTag&&tag!==baseTag);
     if(changed&&!typing)location.reload();}catch(x){}}
 /* the live page's fingerprint when this copy loaded; any later change on the server means a new version */
