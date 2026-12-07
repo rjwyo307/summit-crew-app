@@ -255,9 +255,9 @@ th{font-size:13px;color:var(--mute)}
 
 <section class="tab" id="t-jobs" data-roles="field office estimator management">
   <h1>Job numbers</h1>
-  <p class="sub">Every job from Jobber, newest first. Search by job #, client, address or what the job is.</p>
+  <p class="sub" style="color:inherit">Every job from Jobber, newest first. Search by job #, client, address or what the job is.</p>
   <input id="jobQ" type="search" placeholder="Search job #, client, address…" autocomplete="off" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:3px solid var(--blk);border-radius:10px;margin:0 0 6px">
-  <p id="jobMeta" class="sub" style="margin:0 0 12px;font-size:14px"></p>
+  <p id="jobMeta" style="margin:0 0 12px;font-size:14px;font-weight:600"></p>
   <div id="jobList"></div>
 </section>
 <section class="tab" id="t-20s" data-roles="field office estimator management">
@@ -1278,11 +1278,12 @@ a.tel{font-weight:700;color:var(--blue);text-decoration:none;border-bottom:2px s
 .job{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:12px 14px;border:2px solid var(--line,#d6dce6);border-radius:10px;margin:0 0 8px;background:var(--card,#fff)}
 .job .no{font:400 26px/1 Staatliches,Impact,sans-serif;color:var(--acc,#2d508a);min-width:64px;cursor:pointer}
 .job .tt{font-weight:700;font-size:16px}
-.job .cl{font-size:15px}
-.job .ad{font-size:14px;opacity:.75}
+.job .cl{font-size:15px;font-weight:600}
+.job .ad{font-size:14px;font-weight:500}
 .job .st{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:6px;vertical-align:1px;text-transform:capitalize}
-.job .st.today,.job .st.active{color:#1d7a4a}.job .st.upcoming{color:#2d508a}.job .st.unscheduled,.job .st.late{color:#b5650d}.job .st.archived{opacity:.6}
+.job .st.today,.job .st.active{color:#1d7a4a}.job .st.upcoming{color:#2d508a}.job .st.unscheduled,.job .st.late{color:#b5650d}.job .st.archived{color:#444}
 .job a{font-size:13px}
+#jobQ::placeholder{color:#555}
 #jobMore{display:block;margin:10px auto;font:inherit;padding:10px 18px;border:3px solid var(--blk);border-radius:10px;background:none;cursor:pointer}
 </style>
 <script src="/vendor/supabase.js"></script>
@@ -2129,7 +2130,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261207170248';let lastVer=0;
+const BUILD='20261207170544';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
