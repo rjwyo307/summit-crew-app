@@ -1294,18 +1294,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
 const r1=v=>Math.round(v*10)/10;
 const inch=v=>{const w=Math.floor(v+1e-9),f=Math.round((v-w)*16);const fr=f===0?'':f===16?'':(()=>{let n=f,d=16;while(n%2===0&&d>1){n/=2;d/=2;}return n+'/'+d;})();const W=f===16?w+1:w;return (W||!fr?W:'')+(fr?(W?' ':'')+fr:'')+'"';};
-let role='field',realRole=null;
+let role='field',realRole=null,DEMO=false;const R=r=>{DEMO=r==='demo';return DEMO?'management':r;};
 const LIVE=/(\.pages\.dev|seswyo\.com)$/.test(location.hostname);
 const sb=LIVE&&window.supabase?window.supabase.createClient('https://pnniomxkwbihakwatlmw.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBubmlvbXhrd2JpaGFrd2F0bG13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzU0OTUsImV4cCI6MjExMjA1MTQ5NX0.4jOHO8rLBNwYRFDzvFB0gRbj5AJ7p61xfIMloJsjv58',{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let me=null;
-const toEmail=p=>{const d=String(p).replace(/\D/g,'').slice(-10);return d.length===10?d+'@crew.seswyo.com':null;};
+const toEmail=p=>{if(String(p).trim().toLowerCase()==='beta')return 'beta@crew.seswyo.com';const d=String(p).replace(/\D/g,'').slice(-10);return d.length===10?d+'@crew.seswyo.com':null;};
 function showLogin(msg){$('#app').classList.add('hide');$('#pwset').classList.add('hide');$('#login').classList.remove('hide');const e=$('#loginErr');e.textContent=msg||'';e.classList.toggle('hide',!msg);}
 const ME_KEY='crew.me';
 const saveMe=d=>{try{localStorage.setItem(ME_KEY,JSON.stringify(d));}catch(x){}};
 const savedMe=()=>{try{return JSON.parse(localStorage.getItem(ME_KEY)||'null');}catch(x){return null;}};
 const forgetMe=()=>{try{localStorage.removeItem(ME_KEY);localStorage.removeItem('crew.20s');localStorage.removeItem('crew.jobs');}catch(x){}};
 let offlineEntry=false;
-function enterSaved(){const d=savedMe();if(!d)return false;me=d;role=d.role;realRole=d.role;offlineEntry=true;$('#pwset').classList.add('hide');enter();return true;}
+function enterSaved(){const d=savedMe();if(!d)return false;me=d;role=realRole=R(d.role);offlineEntry=true;$('#pwset').classList.add('hide');enter();return true;}
 /* only a lost connection may fall back to the saved copy; a rejected or deleted login never does */
 const netErr=e=>!navigator.onLine||!!e&&(e.name==='AuthRetryableFetchError'||/fetch|network|timeout|load failed|offline/i.test(e.message||''));
 async function loadMe(){let session=null,serr=null;
@@ -1316,7 +1316,7 @@ async function loadMe(){let session=null,serr=null;
   try{const r=await Promise.race([sb.from('profiles').select('id,name,role,must_change_pw').eq('id',session.user.id).maybeSingle(),late(12000)]);data=r.data;error=r.error;}catch(x){error=x;}
   if(error){if(netErr(error)&&enterSaved())return;if(!netErr(error)){forgetMe();try{await sb.auth.signOut();}catch(x){}return showLogin('Please sign in again.');}return showLogin('Couldn\'t reach the server. Check your signal and try again.');}
   if(!data){forgetMe();await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
-  me=data;role=data.role;realRole=data.role;offlineEntry=false;saveMe(data);
+  me=data;role=realRole=R(data.role);offlineEntry=false;saveMe(data);
   if(data.must_change_pw){$('#login').classList.add('hide');$('#app').classList.add('hide');$('#pwset').classList.remove('hide');return;}
   $('#pwset').classList.add('hide');enter();}
 if(LIVE){$('.roles').classList.add('hide');$('#previewNote').classList.add('hide');$('#phone').value='';$('#pw').value='';$('#login').classList.add('hide');}
@@ -1834,6 +1834,8 @@ function t20Detail(t){const r=t.recap||{},L=esc(r.leader_name||'RJ'),n=T20N[t.id
   if(n){const N=n.notes||{};h+=`<div class="alert leader"><h3>Leader notes: only you can see these</h3>${[['Corrections and feedback','corrections'],['Private Golden 10 notes','private_g10'],['Trends and flags','trends'],['Your follow-ups','followups'],['Golden 10 lane next time','next_lane']].filter(([,k])=>N[k]).map(([l,k])=>`<p><b>${l}:</b> ${esc(N[k])}</p>`).join('')}</div>`;}
   return h+'</div>';}
 function t20Render(){const box=$('#t20Body'),uid=LIVE&&me?me.id:'me';
+  if(DEMO){$('#t20Pick').classList.toggle('hide',!DEMON.length);if(DEMON.length){if(!t20Sel||!DEMON.some(o=>o.id===t20Sel))t20Sel=DEMON[0].id;$('#t20Sel').innerHTML=DEMON.map(o=>`<option value="${esc(o.id)}"${o.id===t20Sel?' selected':''}>${esc(o.name)}</option>`).join('');}
+    box.innerHTML='<div class="empty">This is the demo login. Each employee gets a folder like this one, with their goals and past 20s. The 20s themselves are private, so they don\'t show here.</div>';return;}
   const people=[...new Map(T20.filter(t=>t.person_id!==uid).map(t=>[t.person_id,t.person||'Crew member'])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
   const mine=T20.some(t=>t.person_id===uid);
   $('#t20Pick').classList.toggle('hide',!people.length);
@@ -1848,9 +1850,11 @@ function t20Render(){const box=$('#t20Body'),uid=LIVE&&me?me.id:'me';
   box.innerHTML=h;}
 $('#t20Body').addEventListener('click',e=>{const b=e.target.closest('.t20b');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');it.classList.toggle('open',op);b.setAttribute('aria-expanded',op);it.querySelector('.cbody').hidden=!op;});
 $('#t20Sel').addEventListener('change',e=>{t20Sel=e.target.value;t20Render();});
+let DEMON=[];
 async function load20s(){
   if(!LIVE){T20=SAMPLE20;T20N={};t20Render();return;}
   if(!me)return;
+  if(DEMO){T20=[];T20N={};try{const {data}=await sb.rpc('staff_names');DEMON=data||[];}catch(x){}t20Render();return;}
   const cached=()=>{try{const c=JSON.parse(localStorage.getItem(T20_KEY)||'null');if(c&&c.uid===me.id){T20=c.rows;T20N=c.notes;t20Render();return true;}}catch(x){}return false;};
   if(!navigator.onLine){if(!cached())$('#t20Body').innerHTML='<div class="empty">Your 20s load the first time you open this with signal.</div>';return;}
   try{const {data,error}=await sb.from('twenties').select('id,person_id,leader_id,meeting_date,next_date,golden_lane,recap,person:profiles!twenties_person_id_fkey(name)');if(error)throw error;
@@ -1903,7 +1907,7 @@ const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-o
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
-  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role));
+  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin'));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');buildBnav(navl);
@@ -1911,7 +1915,7 @@ function enter(){
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
   loadJobs();
-  if(role==='office'||role==='management'){loadSop();loadX();}if(role==='management')loadPeople();
+  if(role==='office'||role==='management'){loadSop();loadX();}if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();
@@ -2121,16 +2125,16 @@ async function checkAccess(){if(!LIVE||!me||!navigator.onLine||Date.now()-lastCh
   const {data,error}=await sb.from('profiles').select('role').eq('id',me.id).maybeSingle();
   if(error&&!/fetch|network|jwt/i.test(error.message||'')){forgetMe();await sb.auth.signOut();me=null;return showLogin('Please sign in again.');}
   if(!error&&!data){forgetMe();await sb.auth.signOut();me=null;return showLogin('Your access to this app was removed.');}
-  if(data&&data.role!==realRole){realRole=data.role;role=data.role;me.role=data.role;saveMe(me);enter();}}
+  if(data&&R(data.role)!==realRole){realRole=role=R(data.role);me.role=data.role;saveMe(me);enter();}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkAccess();});
 /* offline: bar at the top, and catch up when signal comes back */
 function netBar(){$('#offBar').classList.toggle('hide',navigator.onLine);}
 addEventListener('offline',netBar);
-addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();load20s();if(realRole==='office'||realRole==='management')loadSop();if(realRole==='management')loadPeople();});
+addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();load20s();if(realRole==='office'||realRole==='management')loadSop();if(realRole==='management'&&!DEMO)loadPeople();});
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261207170954';let lastVer=0;
+const BUILD='20261207182400';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
