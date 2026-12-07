@@ -255,7 +255,7 @@ th{font-size:13px;color:var(--mute)}
 
 <section class="tab" id="t-jobs" data-roles="field office estimator management">
   <h1>Job numbers</h1>
-  <p class="sub" style="color:inherit">Every job from Jobber, newest first. Search by job #, client, address or what the job is.</p>
+  <p class="sub" style="color:inherit">Every open job in Jobber, newest first. Finished jobs drop off once they're archived. Search by job #, client, address or what the job is.</p>
   <input id="jobQ" type="search" placeholder="Search job #, client, address…" autocomplete="off" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:3px solid var(--blk);border-radius:10px;margin:0 0 6px">
   <p id="jobMeta" style="margin:0 0 12px;font-size:14px;font-weight:600"></p>
   <div id="jobList"></div>
@@ -2082,9 +2082,9 @@ async function loadJobs(){
   if(!LIVE){JOBS=SAMPLEJOBS;jobRender();return;}
   const cached=()=>{try{const c=JSON.parse(localStorage.getItem(JOB_KEY)||'null');if(c&&c.rows){JOBS=c.rows;$('#jobMeta').textContent='Saved list from '+new Date(c.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});jobRender();return true;}}catch(x){}return false;};
   if(!navigator.onLine){if(!cached())$('#jobList').innerHTML='<div class="empty">Job numbers load the first time you open this with signal.</div>';return;}
-  try{let all=[],from=0;for(;;){const {data,error}=await sb.from('jobs').select('job_number,title,client,address,status,start_at,created_at,jobber_url').order('job_number',{ascending:false}).range(from,from+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000;}
-    JOBS=all;const {data:last}=await sb.from('jobs').select('synced_at').order('synced_at',{ascending:false}).limit(1);
-    $('#jobMeta').textContent=JOBS.length+' jobs'+(last&&last[0]?' · updated from Jobber '+new Date(last[0].synced_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'');
+  try{let all=[],from=0;for(;;){const {data,error}=await sb.from('jobs').select('job_number,title,client,address,status,start_at,created_at,jobber_url').neq('status','archived').order('job_number',{ascending:false}).range(from,from+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000;}
+    JOBS=all.filter(j=>j.status!=='archived');const {data:last}=await sb.from('jobs').select('synced_at').order('synced_at',{ascending:false}).limit(1);
+    $('#jobMeta').textContent=JOBS.length+' open jobs'+(last&&last[0]?' · updated from Jobber '+new Date(last[0].synced_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'');
     try{localStorage.setItem(JOB_KEY,JSON.stringify({at:Date.now(),rows:JOBS}));}catch(x){}
     jobRender();
   }catch(x){if(!cached())$('#jobList').innerHTML='<div class="empty">Couldn\'t load job numbers. Check your signal and try again.</div>';}}
@@ -2130,7 +2130,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261207170544';let lastVer=0;
+const BUILD='20261207170650';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
