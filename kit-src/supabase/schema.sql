@@ -101,3 +101,17 @@ begin
   return new;
 end $$;
 create trigger twenty_notes_guard before insert or update on public.twenty_leader_notes for each row execute function public.twenty_notes_guard();
+
+-- Job numbers (Job # tab). Filled from Jobber by a scheduled sync; the app only reads it.
+create table if not exists public.jobs (
+  job_number integer primary key,
+  title text, client text, address text, status text,
+  start_at timestamptz, completed_at timestamptz, created_at timestamptz, updated_at timestamptz,
+  jobber_url text,
+  synced_at timestamptz not null default now()
+);
+create index if not exists jobs_updated_idx on public.jobs (updated_at desc);
+alter table public.jobs enable row level security;
+create policy jobs_read on public.jobs for select to authenticated using (public.my_role() is not null);
+revoke insert, update, delete on public.jobs from anon, authenticated;
+grant select on public.jobs to authenticated;

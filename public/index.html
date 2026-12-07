@@ -253,6 +253,13 @@ th{font-size:13px;color:var(--mute)}
   <div class="quick" id="quick"></div>
 </section>
 
+<section class="tab" id="t-jobs" data-roles="field office estimator management">
+  <h1>Job numbers</h1>
+  <p class="sub">Every job from Jobber, newest first. Search by job #, client, address or what the job is.</p>
+  <input id="jobQ" type="search" placeholder="Search job #, client, address…" autocomplete="off" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:3px solid var(--blk);border-radius:10px;margin:0 0 6px">
+  <p id="jobMeta" class="sub" style="margin:0 0 12px;font-size:14px"></p>
+  <div id="jobList"></div>
+</section>
 <section class="tab" id="t-20s" data-roles="field office estimator management">
   <h1>The 20</h1>
   <p class="sub">Your goals, wins and notes from each 20. Only you and the person who ran your 20 can see these.</p>
@@ -1267,6 +1274,17 @@ a.tel{font-weight:700;color:var(--blue);text-decoration:none;border-bottom:2px s
 :root[data-theme=dark] a.tel{color:#9dbcf0}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) a.tel{color:#9dbcf0}}
 </style>
+<style>
+.job{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:12px 14px;border:2px solid var(--line,#d6dce6);border-radius:10px;margin:0 0 8px;background:var(--card,#fff)}
+.job .no{font:400 26px/1 Staatliches,Impact,sans-serif;color:var(--acc,#2d508a);min-width:64px;cursor:pointer}
+.job .tt{font-weight:700;font-size:16px}
+.job .cl{font-size:15px}
+.job .ad{font-size:14px;opacity:.75}
+.job .st{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:6px;vertical-align:1px;text-transform:capitalize}
+.job .st.today,.job .st.active{color:#1d7a4a}.job .st.upcoming{color:#2d508a}.job .st.unscheduled,.job .st.late{color:#b5650d}.job .st.archived{opacity:.6}
+.job a{font-size:13px}
+#jobMore{display:block;margin:10px auto;font:inherit;padding:10px 18px;border:3px solid var(--blk);border-radius:10px;background:none;cursor:pointer}
+</style>
 <script src="/vendor/supabase.js"></script>
 <script>
 {
@@ -1284,7 +1302,7 @@ function showLogin(msg){$('#app').classList.add('hide');$('#pwset').classList.ad
 const ME_KEY='crew.me';
 const saveMe=d=>{try{localStorage.setItem(ME_KEY,JSON.stringify(d));}catch(x){}};
 const savedMe=()=>{try{return JSON.parse(localStorage.getItem(ME_KEY)||'null');}catch(x){return null;}};
-const forgetMe=()=>{try{localStorage.removeItem(ME_KEY);localStorage.removeItem('crew.20s');}catch(x){}};
+const forgetMe=()=>{try{localStorage.removeItem(ME_KEY);localStorage.removeItem('crew.20s');localStorage.removeItem('crew.jobs');}catch(x){}};
 let offlineEntry=false;
 function enterSaved(){const d=savedMe();if(!d)return false;me=d;role=d.role;realRole=d.role;offlineEntry=true;$('#pwset').classList.add('hide');enter();return true;}
 /* only a lost connection may fall back to the saved copy; a rejected or deleted login never does */
@@ -1846,7 +1864,7 @@ function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);re
 /* phone: the logo row scrolls away, the search bar stays pinned */
 function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
 addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
-const IC={'t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={'t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
  't-com':'<path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/>',
@@ -1860,8 +1878,8 @@ const IC={'t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1
  't-admin':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
-const SHORT={'t-home':'Home','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
-const PRI=['t-home','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
+const SHORT={'t-home':'Home','t-jobs':'Job #','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
+const PRI=['t-home','t-jobs','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
 function buildBnav(navl){NAVL=navl;const ids=navl.map(([t])=>t);BOT=PRI.filter(t=>ids.includes(t)).slice(0,4);
@@ -1877,7 +1895,7 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list']];
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
 const XSOP={'t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
 const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
@@ -1891,6 +1909,7 @@ function enter(){
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
+  loadJobs();
   if(role==='office'||role==='management'){loadSop();loadX();}if(role==='management')loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
@@ -2048,6 +2067,27 @@ async function loadX(){if(xLoaded)return;xLoaded=true;
       f.src=URL.createObjectURL(new Blob([pt],{type:'text/html'}));
     }catch(x){xLoaded=false;}}}
 new MutationObserver(()=>{for(const t in XSOP)xTheme(t);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+/* Job numbers: synced from Jobber into public.jobs by a scheduled task */
+const JOB_KEY='crew.jobs';let JOBS=[],jobShown=60;
+const SAMPLEJOBS=[{job_number:4385,title:'Wire radon fan',client:'Sample Client',address:'42 Main St, Gillette',status:'unscheduled',start_at:null,created_at:'2026-12-04T19:59:51Z'},{job_number:4384,title:'Ground testing',client:'Sample Builder',address:'Gillette',status:'archived',start_at:'2026-12-04T07:00:00Z',created_at:'2026-12-04T18:50:59Z'}];
+function jobDate(j){const d=j.start_at||j.created_at;return d?new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Denver'}):'';}
+function jobRender(){const q=($('#jobQ').value||'').trim().toLowerCase();const words=q.split(/\s+/).filter(Boolean);
+  let rows=JOBS;if(words.length)rows=rows.filter(j=>{const h=(j.job_number+' '+(j.title||'')+' '+(j.client||'')+' '+(j.address||'')).toLowerCase();return words.every(w=>h.includes(w));});
+  const show=rows.slice(0,words.length?200:jobShown);
+  $('#jobList').innerHTML=show.length?show.map(j=>'<div class="job"><div class="no" title="Tap to copy">#'+j.job_number+'</div><div><div class="tt">'+esc(j.title||'(no title)')+(j.status?'<span class="st '+esc(j.status)+'">'+esc(j.status.replace(/_/g,' '))+'</span>':'')+'</div><div class="cl">'+esc(j.client||'')+'</div>'+(j.address?'<div class="ad">'+esc(j.address)+'</div>':'')+'<div class="ad">'+jobDate(j)+(j.jobber_url&&role!=='field'?' · <a href="'+esc(j.jobber_url)+'" target="_blank" rel="noopener">Open in Jobber</a>':'')+'</div></div></div>').join('')+(!words.length&&rows.length>jobShown?'<button id="jobMore" type="button">Show more</button>':''):'<div class="empty">'+(words.length?'No job matches that.':'No jobs yet.')+'</div>';
+  const m=$('#jobMore');if(m)m.onclick=()=>{jobShown+=60;jobRender();};
+  $('#jobList').querySelectorAll('.no').forEach(n=>n.onclick=()=>{try{navigator.clipboard.writeText(n.textContent.slice(1));n.textContent='Copied';setTimeout(()=>jobRender(),900);}catch(x){}});}
+async function loadJobs(){
+  if(!LIVE){JOBS=SAMPLEJOBS;jobRender();return;}
+  const cached=()=>{try{const c=JSON.parse(localStorage.getItem(JOB_KEY)||'null');if(c&&c.rows){JOBS=c.rows;$('#jobMeta').textContent='Saved list from '+new Date(c.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});jobRender();return true;}}catch(x){}return false;};
+  if(!navigator.onLine){if(!cached())$('#jobList').innerHTML='<div class="empty">Job numbers load the first time you open this with signal.</div>';return;}
+  try{let all=[],from=0;for(;;){const {data,error}=await sb.from('jobs').select('job_number,title,client,address,status,start_at,created_at,jobber_url').order('job_number',{ascending:false}).range(from,from+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000;}
+    JOBS=all;const {data:last}=await sb.from('jobs').select('synced_at').order('synced_at',{ascending:false}).limit(1);
+    $('#jobMeta').textContent=JOBS.length+' jobs'+(last&&last[0]?' · updated from Jobber '+new Date(last[0].synced_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'');
+    try{localStorage.setItem(JOB_KEY,JSON.stringify({at:Date.now(),rows:JOBS}));}catch(x){}
+    jobRender();
+  }catch(x){if(!cached())$('#jobList').innerHTML='<div class="empty">Couldn\'t load job numbers. Check your signal and try again.</div>';}}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='jobQ')jobRender();});
 /* invite list */
 const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
@@ -2089,7 +2129,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261205220740';let lastVer=0;
+const BUILD='20261207170248';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
