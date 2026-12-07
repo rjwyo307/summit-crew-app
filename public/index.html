@@ -2088,7 +2088,7 @@ async function loadJobs(){
     try{localStorage.setItem(JOB_KEY,JSON.stringify({at:Date.now(),rows:JOBS}));}catch(x){}
     jobRender();
   }catch(x){if(!cached())$('#jobList').innerHTML='<div class="empty">Couldn\'t load job numbers. Check your signal and try again.</div>';}}
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='jobQ')jobRender();});
+let jobClr;document.addEventListener('input',e=>{if(e.target&&e.target.id==='jobQ'){jobRender();clearTimeout(jobClr);if(e.target.value)jobClr=setTimeout(()=>{const q=$('#jobQ');if(q&&q.value){q.value='';jobShown=60;jobRender();}},60000);}});
 /* invite list */
 const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
@@ -2130,7 +2130,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261207170650';let lastVer=0;
+const BUILD='20261207170821';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
