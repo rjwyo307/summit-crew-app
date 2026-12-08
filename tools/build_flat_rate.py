@@ -4,7 +4,7 @@ Usage: python3 tools/build_flat_rate.py summit-pricebook-jobber-import.csv [vers
 
 CSV columns: Name ("Category - Item"), Description, Unit Price (Unit Cost is ignored: part costs never go
 in this public file). Optional columns: Tier (e.g. "Tier 1"), Tags (extra search words). A name ending in
-" - Tier N" (e.g. "GFCI - GFCI Outlet - Tier 2") is read as that item's tier.
+" - Tier N" (e.g. "GFCI - GFCI Outlet - Tier 2") is read as that item's tier (Bronze, Silver and Gold too).
 Rows with the same Name and different Tier become one item with a tier picker.
 The Service Call row sets rules.diagnostic (charged on every visit, not credited); an
 After-Hours Service Call row sets rules.afterHours. A Minimum Repair Visit row is ignored.
@@ -30,7 +30,7 @@ for r in csv.DictReader(open(src, newline='', encoding='utf-8-sig')):
     if low.startswith('minimum repair visit'):
         continue  # dropped 2026-12-08: no minimum, the $99 service call is charged on every visit
     tier = (r.get('Tier') or '').strip()
-    m = re.match(r'^(.*?)\s+-\s+(Tier\s*\d+)$', item)
+    m = re.match(r'^(.*?)\s+-\s+(Tier\s*\d+|Bronze|Silver|Gold)$', item)
     if m and not tier:
         item, tier = m.group(1), m.group(2)
     key = cat + '|' + item
