@@ -1207,6 +1207,10 @@ ol.steps li{margin:6px 0}
   <div class="sopl" id="sopList"></div>
 </section>
 
+<style>
+.totop{display:flex;align-items:center;gap:8px;margin:28px auto 8px;font:inherit;font-weight:700;font-size:16px;padding:12px 22px;border:3px solid var(--rule);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.totop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+</style>
 <section class="tab" id="t-act" data-roles="management">
   <h1>Activity</h1>
   <p class="sub">Who's been opening the app. Only you can see this page. One entry per person every 15 minutes at most; the last 90 days are kept.</p>
@@ -2113,6 +2117,8 @@ async function loadActivity(){if(!OWNER())return;$('#actMeta').textContent='Load
     $('#actRecent').innerHTML=R.length?'<table><tbody>'+R.map(x=>'<tr><td>'+when(x.at)+'</td><td><b>'+esc(x.name)+'</b></td><td style="color:var(--mute)">'+esc(x.device||'')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No opens logged yet. They start showing up as people open the app.</div>';
   }catch(x){$('#actMeta').textContent='Couldn\'t load activity. Check your signal and try again.';}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')logOpen();});
+/* "Top" button at the bottom of every page */
+for(const sec of document.querySelectorAll('section.tab')){if(sec.querySelector(':scope > .totop'))continue;const b=document.createElement('button');b.type='button';b.className='totop';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Top';b.onclick=()=>scrollTo({top:0,behavior:'smooth'});sec.appendChild(b);}
 /* invite list */
 const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
@@ -2154,7 +2160,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208022744';let lastVer=0;
+const BUILD='20261208023739';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
