@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-07
+- **Floating Top button.** Once you scroll more than a screen and a bit down any page (the handbook especially), a round Top button floats above the bottom bar. Files: public/index.html (`#ftop`).
 - **Price book open to estimators.** The tab shows for the owner and the estimator role; other management logins still can't see it. `doc_keys.owner_only` now means "no management login but the owner"; other roles listed in `roles` can still read the key (see Summit's migration `pricebook_estimator`). Files: public/index.html.
 - **Price book content swapped (Summit content only).** The owner's Price book tab now shows the flat-rate prices and tiers instead of the 2024 spreadsheet. Same key, view only. No code change beyond the tab's subtitle. Files: public/pricebook.enc, public/index.html.
 - **Price book tab (owner only).** The flat-rate price book as an encrypted page (slug `pricebook`), with categories, prices, member prices, hours and a search box. `doc_keys` gained an `owner_only` column so a page can be limited to the owner. Files: public/index.html; migration `doc_keys_owner_only`.
