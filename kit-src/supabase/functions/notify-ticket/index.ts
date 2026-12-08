@@ -4,7 +4,7 @@
 // Secrets (Supabase > Edge Functions > Secrets):
 //   RESEND_API_KEY  key from resend.com (the sending domain must be verified there)
 //   OFFICE_EMAILS   comma-separated list, e.g. office@yourco.com,owner@yourco.com
-//   NOTIFY_FROM     e.g. Summit Crew App <tickets@yourco.com>
+//   NOTIFY_FROM     optional, default "Summit Crew App <tickets@seswyo.com>" (change for your domain)
 // With no RESEND_API_KEY it does nothing, so the app works the same before email is set up.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const key = Deno.env.get("RESEND_API_KEY"), to = (Deno.env.get("OFFICE_EMAILS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    const from = Deno.env.get("NOTIFY_FROM") ?? "";
+    const from = Deno.env.get("NOTIFY_FROM") || "Summit Crew App <tickets@seswyo.com>";
     if (!key || !to.length || !from) return json({ ok: false, reason: "email not set up" });
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer /, "");
