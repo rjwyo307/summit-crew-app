@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-07
+- **Ask questions are saved to the Code tab.** Every question asked with Ask (and its answer) is saved and shows under a new **Crew questions** category in the Code tab, newest first, searchable from the Code search and the whole-app search. Repeat questions aren't saved twice. Marked "not reviewed"; the owner can remove any of them. The demo login can read them but its questions aren't saved. Needs table `code_asks` (see Summit's migration `code_asks`). Files: public/index.html (`ASKS`, `loadAsks`, `saveAsk`, `askBody`).
 - **Floating Top button.** Once you scroll more than a screen and a bit down any page (the handbook especially), a round Top button floats above the bottom bar. Files: public/index.html (`#ftop`).
 - **Price book open to estimators.** The tab shows for the owner and the estimator role; other management logins still can't see it. `doc_keys.owner_only` now means "no management login but the owner"; other roles listed in `roles` can still read the key (see Summit's migration `pricebook_estimator`). Files: public/index.html.
 - **Price book content swapped (Summit content only).** The owner's Price book tab now shows the flat-rate prices and tiers instead of the 2024 spreadsheet. Same key, view only. No code change beyond the tab's subtitle. Files: public/pricebook.enc, public/index.html.

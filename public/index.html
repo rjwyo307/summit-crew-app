@@ -1670,7 +1670,9 @@ const CODE=[{"c": "General", "t": "Termination temperature (60°C vs 75°C)", "p
 const BUR=[['Most places not listed below',24,6,18,12,6],['Under 2 in concrete in a trench',18,6,12,6,6],['Under a building','0 in raceway',0,0,'0 in raceway','0 in raceway'],['Under a 4 in exterior slab, no vehicles, slab 6 in past',18,4,4,'6 (4 in raceway)','6 (4 in raceway)'],['Streets, roads, alleys, commercial driveways and parking lots',24,24,24,24,24],['One- and two-family driveways and parking',18,18,18,12,18],['Airport runways',18,18,18,18,18]];
 const BH=['Location','Direct burial','RMC / IMC','PVC','Dwelling 120 V GFCI','Landscape ≤30 V'];
 const burHTML=()=>'<p class="lbl" style="margin:10px 0 4px">Minimum cover, inches (Table 300.5)</p><div class="scroll"><table class="num stack burT"><thead><tr>'+BH.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+BUR.map(r=>'<tr>'+r.map((v,i)=>`<td data-l="${BH[i]}"${i?'':' style="white-space:normal"'}>${i===0?'<b>'+v+'</b>':v}</td>`).join('')+'</tr>').join('')+'</tbody></table></div><p class="fine">Cover means from the top of the cable or raceway to finished grade. The dwelling 120 V column applies only to residential branch circuits that are GFCI protected. Under a building, the wiring has to be in raceway, or in cable identified for direct burial.</p>';
-const CATS=['All',...new Set(CODE.map(x=>x.c))];let cCat='All';
+const CATS=['All',...new Set(CODE.map(x=>x.c)),'Crew questions'];let cCat='All';
+const ASK_KEY='crew.asks';let ASKS=[];try{ASKS=JSON.parse(localStorage.getItem(ASK_KEY)||'[]');}catch(e){}
+const askItem=r=>({id:r.id,ask:true,c:'Crew questions',t:r.question,p:'Asked '+new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),d:r.answer,r:['field','estimator','management']});
 $('#cCat').innerHTML=CATS.map(c=>`<button data-v="${c}" aria-pressed="${c==='All'}">${c}</button>`).join('');
 for(const x of [...CODE,...HB])if(x.r.includes('field')&&!x.r.includes('estimator'))x.r.push('estimator');
 function list(el,q,data,meta){
@@ -1822,9 +1824,10 @@ window.__FIG=FIG;
 const figHTML=t=>FIG[t]?`<figure class="cfig">${FIG[t]}<figcaption>Drawn for Summit. Not to scale.</figcaption></figure>`:'';
 let openCode=null;
 function cd(){const q=$('#cq').value.trim().toLowerCase();
-  const rows=CODE.filter(x=>(cCat==='All'||x.c===cCat)&&x.r.includes(role)&&(!q||(x.t+' '+x.d+' '+x.p+' '+x.c+(x.t==='Underground cover'?' burial depth bury trench ditch':'')+(x.t==='Strapping and securing'?' strap staple support secure spacing hanger clip '+STRAP.map(r=>r.join(' ')).join(' '):'')+(x.t==='Grounding and bonding'?' ground rod electrode ufer bond bonding jumper water pipe gas csst subpanel neutral bonding screw detached building gec egc':'')).toLowerCase().includes(q)));
-  $('#codeList').innerHTML=rows.length?rows.map(x=>{const op=openCode===x.t;return `<div class="item ci${op?' open':''}"><button type="button" class="cbtn" aria-expanded="${op}" data-t="${esc(x.t)}"><span class="cat">${esc(x.c)}</span><h3>${esc(x.t)}</h3><span class="pg">${esc(x.p)}</span></button><div class="cbody"${op?'':' hidden'}>${figHTML(x.t)}<p>${esc(x.d)}</p>${x.t==='Underground cover'?burHTML():''}${x.t==='Strapping and securing'?strapHTML():''}${x.t==='Grounding and bonding'?GB():''}</div></div>`;}).join(''):'<div class="empty">Nothing matches that search.</div>';}
-$('#codeList').addEventListener('click',e=>{const b=e.target.closest('.cbtn');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');
+  const rows=[...CODE,...ASKS].filter(x=>(cCat==='All'||x.c===cCat)&&x.r.includes(role)&&(!q||(x.t+' '+x.d+' '+x.p+' '+x.c+(x.t==='Underground cover'?' burial depth bury trench ditch':'')+(x.t==='Strapping and securing'?' strap staple support secure spacing hanger clip '+STRAP.map(r=>r.join(' ')).join(' '):'')+(x.t==='Grounding and bonding'?' ground rod electrode ufer bond bonding jumper water pipe gas csst subpanel neutral bonding screw detached building gec egc':'')).toLowerCase().includes(q)));
+  $('#codeList').innerHTML=rows.length?rows.map(x=>{const op=openCode===x.t;return `<div class="item ci${op?' open':''}"><button type="button" class="cbtn" aria-expanded="${op}" data-t="${esc(x.t)}"><span class="cat">${esc(x.c)}</span><h3>${esc(x.t)}</h3><span class="pg">${esc(x.p)}</span></button><div class="cbody"${op?'':' hidden'}>${x.ask?askBody(x):figHTML(x.t)+'<p>'+esc(x.d)+'</p>'}${x.t==='Underground cover'?burHTML():''}${x.t==='Strapping and securing'?strapHTML():''}${x.t==='Grounding and bonding'?GB():''}</div></div>`;}).join(''):'<div class="empty">Nothing matches that search.</div>';}
+$('#codeList').addEventListener('click',async e=>{const rm=e.target.closest('.askrm');if(rm){if(!confirmRm(rm))return;const {error}=await sb.from('code_asks').delete().eq('id',rm.dataset.id);if(error){rm.textContent='Couldn\'t remove';return;}ASKS=ASKS.filter(a=>a.id!==rm.dataset.id);saveAsks();openCode=null;cd();return;}
+  const b=e.target.closest('.cbtn');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');
   it.classList.toggle('open',op);b.setAttribute('aria-expanded',op);it.querySelector('.cbody').hidden=!op;openCode=op?b.dataset.t:null;});
 seg('#cCat',v=>{cCat=v;cd();});
 $('#hbq').addEventListener('input',hb);$('#cq').addEventListener('input',cd);
@@ -1937,7 +1940,7 @@ function enter(){
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  loadJobs();logOpen();
+  loadJobs();logOpen();if(['field','estimator','management'].includes(role))loadAsks();
   loadX();if(role==='office'||role==='management')loadSop();if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
@@ -1968,7 +1971,7 @@ function buildIdx(ok){
   const add=(tab,title,text,go)=>{if(allowed.has(tab))IDX.push({tab,title,text,lc:(title+' '+text).toLowerCase(),go});};
   for(const c of CALCS)add('t-calc',c[1],c[2],()=>{$('#calcPick button[data-v="'+c[0]+'"]').click();if(c[3]){$('#mode [data-v='+c[3]+']').click();}return $('#c-'+c[0]);});
   for(const x of HB)if(x.r.includes(role))add('t-hb',x.t,'Handbook p. '+x.p+'. '+x.d,()=>{$('#hbq').value=x.t;hb();return $('#hbList');});
-  for(const x of CODE)if(x.r.includes(role))add('t-code',x.t,x.c+'. '+x.p+'. '+x.d+(x.t==='Strapping and securing'?' Strap staple support secure spacing. '+STRAP.map(r=>r[0]+' '+r[2]).join('. '):'')+(x.t==='Grounding and bonding'?' Ground rod electrode Ufer bonding jumper water pipe gas CSST subpanel bonding screw detached building.':''),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode=x.t;cd();return $('#codeList .ci.open');});
+  for(const x of [...CODE,...ASKS])if(x.r.includes(role))add('t-code',x.t,x.c+'. '+x.p+'. '+x.d+(x.t==='Strapping and securing'?' Strap staple support secure spacing. '+STRAP.map(r=>r[0]+' '+r[2]).join('. '):'')+(x.t==='Grounding and bonding'?' Ground rod electrode Ufer bonding jumper water pipe gas CSST subpanel bonding screw detached building.':''),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode=x.t;cd();return $('#codeList .ci.open');});
   add('t-code','Underground cover depth (300.5)','burial depth bury trench ditch underground cover '+BUR.map(r=>r.join(' ')).join(' '),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode='Underground cover';cd();return $('#codeList .ci.open');});
   for(const [t] of ok){if(t==='t-calc'||t==='t-hb'||t==='t-code'||t==='t-home')continue;
     const sec=$('#'+t);
@@ -2015,6 +2018,16 @@ function buildCtx(){if(askCtx)return askCtx;const n=t=>t.replace(/\s+/g,' ').tri
   const g=document.createElement('div');g.innerHTML=GB();parts.push('## Grounding and bonding details\n'+n(g.textContent));
   for(const id of ['t-res','t-com','t-local'])parts.push(`## ${$('#'+id+' h1').textContent} tab\n`+n($('#'+id).textContent));
   return askCtx=parts.join('\n\n');}
+function fmtAns(txt){let src=[],origin=[];const lines=txt.split('\n').filter(l=>{const t=l.trim();if(/^sections:/i.test(t)){src=t.replace(/^sections:\s*/i,'').split('|').map(x=>x.trim()).filter(Boolean);return false;}if(/^source:/i.test(t)){origin.push(t.replace(/^source:\s*/i,''));return false;}return true;});
+  let html='',inList=false;for(const l of lines){const t=l.trim();if(!t){if(inList){html+='</ul>';inList=false;}continue;}
+    if(/^[-•*]\s+/.test(t)){if(!inList){html+='<ul>';inList=true;}html+='<li>'+esc(t.replace(/^[-•*]\s+/,''))+'</li>';}else{if(inList){html+='</ul>';inList=false;}html+='<p>'+esc(t)+'</p>';}}
+  if(inList)html+='</ul>';return {html,src,gen:origin.some(o=>/general/i.test(o)),origin};}
+function askBody(x){const a=fmtAns(x.d);return (a.gen?'<div class="srcTag gen">From general NEC knowledge: verify in the code book</div>':'')+a.html+'<p class="note">From Ask. Not reviewed by RJ yet; confirm anything that matters in the code book.</p>'+(OWNER()?`<button type="button" class="mbtn askrm" data-id="${esc(x.id)}">Remove</button>`:'');}
+function confirmRm(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove';},4000);return false;}
+function saveAsks(){try{localStorage.setItem(ASK_KEY,JSON.stringify(ASKS));}catch(e){}}
+async function loadAsks(){if(!LIVE||!sb||!navigator.onLine)return;const {data,error}=await sb.from('code_asks').select('id,question,answer,created_at').order('created_at',{ascending:false}).limit(500);if(error||!data)return;ASKS=data.map(askItem);saveAsks();cd();if(!$('#app').classList.contains('hide'))buildIdx(TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)));}
+async function saveAsk(q,answer){if(DEMO||!me)return;if(ASKS.some(a=>a.t.trim().toLowerCase()===q.toLowerCase()))return;
+  const {data,error}=await sb.from('code_asks').insert({question:q,answer}).select('id,question,answer,created_at').single();if(error||!data)return;ASKS.unshift(askItem(data));saveAsks();cd();}
 function showAnswer(txt){const box=$('#askA');let src=[],origin=[];const lines=txt.split('\n').filter(l=>{const t=l.trim();if(/^sections:/i.test(t)){src=t.replace(/^sections:\s*/i,'').split('|').map(x=>x.trim()).filter(Boolean);return false;}if(/^source:/i.test(t)){origin.push(t.replace(/^source:\s*/i,''));return false;}return true;});
   let html='',inList=false;for(const l of lines){const t=l.trim();if(!t){if(inList){html+='</ul>';inList=false;}continue;}
     if(/^[-•*]\s+/.test(t)){if(!inList){html+='<ul>';inList=true;}html+='<li>'+esc(t.replace(/^[-•*]\s+/,''))+'</li>';}else{if(inList){html+='</ul>';inList=false;}html+='<p>'+esc(t)+'</p>';}}
@@ -2032,7 +2045,7 @@ $('#askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('#as
   box.innerHTML='<p>Looking it up…</p>';const b=$('#askF .askb');b.disabled=true;
   try{const {data,error}=await sb.functions.invoke('ask-code',{body:{question:q,context:buildCtx()}});
     if(error){let m='Couldn\'t get an answer. Try again.';try{const j=await error.context.json();if(j.error)m=j.error;}catch(x){}throw new Error(m);}
-    showAnswer(data.answer||'No answer came back. Try asking another way.');
+    showAnswer(data.answer||'No answer came back. Try asking another way.');if(data.answer)saveAsk(q,data.answer);
   }catch(x){box.innerHTML='<p>'+esc(x.message)+'</p>';}finally{b.disabled=false;}});
 
 /* residential figures */
@@ -2174,7 +2187,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208042159';let lastVer=0;
+const BUILD='20261208042753';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
