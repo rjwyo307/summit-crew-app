@@ -3,9 +3,11 @@
 Usage: python3 tools/build_flat_rate.py summit-pricebook-jobber-import.csv [version]
 
 CSV columns: Name ("Category - Item"), Description, Unit Price (Unit Cost is ignored: part costs never go
-in this public file). Optional columns: Tier (e.g. "Tier 1"), Tags (extra search words).
+in this public file). Optional columns: Tier (e.g. "Tier 1"), Tags (extra search words). A name ending in
+" - Tier N" (e.g. "GFCI - GFCI Outlet - Tier 2") is read as that item's tier.
 Rows with the same Name and different Tier become one item with a tier picker.
-The Service Call row sets rules.diagnostic (charged on every visit, not credited). A Minimum Repair Visit row is ignored.
+The Service Call row sets rules.diagnostic (charged on every visit, not credited); an
+After-Hours Service Call row sets rules.afterHours. A Minimum Repair Visit row is ignored.
 """
 import csv, json, re, sys, datetime, pathlib
 
@@ -23,9 +25,14 @@ for r in csv.DictReader(open(src, newline='', encoding='utf-8-sig')):
     low = item.lower()
     if low.startswith('service call'):
         rules['diagnostic'] = price; continue
+    if low.startswith('after-hours') and 'service call' in low:
+        rules['afterHours'] = price; continue
     if low.startswith('minimum repair visit'):
         continue  # dropped 2026-12-08: no minimum, the $99 service call is charged on every visit
     tier = (r.get('Tier') or '').strip()
+    m = re.match(r'^(.*?)\s+-\s+(Tier\s*\d+)$', item)
+    if m and not tier:
+        item, tier = m.group(1), m.group(2)
     key = cat + '|' + item
     if key not in by_key:
         slug = re.sub(r'[^a-z0-9]+', '-', key.lower()).strip('-')[:60]
@@ -39,6 +46,13 @@ for r in csv.DictReader(open(src, newline='', encoding='utf-8-sig')):
         it['price'] = min(t['price'] for t in it['tiers'])
     else:
         it['price'] = price
+for it in items:  # tiered items: "Tier 1 (straight swap): ..." -> short labels on the item, no repeated "Tier 1" in each tier
+    ts = it.get('tiers') or []
+    ms = [re.match(r'^Tier\s*\d+\s*\(([^)]+)\):\s*(.*)$', t['desc'], re.S) for t in ts]
+    if ts and all(ms):
+        for t, m in zip(ts, ms):
+            t['desc'] = m.group(1)[0].upper() + m.group(1)[1:] + ': ' + m.group(2)
+        it['desc'] = 'Pick a tier: ' + ', '.join(m.group(1) for m in ms) + '.'
 cats = list(dict.fromkeys(i['cat'] for i in items))
 out = {"version": version, "rules": rules, "cats": cats, "items": items}
 dst = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'flat-rate.json'

@@ -276,7 +276,7 @@ th{font-size:13px;color:var(--mute)}
       <div id="frJobChip" class="hide"></div>
       <label for="frCust">Customer</label>
       <input id="frCust" class="frIn" autocomplete="off" placeholder="Customer name">
-      <label class="frChk"><input type="checkbox" id="frSvc" checked><span>Service call $<span class="frDx">99</span> (every visit; untick for a scheduled job with no trip charge)</span></label>
+      <label>Service call</label><div class="seg frSvc" id="frSvc"></div>
       <div id="frLines"></div>
       <label for="frNotes">Notes for the office</label>
       <textarea id="frNotes" class="frIn" rows="3" placeholder="What you found, anything to follow up on"></textarea>
@@ -1321,7 +1321,7 @@ a.tel{font-weight:700;color:var(--blue);text-decoration:none;border-bottom:2px s
 @media (min-width:1000px){.frw{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.frR{position:sticky;top:var(--frTop,160px);max-height:calc(100vh - var(--frTop,160px) - 12px);overflow:auto}#frBar{display:none!important}}
 .frIn{width:100%;font:inherit;font-size:18px;min-height:56px;padding:10px 14px;border:3px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);margin:0 0 10px}
 textarea.frIn{min-height:0;resize:vertical}
-.frCats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}@media (max-width:760px){.frCats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.frCats button{flex:none}}.frCats button{min-height:52px;font-size:16px}
+.frSvc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.frSvc button{min-height:52px;font-size:16px;flex:1 1 auto}.frCats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}@media (max-width:760px){.frCats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.frCats button{flex:none}}.frCats button{min-height:52px;font-size:16px}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .fri{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--panel)}
 .fri.on{border-color:var(--blue);box-shadow:inset 6px 0 0 var(--blue)}
@@ -2192,17 +2192,18 @@ let jobClr;document.addEventListener('input',e=>{if(e.target&&e.target.id==='job
 const FR_KEY='crew.fr',FRD_KEY='crew.fr.draft',FRQ_KEY='crew.fr.queue',FRS_KEY='crew.fr.sent';
 let FR=null,frCat='All',frOpen=null,frIbF='new',FRIB=[];
 const frId=()=>{try{return crypto.randomUUID();}catch(x){return Date.now().toString(36)+Math.random().toString(36).slice(2);}};
-const frBlank=()=>({id:frId(),job:null,customer:'',notes:'',svc:true,lines:[]});
+const frBlank=()=>({id:frId(),job:null,customer:'',notes:'',svc:'reg',lines:[]});
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(x){return d;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(x){}};
-let frT=lsGet(FRD_KEY,null)||frBlank();
+let frT=lsGet(FRD_KEY,null)||frBlank();if(frT.svc===true)frT.svc='reg';if(frT.svc===false)frT.svc='none';
 const money=v=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const frRules=()=>(FR&&FR.rules)||{diagnostic:99};
-function frCalc(t){const R=frRules(),sub=t.lines.reduce((s,l)=>s+l.price*l.qty,0),rows=[];
-  if(t.svc)rows.push(['Service call',R.diagnostic]);
-  return {sub,rows,total:sub+(t.svc?R.diagnostic:0),count:t.lines.reduce((s,l)=>s+l.qty,0)};}
+const frSvcOpts=()=>{const R=frRules(),o=[['reg','Regular '+money(R.diagnostic),'Service call',R.diagnostic]];if(R.afterHours)o.push(['after','After-hours '+money(R.afterHours),'After-hours / weekend service call',R.afterHours]);o.push(['none','None (scheduled job)','',0]);return o;};
+function frCalc(t){const sub=t.lines.reduce((s,l)=>s+l.price*l.qty,0),rows=[],o=frSvcOpts().find(x=>x[0]===t.svc)||frSvcOpts()[0];
+  if(o[3])rows.push([o[2],o[3]]);
+  return {sub,rows,total:sub+o[3],count:t.lines.reduce((s,l)=>s+l.qty,0)};}
 const frSave=()=>lsSet(FRD_KEY,frT);
-const frJobName=l=>l.cat+' - '+l.name+(l.tier?' ('+l.tier+')':'');
+const frJobName=l=>l.cat+' - '+l.name+(l.tier?' - '+l.tier:'');
 function frText(t,who,at){const c=frCalc(t),L=[];
   L.push('FLAT RATE'+(t.job?' - Job #'+t.job.job_number:'')+(t.customer?' - '+t.customer:''));
   if(t.job&&t.job.address)L.push(t.job.address);
@@ -2229,7 +2230,7 @@ function frAddLine(i,t){const key=i.id+'|'+(t?t.tier:'');const l=frT.lines.find(
   if(l)l.qty++;else frT.lines.push({key,id:i.id,cat:i.cat,name:i.name,tier:t?t.tier:'',desc:t?(t.desc||i.desc):i.desc,price:t?t.price:i.price,qty:1});frChanged();}
 function frStep(key,d){const l=frT.lines.find(x=>x.key===key);if(!l)return;l.qty+=d;if(l.qty<=0)frT.lines=frT.lines.filter(x=>x!==l);frChanged();}
 function frTicket(){const c=frCalc(frT);
-  $('.frDx').textContent=frRules().diagnostic;$('#frSvc').checked=frT.svc;
+  $('#frSvc').innerHTML=frSvcOpts().map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${o[0]===frT.svc}">${esc(o[1])}</button>`).join('');
   if($('#frCust')!==document.activeElement)$('#frCust').value=frT.customer;if($('#frNotes')!==document.activeElement)$('#frNotes').value=frT.notes;
   $('#frJobPick').classList.toggle('hide',!!frT.job);$('#frJobChip').classList.toggle('hide',!frT.job);
   if(frT.job)$('#frJobChip').innerHTML=`<span>#${esc(frT.job.job_number)} · ${esc(frT.job.client||'')}${frT.job.address?'<br><small>'+esc(frT.job.address)+'</small>':''}</span><button type="button" class="mbtn" id="frJobX">Change</button>`;
@@ -2250,10 +2251,10 @@ async function frFlush(){if(!LIVE||DEMO||!sb||!navigator.onLine)return;let Q=lsG
     if(error&&error.code!=='23505')break;Q=lsGet(FRQ_KEY,[]).filter(x=>x.client_ref!==r.client_ref);lsSet(FRQ_KEY,Q);lsSet(FRS_KEY,[r,...lsGet(FRS_KEY,[])].slice(0,20));}
   frMine();frInbox();}
 async function frSend(){const t=frT,c=frCalc(t);
-  if(!t.lines.length&&!t.svc){frMsg('Add at least one item first.',1);return;}
+  if(!t.lines.length&&t.svc==='none'){frMsg('Add at least one item first.',1);return;}
   if(!t.job&&!t.customer.trim()){frMsg('Pick the job or type the customer name first.',1);$('#frJob').focus();return;}
   const at=Date.now(),rec={client_ref:t.id,job_number:t.job?Number(t.job.job_number)||null:null,customer:t.customer.trim()||(t.job&&t.job.client)||'',address:t.job&&t.job.address||'',notes:t.notes,
-    items:t.lines.map(l=>({id:l.id,name:frJobName(l),qty:l.qty,price:l.price})),service_call:t.svc,total:c.total,summary:frText(t,null,at),price_version:FR?FR.version:'',tech_name:me&&me.name||'',at};
+    items:t.lines.map(l=>({id:l.id,name:frJobName(l),qty:l.qty,price:l.price})),service_call:t.svc!=='none',total:c.total,summary:frText(t,null,at),price_version:FR?FR.version:'',tech_name:me&&me.name||'',at};
   if(LIVE&&!DEMO)lsSet(FRQ_KEY,[...lsGet(FRQ_KEY,[]),rec]);else lsSet(FRS_KEY,[rec,...lsGet(FRS_KEY,[])].slice(0,20));
   frT=frBlank();frChanged();frMine();
   if(!LIVE||DEMO){frMsg('Saved on this device. Preview and demo logins don\'t send to the office.');return;}
@@ -2284,7 +2285,7 @@ $('#frList').addEventListener('click',e=>{const row=e.target.closest('.fri');if(
   if(a.dataset.a==='add'){if(i.tiers&&i.tiers.length){frOpen=i.id;frList();}else frAddLine(i);}
   else frStep(i.id+'|',a.dataset.a==='inc'?1:-1);});
 $('#frLines').addEventListener('click',e=>{const a=e.target.closest('[data-a]'),ln=e.target.closest('.frLn');if(a&&ln)frStep(ln.dataset.key,a.dataset.a==='inc'?1:-1);});
-$('#frSvc').addEventListener('change',e=>{frT.svc=e.target.checked;frChanged();});
+$('#frSvc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;frT.svc=b.dataset.v;frChanged();});
 $('#frCust').addEventListener('input',e=>{frT.customer=e.target.value;frSave();});
 $('#frNotes').addEventListener('input',e=>{frT.notes=e.target.value;frSave();});
 $('#frJob').addEventListener('input',frJobs);
