@@ -4,7 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-07
-- **Price book content swapped (Summit content only).** The owner's Price book tab now shows the flat-rate quick prices, phone script and field guide instead of the 2024 spreadsheet. Same key, view only. No code change beyond the tab's subtitle. Files: public/pricebook.enc, public/index.html.
+- **Price book content swapped (Summit content only).** The owner's Price book tab now shows the flat-rate prices and tiers instead of the 2024 spreadsheet. Same key, view only. No code change beyond the tab's subtitle. Files: public/pricebook.enc, public/index.html.
 - **Price book tab (owner only).** The flat-rate price book as an encrypted page (slug `pricebook`), with categories, prices, member prices, hours and a search box. `doc_keys` gained an `owner_only` column so a page can be limited to the owner. Files: public/index.html; migration `doc_keys_owner_only`.
 - **Dwelling service calc shows the ground.** Under each phase size: the equipment grounding conductor from Table 250.122 for that breaker size. The note below gives the GEC from Table 250.66. Files: public/index.html (`SVCG`).
 - **Top button.** Every page ends with a Top button that scrolls back to the top. Files: public/index.html.
