@@ -3,6 +3,9 @@
 Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
+## 2026-12-08
+- **Beta login by number.** The phone field brings up a number pad, so the beta login also works with the number 000-000-0000 (typing "beta" still works). Files: public/index.html (`toEmail`).
+
 ## 2026-12-07
 - **Ask questions are saved to the Code tab.** Every question asked with Ask (and its answer) is saved and shows under a new **Crew questions** category in the Code tab, newest first, searchable from the Code search and the whole-app search. Repeat questions aren't saved twice. Marked "not reviewed"; the owner can remove any of them. The demo login can read them but its questions aren't saved. Needs table `code_asks` (see Summit's migration `code_asks`). Files: public/index.html (`ASKS`, `loadAsks`, `saveAsk`, `askBody`).
 - **Floating Top button.** Once you scroll more than a screen and a bit down any page (the handbook especially), a round Top button floats above the bottom bar. Files: public/index.html (`#ftop`).
