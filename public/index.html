@@ -1212,9 +1212,9 @@ ol.steps li{margin:6px 0}
 .totop{display:flex;align-items:center;gap:8px;margin:28px auto 8px;font:inherit;font-weight:700;font-size:16px;padding:12px 22px;border:3px solid var(--rule);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
 .totop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<section class="tab" id="t-price" data-roles="management">
+<section class="tab" id="t-price" data-roles="estimator management">
   <h1>Price book</h1>
-  <p class="sub">Flat-rate prices and tiers. View only. Only you can see this page.</p>
+  <p class="sub">Flat-rate prices and tiers. View only. You and the estimator see this page.</p>
   <iframe class="xsopF" title="Flat-rate price book" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 <section class="tab" id="t-act" data-roles="management">
@@ -1926,7 +1926,7 @@ const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-o
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
-  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&((t!=='t-act'&&t!=='t-price')||OWNER()));
+  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');buildBnav(navl);
@@ -2077,7 +2077,7 @@ function indexX(t){const d=xDoc(t);if(!d||!d.body||!d.querySelector('section'))r
     IDX.push({tab:t,title:head,text:el.textContent.replace(/\s+/g,' ').trim(),lc:(TN[t]+' '+head+' '+el.textContent).toLowerCase(),go:()=>{setTimeout(()=>xScroll(t,el),60);return null;}});}}
 let xLoaded=false;
 async function loadX(){
-  for(const [t,slug] of Object.entries(XSOP)){if(!$('#'+t).dataset.roles.split(' ').includes(role)||(t==='t-price'&&!OWNER()))continue;const f=xF(t);if(f.src)continue;
+  for(const [t,slug] of Object.entries(XSOP)){if(!$('#'+t).dataset.roles.split(' ').includes(role)||(t==='t-price'&&!OWNER()&&role!=='estimator'))continue;const f=xF(t);if(f.src)continue;
     f.addEventListener('load',()=>{xTheme(t);xFit(t);const d=xDoc(t);if(!d)return;try{new ResizeObserver(()=>xFit(t)).observe(d.body);}catch(e){}
       d.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();
         if(h.startsWith('#go:')){const to=h.slice(4);if(TN[to])show(to);return;}const el=d.getElementById(h.slice(1));if(el)xScroll(t,el);});
@@ -2169,7 +2169,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208033122';let lastVer=0;
+const BUILD='20261208033348';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
