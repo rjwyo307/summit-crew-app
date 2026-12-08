@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-07
+- **Price book tab (owner only).** The flat-rate price book as an encrypted page (slug `pricebook`), with categories, prices, member prices, hours and a search box. `doc_keys` gained an `owner_only` column so a page can be limited to the owner. Files: public/index.html; migration `doc_keys_owner_only`.
 - **Dwelling service calc shows the ground.** Under each phase size: the equipment grounding conductor from Table 250.122 for that breaker size. The note below gives the GEC from Table 250.66. Files: public/index.html (`SVCG`).
 - **Top button.** Every page ends with a Top button that scrolls back to the top. Files: public/index.html.
 - **Activity screen (owner only).** Logs each time someone opens the app (at most once per 15 minutes per person, kept 90 days) and shows the owner each person's last open, opens in the last 7 and 30 days, phone or computer, and a recent feed. Only a profile with `is_owner = true` can see the tab or read the data; other management logins can't. Needs: `profiles.is_owner`, table `app_opens`, functions `log_open`, `activity_people`, `activity_recent`, `i_am_owner` (see Summit's migration `owner_activity_log`). Files: public/index.html (`logOpen`, `loadActivity`).
