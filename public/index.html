@@ -2248,7 +2248,7 @@ function frMine(){const S=lsGet(FRS_KEY,[]),Q=lsGet(FRQ_KEY,[]);const all=[...Q.
   $('#frMine').innerHTML=all.length?'<h2 class="frMineH">Sent from this device</h2>'+all.map(r=>`<div class="frTk"><div class="h"><span>${r.job_number?'#'+esc(r.job_number)+' · ':''}${esc(r.customer||'')}</span><b>${money(r.total)}</b></div><div class="s">${new Date(r.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${r._q?'Waiting for signal':LIVE&&!DEMO?'Sent to the office':'Saved on this device (preview)'}</div></div>`).join(''):'';}
 async function frFlush(){if(!LIVE||DEMO||!sb||!navigator.onLine)return;let Q=lsGet(FRQ_KEY,[]);if(!Q.length)return;
   for(const r of [...Q]){const {at,...row}=r;const {error}=await sb.from('flat_rate_tickets').insert(row);
-    if(error&&error.code!=='23505')break;Q=lsGet(FRQ_KEY,[]).filter(x=>x.client_ref!==r.client_ref);lsSet(FRQ_KEY,Q);lsSet(FRS_KEY,[r,...lsGet(FRS_KEY,[])].slice(0,20));}
+    if(error&&error.code!=='23505')break;if(!error)sb.functions.invoke('notify-ticket',{body:{client_ref:r.client_ref}}).catch(()=>{});Q=lsGet(FRQ_KEY,[]).filter(x=>x.client_ref!==r.client_ref);lsSet(FRQ_KEY,Q);lsSet(FRS_KEY,[r,...lsGet(FRS_KEY,[])].slice(0,20));}
   frMine();frInbox();}
 async function frSend(){const t=frT,c=frCalc(t);
   if(!t.lines.length&&t.svc==='none'){frMsg('Add at least one item first.',1);return;}
