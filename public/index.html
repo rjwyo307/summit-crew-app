@@ -260,6 +260,47 @@ th{font-size:13px;color:var(--mute)}
   <p id="jobMeta" style="margin:0 0 12px;font-size:14px;font-weight:600"></p>
   <div id="jobList"></div>
 </section>
+<section class="tab" id="t-flat" data-roles="field office estimator management">
+  <h1>Flat rate</h1>
+  <p class="sub" style="color:inherit">Price the fix, not the clock. Pick the job, tap what you're fixing, show the customer the total, then send it to the office.</p>
+  <div class="frw">
+    <div class="frL">
+      <input id="frQ" class="frIn" type="search" placeholder="Search: GFCI, fan, breaker…" autocomplete="off" aria-label="Search flat-rate items">
+      <div class="seg frCats" id="frCats"></div>
+      <div id="frList"><div class="empty">Loading the price book…</div></div>
+    </div>
+    <div class="frR" id="frTicket">
+      <h2>Ticket</h2>
+      <label for="frJob">Job</label>
+      <div id="frJobPick"><input id="frJob" class="frIn" type="search" placeholder="Job # or customer name" autocomplete="off"><div id="frJobs"></div></div>
+      <div id="frJobChip" class="hide"></div>
+      <label for="frCust">Customer</label>
+      <input id="frCust" class="frIn" autocomplete="off" placeholder="Customer name">
+      <label class="frChk"><input type="checkbox" id="frSvc" checked><span>Service call $<span class="frDx">99</span> (every visit; untick for a scheduled job with no trip charge)</span></label>
+      <div id="frLines"></div>
+      <label for="frNotes">Notes for the office</label>
+      <textarea id="frNotes" class="frIn" rows="3" placeholder="What you found, anything to follow up on"></textarea>
+      <div class="frBtns">
+        <button type="button" class="frBig" id="frSend">Send to office</button>
+        <button type="button" class="frSec" id="frShow">Show customer</button>
+        <button type="button" class="frSec" id="frCopy">Copy for Jobber</button>
+        <button type="button" class="frSec" id="frNew">New ticket</button>
+      </div>
+      <p id="frMsg" role="status" aria-live="polite"></p>
+      <textarea id="frCopyBox" class="frIn hide" rows="8" readonly aria-label="Ticket text to copy"></textarea>
+      <div id="frMine"></div>
+    </div>
+  </div>
+  <div id="frBar"><span id="frBarN"></span><b id="frBarT"></b><button type="button" id="frBarGo">Ticket</button></div>
+  <div class="frOffice" id="frOffice" data-roles="office management">
+    <h2>Tickets from the field</h2>
+    <div class="seg" id="frIbF"><button type="button" data-v="new" aria-pressed="true">New</button><button type="button" data-v="invoiced" aria-pressed="false">Invoiced</button></div>
+    <div id="frInbox"><div class="empty">Tickets load with signal.</div></div>
+  </div>
+  <div id="frCv" class="hide" role="dialog" aria-modal="true" aria-label="Customer price">
+    <div class="frCvIn"><button type="button" class="x" id="frCvX" aria-label="Close">×</button><div id="frCvB"></div></div>
+  </div>
+</section>
 <section class="tab" id="t-20s" data-roles="field office estimator management">
   <h1>The 20</h1>
   <p class="sub">Your goals, wins and notes from each 20. Only you and the person who ran your 20 can see these.</p>
@@ -1275,6 +1316,59 @@ a.tel{font-weight:700;color:var(--blue);text-decoration:none;border-bottom:2px s
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) a.tel{color:#9dbcf0}}
 </style>
 <style>
+/* flat rate */
+.frw{display:grid;gap:22px;align-items:start}
+@media (min-width:1000px){.frw{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.frR{position:sticky;top:var(--frTop,160px);max-height:calc(100vh - var(--frTop,160px) - 12px);overflow:auto}#frBar{display:none!important}}
+.frIn{width:100%;font:inherit;font-size:18px;min-height:56px;padding:10px 14px;border:3px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);margin:0 0 10px}
+textarea.frIn{min-height:0;resize:vertical}
+.frCats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}@media (max-width:760px){.frCats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.frCats button{flex:none}}.frCats button{min-height:52px;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fri{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--panel)}
+.fri.on{border-color:var(--blue);box-shadow:inset 6px 0 0 var(--blue)}
+.fri .n{font-weight:700;font-size:18px;line-height:1.25}.fri .d{font-size:15px;color:var(--mute);margin-top:2px}.fri .c{font-size:13px;font-weight:700;color:var(--mute)}
+.fri .p{font:400 30px/1 Staatliches,Impact,sans-serif;color:var(--red);white-space:nowrap;text-align:right}
+.fri .a{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.frAdd,.frStep button{min-height:56px;min-width:56px;padding:0 20px;border:3px solid var(--blk);border-radius:10px;background:var(--bg);color:var(--ink);font:700 18px Barlow,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--blue)}
+.frAdd{flex:1 1 auto}
+.frStep{display:flex;align-items:center;gap:10px}.frStep b{font:800 26px Barlow,sans-serif;min-width:36px;text-align:center}.frStep button{font-size:26px;padding:0 16px}
+.frTier{min-height:56px;flex:1 1 180px;padding:8px 14px;border:3px solid var(--blue);border-radius:10px;background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:600 16px/1.25 Barlow,sans-serif}
+.frTier b{display:block;font-size:18px}
+:root[data-theme=dark] .frAdd,:root[data-theme=dark] .frStep button{border-color:var(--grey)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .frAdd,:root:not([data-theme=light]) .frStep button{border-color:var(--grey)}}
+.frR{border:3px solid var(--rule);border-radius:14px;padding:16px;background:var(--bg)}
+.frR h2{font-size:34px;margin:0 0 10px}.frR label{display:block;font-weight:700;margin:4px 0 4px}
+.frChk{display:flex!important;gap:12px;align-items:center;min-height:56px;font-weight:600!important;margin:4px 0 8px!important}.frChk input{width:28px;height:28px;flex:none}
+#frJobs button{display:block;width:100%;text-align:left;min-height:56px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);margin:0 0 6px;cursor:pointer;font:inherit}
+#frJobChip{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:2px solid var(--blue);border-radius:10px;margin:0 0 10px;font-weight:600}
+#frJobChip button{min-height:48px}
+.frLn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.frLn .n{font-weight:700}.frLn .m{white-space:nowrap;font-weight:700}.frLn .frStep{grid-column:1/-1}
+.frRow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-weight:600;color:var(--mute)}.frRow span:last-child{white-space:nowrap}
+.frTot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0 4px;border-top:3px solid var(--rule);margin-top:6px}
+.frTot b{font:400 clamp(44px,7vw,64px)/1 Staatliches,Impact,sans-serif;color:var(--red);white-space:nowrap}
+.frBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.frBig{grid-column:1/-1;min-height:64px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:400 28px Staatliches,Impact,sans-serif;letter-spacing:.02em;cursor:pointer}
+.frSec{min-height:56px;border:3px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:700 16px Barlow,sans-serif;cursor:pointer}
+#frNew{grid-column:1/-1}
+#frMsg{min-height:1.5em;font-weight:700;margin:10px 0 0}#frMsg.bad{color:#c0392b}
+.frTk{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--panel)}
+.frTk .h{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:17px}.frTk .h b{white-space:nowrap;color:var(--red)}
+.frTk .s{font-size:14px;color:var(--mute);font-weight:600}.frTk pre{white-space:pre-wrap;font:15px/1.45 Barlow,sans-serif;margin:8px 0}
+.frTk .b{display:flex;gap:8px;flex-wrap:wrap}.frTk .b button{min-height:48px}
+.frMineH{font-size:24px;margin:20px 0 8px}
+.frOffice{margin-top:30px}.frOffice h2{font-size:34px;margin:0 0 10px}#frIbF{margin:0 0 12px}
+#frBar{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;gap:14px;margin:14px -4px 0;padding:10px 14px;background:var(--blk);color:#fff;border-radius:12px;border-top:3px solid var(--blue)}
+#frBar.hide{display:none}#frBarN{flex:1;font-weight:600}#frBarT{font:400 34px/1 Staatliches,Impact,sans-serif}
+#frBarGo{min-height:52px;padding:0 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer}
+@media (max-width:760px){#frBar{bottom:calc(68px + env(safe-area-inset-bottom))}}
+#frCv{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+.frCvIn{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) 20px 60px;position:relative}
+.frCvIn .x{position:absolute;top:12px;right:12px;width:56px;height:56px;font-size:34px;border:3px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.frCvIn h2{font-size:clamp(36px,6vw,56px);margin:0 0 4px;padding-right:64px}.frCvIn .who{font-size:20px;font-weight:600;margin:0 0 20px}
+.frCvL{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.frCvL .n{grid-area:1/1;font-size:20px;font-weight:700}.frCvL .d{grid-area:2/1;font-size:16px;color:var(--mute)}.frCvL .m{grid-area:1/2;font-size:22px;font-weight:700;white-space:nowrap;text-align:right}
+.frCvIn .frRow{font-size:18px}.frCvIn .frTot b{font-size:clamp(56px,11vw,96px)}
+.frCvIn .tag{font:400 26px Staatliches,Impact,sans-serif;color:var(--blue);margin:24px 0 4px}.frCvIn .fine{color:var(--mute);font-size:16px}
 .job{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:12px 14px;border:2px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--panel);color:var(--ink)}
 .job .no{font:400 26px/1 Staatliches,Impact,sans-serif;color:var(--red);min-width:64px;cursor:pointer}
 .job .tt{font-weight:700;font-size:16px}
@@ -1869,7 +1963,7 @@ function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);re
 /* phone: the logo row scrolls away, the search bar stays pinned */
 function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
 addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
-const IC={'t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={'t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
  't-com':'<path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/>',
@@ -1883,8 +1977,8 @@ const IC={'t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home
  't-admin':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
-const SHORT={'t-home':'Home','t-jobs':'Job #','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
-const PRI=['t-home','t-jobs','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
+const SHORT={'t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
+const PRI=['t-home','t-jobs','t-flat','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
 function buildBnav(navl){NAVL=navl;const ids=navl.map(([t])=>t);BOT=PRI.filter(t=>ids.includes(t)).slice(0,4);
@@ -1900,7 +1994,7 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list']];
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
 const XSOP={'t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
 const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
@@ -1914,7 +2008,7 @@ function enter(){
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  loadJobs();
+  loadJobs();loadFR();frInbox();frFlush();
   if(role==='office'||role==='management'){loadSop();loadX();}if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
@@ -1947,13 +2041,14 @@ function buildIdx(ok){
   for(const x of HB)if(x.r.includes(role))add('t-hb',x.t,'Handbook p. '+x.p+'. '+x.d,()=>{$('#hbq').value=x.t;hb();return $('#hbList');});
   for(const x of CODE)if(x.r.includes(role))add('t-code',x.t,x.c+'. '+x.p+'. '+x.d+(x.t==='Strapping and securing'?' Strap staple support secure spacing. '+STRAP.map(r=>r[0]+' '+r[2]).join('. '):'')+(x.t==='Grounding and bonding'?' Ground rod electrode Ufer bonding jumper water pipe gas CSST subpanel bonding screw detached building.':''),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode=x.t;cd();return $('#codeList .ci.open');});
   add('t-code','Underground cover depth (300.5)','burial depth bury trench ditch underground cover '+BUR.map(r=>r.join(' ')).join(' '),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode='Underground cover';cd();return $('#codeList .ci.open');});
-  for(const [t] of ok){if(t==='t-calc'||t==='t-hb'||t==='t-code'||t==='t-home')continue;
+  for(const [t] of ok){if(t==='t-calc'||t==='t-hb'||t==='t-code'||t==='t-home'||t==='t-flat')continue;
     const sec=$('#'+t);
     for(const el of sec.querySelectorAll('li, tbody tr, .rs > p:not(.sample), ol.steps li')){if(el.closest('.rs.hide'))continue;
       const head=el.closest('.rs,.bend')?.querySelector('h2')?.textContent||TN[t];
       add(t,head,el.textContent.replace(/\s+/g,' ').trim(),()=>el);}
     for(const h of sec.querySelectorAll('.bend h2'))add(t,h.textContent,'bending calculator '+h.textContent,()=>h.parentNode);
   }
+  if(FR)for(const i of FR.items)add('t-flat',i.name+' (flat rate)',i.cat+'. '+money(i.price)+'. '+(i.desc||'')+' '+(i.tags||''),()=>{frCat='All';$('#frQ').value=i.name;frOpen=null;frList();return $('#frList');});
   if(allowed.has('t-sop'))indexSop();
   for(const t in XSOP)if(allowed.has(t))indexX(t);
   for(const [t,n] of ok)add(t,n,'tab '+n,()=>null);
@@ -2093,6 +2188,125 @@ async function loadJobs(){
     jobRender();
   }catch(x){if(!cached())$('#jobList').innerHTML='<div class="empty">Couldn\'t load job numbers. Check your signal and try again.</div>';}}
 let jobClr;document.addEventListener('input',e=>{if(e.target&&e.target.id==='jobQ'){jobRender();clearTimeout(jobClr);if(e.target.value)jobClr=setTimeout(()=>{const q=$('#jobQ');if(q&&q.value){q.value='';jobShown=60;jobRender();}},60000);}});
+/* ---------- flat rate ---------- */
+const FR_KEY='crew.fr',FRD_KEY='crew.fr.draft',FRQ_KEY='crew.fr.queue',FRS_KEY='crew.fr.sent';
+let FR=null,frCat='All',frOpen=null,frIbF='new',FRIB=[];
+const frId=()=>{try{return crypto.randomUUID();}catch(x){return Date.now().toString(36)+Math.random().toString(36).slice(2);}};
+const frBlank=()=>({id:frId(),job:null,customer:'',notes:'',svc:true,lines:[]});
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(x){return d;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(x){}};
+let frT=lsGet(FRD_KEY,null)||frBlank();
+const money=v=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const frRules=()=>(FR&&FR.rules)||{diagnostic:99};
+function frCalc(t){const R=frRules(),sub=t.lines.reduce((s,l)=>s+l.price*l.qty,0),rows=[];
+  if(t.svc)rows.push(['Service call',R.diagnostic]);
+  return {sub,rows,total:sub+(t.svc?R.diagnostic:0),count:t.lines.reduce((s,l)=>s+l.qty,0)};}
+const frSave=()=>lsSet(FRD_KEY,frT);
+const frJobName=l=>l.cat+' - '+l.name+(l.tier?' ('+l.tier+')':'');
+function frText(t,who,at){const c=frCalc(t),L=[];
+  L.push('FLAT RATE'+(t.job?' - Job #'+t.job.job_number:'')+(t.customer?' - '+t.customer:''));
+  if(t.job&&t.job.address)L.push(t.job.address);
+  L.push('Priced by '+(who||(me&&me.name)||'tech')+', '+new Date(at||Date.now()).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}));
+  for(const l of t.lines)L.push('- '+l.qty+' x '+frJobName(l)+(l.qty>1?' @ '+money(l.price):'')+' = '+money(l.price*l.qty));
+  for(const [n,v] of c.rows)L.push(n+': '+money(v));
+  L.push('TOTAL: '+money(c.total)+' (before tax)');
+  if(t.notes)L.push('Notes: '+t.notes);
+  if(FR)L.push('Price book '+FR.version);
+  return L.join('\n');}
+function frMatch(){if(!FR)return[];const w=($('#frQ').value||'').toLowerCase().split(/\s+/).filter(Boolean);
+  return FR.items.filter(i=>(frCat==='All'||i.cat===frCat||w.length)&&w.every(x=>(i.cat+' '+i.name+' '+(i.desc||'')+' '+(i.tags||'')+' '+(i.tiers||[]).map(t=>t.tier).join(' ')).toLowerCase().includes(x))).map((i,k)=>[i,k,w.length&&!w.every(x=>(i.cat+' '+i.name).toLowerCase().includes(x))?1:0]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(a=>a[0]);}
+function frQty(id){return frT.lines.filter(l=>l.id===id).reduce((s,l)=>s+l.qty,0);}
+function frList(){
+  if(!FR){$('#frList').innerHTML='<div class="empty">The price book loads the first time you open this with signal.</div>';return;}
+  $('#frCats').innerHTML=['All',...FR.cats].map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===frCat}">${esc(c)}</button>`).join('');
+  const rows=frMatch();
+  $('#frList').innerHTML=rows.length?rows.map(i=>{const q=frQty(i.id),tiers=i.tiers&&i.tiers.length;
+    let a;if(tiers&&frOpen===i.id)a=i.tiers.map((t,k)=>`<button type="button" class="frTier" data-k="${k}"><b>${esc(t.tier)} · ${money(t.price)}</b>${esc(t.desc||'')}</button>`).join('');
+    else if(q&&!tiers)a=`<div class="frStep"><button type="button" data-a="dec" aria-label="One less">−</button><b>${q}</b><button type="button" data-a="inc" aria-label="One more">+</button></div>`;
+    else a=`<button type="button" class="frAdd" data-a="add">${tiers?(q?'Add another tier':'Choose tier'):'Add'}${q&&tiers?' ('+q+' on ticket)':''}</button>`;
+    return `<div class="fri${q?' on':''}" data-id="${esc(i.id)}"><div><div class="c">${esc(i.cat)}</div><div class="n">${esc(i.name)}</div><div class="d">${esc(i.desc||'')}</div></div><div class="p">${tiers?'<small style="font-size:16px">from </small>':''}${money(i.price)}</div><div class="a">${a}</div></div>`;}).join(''):'<div class="empty">Nothing matches that. Try another word, or put it in Notes for the office.</div>';}
+function frAddLine(i,t){const key=i.id+'|'+(t?t.tier:'');const l=frT.lines.find(x=>x.key===key);
+  if(l)l.qty++;else frT.lines.push({key,id:i.id,cat:i.cat,name:i.name,tier:t?t.tier:'',desc:t?(t.desc||i.desc):i.desc,price:t?t.price:i.price,qty:1});frChanged();}
+function frStep(key,d){const l=frT.lines.find(x=>x.key===key);if(!l)return;l.qty+=d;if(l.qty<=0)frT.lines=frT.lines.filter(x=>x!==l);frChanged();}
+function frTicket(){const c=frCalc(frT);
+  $('.frDx').textContent=frRules().diagnostic;$('#frSvc').checked=frT.svc;
+  if($('#frCust')!==document.activeElement)$('#frCust').value=frT.customer;if($('#frNotes')!==document.activeElement)$('#frNotes').value=frT.notes;
+  $('#frJobPick').classList.toggle('hide',!!frT.job);$('#frJobChip').classList.toggle('hide',!frT.job);
+  if(frT.job)$('#frJobChip').innerHTML=`<span>#${esc(frT.job.job_number)} · ${esc(frT.job.client||'')}${frT.job.address?'<br><small>'+esc(frT.job.address)+'</small>':''}</span><button type="button" class="mbtn" id="frJobX">Change</button>`;
+  $('#frLines').innerHTML=(frT.lines.length?frT.lines.map(l=>`<div class="frLn" data-key="${esc(l.key)}"><div class="n">${esc(l.name)}${l.tier?' · '+esc(l.tier):''}</div><div class="m">${money(l.price*l.qty)}</div><div class="frStep"><button type="button" data-a="dec" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-a="inc" aria-label="One more">+</button>${l.qty>1?'<span class="s">'+money(l.price)+' each</span>':''}</div></div>`).join(''):'<p class="empty" style="padding:8px 0">Tap Add on the items you\'re fixing.</p>')
+    +c.rows.map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')
+    +`<div class="frTot"><span>Total <small>(before tax)</small></span><b>${money(c.total)}</b></div>`;
+  $('#frBarN').textContent=c.count?c.count+(c.count===1?' item':' items'):'No items yet';$('#frBarT').textContent=money(c.total);
+  document.documentElement.style.setProperty('--frTop',(hdH()+12)+'px');}
+function frChanged(){frSave();frList();frTicket();}
+function frJobs(){const q=($('#frJob').value||'').trim().toLowerCase(),box=$('#frJobs');if(!q){box.innerHTML='';return;}
+  const w=q.split(/\s+/),rows=(JOBS||[]).filter(j=>{const h=(j.job_number+' '+(j.title||'')+' '+(j.client||'')+' '+(j.address||'')).toLowerCase();return w.every(x=>h.includes(x));}).slice(0,6);
+  box.innerHTML=rows.map(j=>`<button type="button" data-n="${esc(j.job_number)}"><b>#${esc(j.job_number)}</b> · ${esc(j.client||'')}<br><small>${esc(j.title||'')}${j.address?' · '+esc(j.address):''}</small></button>`).join('')||'<p class="empty" style="padding:4px 0">No open job matches. Type the customer name below instead.</p>';}
+function frMsg(t,bad){const m=$('#frMsg');m.textContent=t;m.classList.toggle('bad',!!bad);}
+function frMine(){const S=lsGet(FRS_KEY,[]),Q=lsGet(FRQ_KEY,[]);const all=[...Q.map(r=>({...r,_q:1})),...S].slice(0,10);
+  $('#frMine').innerHTML=all.length?'<h2 class="frMineH">Sent from this device</h2>'+all.map(r=>`<div class="frTk"><div class="h"><span>${r.job_number?'#'+esc(r.job_number)+' · ':''}${esc(r.customer||'')}</span><b>${money(r.total)}</b></div><div class="s">${new Date(r.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${r._q?'Waiting for signal':LIVE&&!DEMO?'Sent to the office':'Saved on this device (preview)'}</div></div>`).join(''):'';}
+async function frFlush(){if(!LIVE||DEMO||!sb||!navigator.onLine)return;let Q=lsGet(FRQ_KEY,[]);if(!Q.length)return;
+  for(const r of [...Q]){const {at,...row}=r;const {error}=await sb.from('flat_rate_tickets').insert(row);
+    if(error&&error.code!=='23505')break;Q=lsGet(FRQ_KEY,[]).filter(x=>x.client_ref!==r.client_ref);lsSet(FRQ_KEY,Q);lsSet(FRS_KEY,[r,...lsGet(FRS_KEY,[])].slice(0,20));}
+  frMine();frInbox();}
+async function frSend(){const t=frT,c=frCalc(t);
+  if(!t.lines.length&&!t.svc){frMsg('Add at least one item first.',1);return;}
+  if(!t.job&&!t.customer.trim()){frMsg('Pick the job or type the customer name first.',1);$('#frJob').focus();return;}
+  const at=Date.now(),rec={client_ref:t.id,job_number:t.job?Number(t.job.job_number)||null:null,customer:t.customer.trim()||(t.job&&t.job.client)||'',address:t.job&&t.job.address||'',notes:t.notes,
+    items:t.lines.map(l=>({id:l.id,name:frJobName(l),qty:l.qty,price:l.price})),service_call:t.svc,total:c.total,summary:frText(t,null,at),price_version:FR?FR.version:'',tech_name:me&&me.name||'',at};
+  if(LIVE&&!DEMO)lsSet(FRQ_KEY,[...lsGet(FRQ_KEY,[]),rec]);else lsSet(FRS_KEY,[rec,...lsGet(FRS_KEY,[])].slice(0,20));
+  frT=frBlank();frChanged();frMine();
+  if(!LIVE||DEMO){frMsg('Saved on this device. Preview and demo logins don\'t send to the office.');return;}
+  await frFlush();frMsg(!lsGet(FRQ_KEY,[]).some(r=>r.client_ref===rec.client_ref)?'Sent to the office.':navigator.onLine?'Saved on this device, but the office list didn\'t answer. It will try again next time the app opens.':'Saved. It will send to the office as soon as you have signal.');}
+async function frInbox(){if(!['office','management'].includes(role))return;const box=$('#frInbox');
+  if(!LIVE||DEMO){box.innerHTML='<div class="empty">Tickets Brandon and the crew send show up here, newest first.</div>';return;}
+  try{const {data,error}=await sb.from('flat_rate_tickets').select('id,created_at,tech_name,job_number,customer,total,summary,status').eq('status',frIbF).order('created_at',{ascending:false}).limit(60);if(error)throw error;FRIB=data||[];}
+  catch(x){box.innerHTML='<div class="empty">Couldn\'t load tickets. Check your signal and try again.</div>';return;}
+  box.innerHTML=FRIB.length?FRIB.map(r=>`<div class="frTk" data-id="${esc(r.id)}"><div class="h"><span>${r.job_number?'#'+esc(r.job_number)+' · ':''}${esc(r.customer||'')}</span><b>${money(Number(r.total))}</b></div><div class="s">${esc(r.tech_name||'')} · ${new Date(r.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</div><pre>${esc(r.summary||'')}</pre><div class="b"><button type="button" class="mbtn" data-a="copy">Copy for Jobber</button>${r.status==='new'?'<button type="button" class="mbtn" data-a="done">Mark invoiced</button>':'<button type="button" class="mbtn" data-a="undo">Move back to New</button>'}</div></div>`).join(''):'<div class="empty">'+(frIbF==='new'?'No new tickets.':'Nothing invoiced yet.')+'</div>';}
+async function frCopy(text,btn){try{await navigator.clipboard.writeText(text);const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1400);return true;}catch(x){const b=$('#frCopyBox');b.value=text;b.classList.remove('hide');b.focus();b.select();frMsg('Copy didn\'t work here. The text is selected below: long-press it and choose Copy.');return false;}}
+function frCv(){const t=frT,c=frCalc(t);
+  $('#frCvB').innerHTML=`<h2>Your flat-rate price</h2><p class="who">${esc(t.customer||(t.job&&t.job.client)||'')}${t.job&&t.job.address?' · '+esc(t.job.address):''}</p>`
+    +t.lines.map(l=>`<div class="frCvL"><div class="n">${l.qty>1?l.qty+' × ':''}${esc(l.name)}${l.tier?' · '+esc(l.tier):''}</div><div class="m">${money(l.price*l.qty)}</div><div class="d">${esc(l.desc||'')}</div></div>`).join('')
+    +c.rows.map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')
+    +`<div class="frTot"><span style="font-size:22px;font-weight:700">Total</span><b>${money(c.total)}</b></div><p class="tag">You pay for the fix, not the clock.</p><p class="fine">Parts and labor are included in each price. Sales tax is added on the invoice.</p>`;
+  $('#frCv').classList.remove('hide');}
+async function loadFR(){let d=null;
+  try{const r=await fetch('/flat-rate.json',{cache:'no-cache'});if(r.ok)d=await r.json();}catch(x){}
+  if(d&&Array.isArray(d.items))lsSet(FR_KEY,d);else d=lsGet(FR_KEY,null);
+  FR=d&&Array.isArray(d.items)?d:null;if(FR&&!FR.cats)FR.cats=[...new Set(FR.items.map(i=>i.cat))];
+  frList();frTicket();frMine();
+  if(FR&&!$('#app').classList.contains('hide'))buildIdx(TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)));}
+$('#frQ').addEventListener('input',()=>{frOpen=null;frList();});
+$('#frCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;frCat=b.dataset.v;$('#frQ').value='';frOpen=null;frList();});
+$('#frList').addEventListener('click',e=>{const row=e.target.closest('.fri');if(!row||!FR)return;const i=FR.items.find(x=>x.id===row.dataset.id);if(!i)return;
+  const tb=e.target.closest('.frTier');if(tb){frOpen=null;frAddLine(i,i.tiers[+tb.dataset.k]);return;}
+  const a=e.target.closest('[data-a]');if(!a)return;
+  if(a.dataset.a==='add'){if(i.tiers&&i.tiers.length){frOpen=i.id;frList();}else frAddLine(i);}
+  else frStep(i.id+'|',a.dataset.a==='inc'?1:-1);});
+$('#frLines').addEventListener('click',e=>{const a=e.target.closest('[data-a]'),ln=e.target.closest('.frLn');if(a&&ln)frStep(ln.dataset.key,a.dataset.a==='inc'?1:-1);});
+$('#frSvc').addEventListener('change',e=>{frT.svc=e.target.checked;frChanged();});
+$('#frCust').addEventListener('input',e=>{frT.customer=e.target.value;frSave();});
+$('#frNotes').addEventListener('input',e=>{frT.notes=e.target.value;frSave();});
+$('#frJob').addEventListener('input',frJobs);
+$('#frJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=JOBS.find(x=>String(x.job_number)===b.dataset.n);if(!j)return;
+  frT.job={job_number:j.job_number,client:j.client||'',address:j.address||'',title:j.title||''};if(!frT.customer)frT.customer=j.client||'';$('#frJob').value='';$('#frJobs').innerHTML='';frChanged();});
+$('#frJobChip').addEventListener('click',e=>{if(e.target.closest('#frJobX')){frT.job=null;frChanged();$('#frJob').focus();}});
+$('#frSend').addEventListener('click',frSend);
+$('#frCopy').addEventListener('click',e=>frCopy(frText(frT),e.currentTarget));
+$('#frShow').addEventListener('click',frCv);
+$('#frCvX').addEventListener('click',()=>$('#frCv').classList.add('hide'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#frCv').classList.add('hide');});
+let frNewArm=0;$('#frNew').addEventListener('click',e=>{const b=e.currentTarget;if(!frT.lines.length&&!frT.notes&&!frT.job&&!frT.customer){frT=frBlank();frChanged();return;}
+  if(Date.now()-frNewArm>3000){frNewArm=Date.now();b.textContent='Tap again to clear this ticket';setTimeout(()=>b.textContent='New ticket',3000);return;}
+  frNewArm=0;b.textContent='New ticket';frT=frBlank();$('#frCopyBox').classList.add('hide');frMsg('');frChanged();});
+$('#frBarGo').addEventListener('click',()=>{const t=$('#frTicket');window.scrollTo({top:window.scrollY+t.getBoundingClientRect().top-hdH()-8,behavior:'smooth'});});
+$('#frIbF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;frIbF=b.dataset.v;for(const x of $('#frIbF').children)x.setAttribute('aria-pressed',x===b);frInbox();});
+$('#frInbox').addEventListener('click',async e=>{const a=e.target.closest('[data-a]'),c=e.target.closest('.frTk');if(!a||!c)return;const r=FRIB.find(x=>String(x.id)===c.dataset.id);if(!r)return;
+  if(a.dataset.a==='copy'){frCopy(r.summary||'',a);return;}
+  a.disabled=true;const done=a.dataset.a==='done';
+  const {error}=await sb.from('flat_rate_tickets').update({status:done?'invoiced':'new',invoiced_at:done?new Date().toISOString():null}).eq('id',r.id);
+  if(error){a.disabled=false;a.textContent='Couldn\'t save. Try again';return;}frInbox();});
+addEventListener('online',frFlush);
 /* invite list */
 const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
@@ -2134,7 +2348,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261207182400';let lastVer=0;
+const BUILD='20261208020000';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';

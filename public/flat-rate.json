@@ -1,0 +1,507 @@
+{
+ "version": "2026-12-08",
+ "rules": {
+  "diagnostic": 99
+ },
+ "cats": [
+  "Service",
+  "Outlets",
+  "Switches",
+  "GFCI & AFCI",
+  "Fixtures",
+  "Breakers & Panels",
+  "Specialty"
+ ],
+ "items": [
+  {
+   "id": "service-extended-troubleshooting-each-additional-30-min",
+   "cat": "Service",
+   "name": "Extended Troubleshooting (each additional 30 min)",
+   "desc": "Additional time to trace a hard-to-find fault, approved by you before we start.",
+   "price": 169
+  },
+  {
+   "id": "service-home-electrical-safety-inspection",
+   "cat": "Service",
+   "name": "Home Electrical Safety Inspection",
+   "desc": "Full walk-through of panel, outlets, GFCI/AFCI protection, smoke detectors and visible wiring, with a written list of findings.",
+   "price": 514
+  },
+  {
+   "id": "service-panel-tune-up",
+   "cat": "Service",
+   "name": "Panel Tune-Up",
+   "desc": "Torque all panel connections, inspect breakers and bus for heat damage, and verify proper operation.",
+   "price": 354
+  },
+  {
+   "id": "service-panel-circuit-mapping-labeling",
+   "cat": "Service",
+   "name": "Panel Circuit Mapping & Labeling",
+   "desc": "Trace and label every circuit in one panel (up to 30 circuits) with a printed directory.",
+   "price": 514
+  },
+  {
+   "id": "outlets-replace-standard-outlet-15a",
+   "cat": "Outlets",
+   "name": "Replace Standard Outlet (15A)",
+   "desc": "Remove and replace one standard 15-amp receptacle and cover plate. Test for proper wiring.",
+   "price": 59
+  },
+  {
+   "id": "outlets-replace-standard-outlet-20a",
+   "cat": "Outlets",
+   "name": "Replace Standard Outlet (20A)",
+   "desc": "Remove and replace one 20-amp receptacle and cover plate. Test for proper wiring.",
+   "price": 64
+  },
+  {
+   "id": "outlets-replace-outlet-with-usb-outlet",
+   "cat": "Outlets",
+   "name": "Replace Outlet with USB Outlet",
+   "desc": "Replace an existing outlet with a USB-A/USB-C charging receptacle.",
+   "price": 109
+  },
+  {
+   "id": "outlets-replace-240v-dryer-or-range-outlet",
+   "cat": "Outlets",
+   "name": "Replace 240V Dryer or Range Outlet",
+   "desc": "Replace a 30A or 50A 240-volt appliance receptacle. Test voltage.",
+   "price": 204
+  },
+  {
+   "id": "outlets-replace-damaged-outlet-box",
+   "cat": "Outlets",
+   "name": "Replace Damaged Outlet Box",
+   "desc": "Remove a broken or loose box and install a new old-work box in the same spot.",
+   "price": 184
+  },
+  {
+   "id": "outlets-replace-cover-plate",
+   "cat": "Outlets",
+   "name": "Replace Cover Plate",
+   "desc": "Replace one outlet or switch cover plate.",
+   "price": 19
+  },
+  {
+   "id": "outlets-add-new-outlet-finished-wall",
+   "cat": "Outlets",
+   "name": "Add New Outlet - Finished Wall",
+   "desc": "Tie into a nearby circuit, fish wire through the wall or attic, cut in a new box and install an outlet. Test operation.",
+   "price": 564
+  },
+  {
+   "id": "outlets-add-new-outlet-open-wall-garage-or-basement",
+   "cat": "Outlets",
+   "name": "Add New Outlet - Open Wall, Garage or Basement",
+   "desc": "Add an outlet on an existing circuit where framing is open or wire can be surface-run.",
+   "price": 379
+  },
+  {
+   "id": "outlets-add-exterior-outlet-with-in-use-cover",
+   "cat": "Outlets",
+   "name": "Add Exterior Outlet with In-Use Cover",
+   "desc": "Add a weather-resistant GFCI outlet on an exterior wall with a bubble cover.",
+   "price": 589
+  },
+  {
+   "id": "outlets-relocate-outlet-open-access",
+   "cat": "Outlets",
+   "name": "Relocate Outlet (Open Access)",
+   "desc": "Move an existing outlet to a new location where wire can be re-routed through open framing.",
+   "price": 479
+  },
+  {
+   "id": "outlets-new-dedicated-20a-circuit-up-to-25-ft",
+   "cat": "Outlets",
+   "name": "New Dedicated 20A Circuit (up to 25 ft)",
+   "desc": "New 20-amp breaker, wire up to 25 feet, and outlet for a freezer, microwave, sump pump, etc.",
+   "price": 944
+  },
+  {
+   "id": "outlets-new-240v-dryer-circuit-up-to-25-ft",
+   "cat": "Outlets",
+   "name": "New 240V Dryer Circuit (up to 25 ft)",
+   "desc": "New 30-amp 2-pole breaker, wire up to 25 feet, and dryer receptacle.",
+   "price": 989
+  },
+  {
+   "id": "outlets-new-240v-range-circuit-up-to-25-ft",
+   "cat": "Outlets",
+   "name": "New 240V Range Circuit (up to 25 ft)",
+   "desc": "New 50-amp 2-pole breaker, wire up to 25 feet, and range receptacle.",
+   "price": 1224
+  },
+  {
+   "id": "switches-replace-single-pole-switch",
+   "cat": "Switches",
+   "name": "Replace Single-Pole Switch",
+   "desc": "Replace one standard light switch and cover plate.",
+   "price": 59
+  },
+  {
+   "id": "switches-replace-3-way-switch",
+   "cat": "Switches",
+   "name": "Replace 3-Way Switch",
+   "desc": "Replace one 3-way switch and cover plate. Verify both locations work.",
+   "price": 99
+  },
+  {
+   "id": "switches-replace-4-way-switch",
+   "cat": "Switches",
+   "name": "Replace 4-Way Switch",
+   "desc": "Replace one 4-way switch and cover plate. Verify all locations work.",
+   "price": 134
+  },
+  {
+   "id": "switches-install-dimmer-switch",
+   "cat": "Switches",
+   "name": "Install Dimmer Switch",
+   "desc": "Replace a single-pole switch with an LED-compatible dimmer.",
+   "price": 129
+  },
+  {
+   "id": "switches-install-3-way-dimmer",
+   "cat": "Switches",
+   "name": "Install 3-Way Dimmer",
+   "desc": "Replace a 3-way switch with an LED-compatible 3-way dimmer.",
+   "price": 184
+  },
+  {
+   "id": "switches-install-smart-switch-customer-provided",
+   "cat": "Switches",
+   "name": "Install Smart Switch (Customer-Provided)",
+   "desc": "Install and set up a customer-provided smart switch or dimmer. Adds neutral if available in box.",
+   "price": 134
+  },
+  {
+   "id": "switches-install-motion-sensor-switch",
+   "cat": "Switches",
+   "name": "Install Motion Sensor Switch",
+   "desc": "Replace a switch with an occupancy/vacancy motion sensor switch.",
+   "price": 154
+  },
+  {
+   "id": "switches-install-timer-switch",
+   "cat": "Switches",
+   "name": "Install Timer Switch",
+   "desc": "Replace a switch with a countdown or programmable timer (bath fan, heat tape, block heater).",
+   "price": 159
+  },
+  {
+   "id": "switches-add-new-switch-for-existing-light",
+   "cat": "Switches",
+   "name": "Add New Switch for Existing Light",
+   "desc": "Cut in a new switch box and fish wire to control an existing fixture.",
+   "price": 544
+  },
+  {
+   "id": "gfci-afci-replace-gfci-outlet-15a",
+   "cat": "GFCI & AFCI",
+   "name": "Replace GFCI Outlet (15A)",
+   "desc": "Replace one 15-amp GFCI receptacle, protect downstream outlets, test trip and reset.",
+   "price": 119
+  },
+  {
+   "id": "gfci-afci-replace-gfci-outlet-20a",
+   "cat": "GFCI & AFCI",
+   "name": "Replace GFCI Outlet (20A)",
+   "desc": "Replace one 20-amp GFCI receptacle, protect downstream outlets, test trip and reset.",
+   "price": 129
+  },
+  {
+   "id": "gfci-afci-exterior-gfci-with-in-use-cover",
+   "cat": "GFCI & AFCI",
+   "name": "Exterior GFCI with In-Use Cover",
+   "desc": "Replace an exterior outlet with a weather-resistant GFCI and bubble cover.",
+   "price": 204
+  },
+  {
+   "id": "gfci-afci-reconfigure-daisy-chained-gfcis",
+   "cat": "GFCI & AFCI",
+   "name": "Reconfigure Daisy-Chained GFCIs",
+   "desc": "Rewire a circuit so one GFCI protects the outlets after it (outlets billed separately).",
+   "price": 169
+  },
+  {
+   "id": "gfci-afci-install-gfci-breaker-1-pole",
+   "cat": "GFCI & AFCI",
+   "name": "Install GFCI Breaker (1-Pole)",
+   "desc": "Replace a standard breaker with a single-pole GFCI breaker. Test trip.",
+   "price": 264
+  },
+  {
+   "id": "gfci-afci-install-gfci-breaker-2-pole",
+   "cat": "GFCI & AFCI",
+   "name": "Install GFCI Breaker (2-Pole)",
+   "desc": "Replace or install a 2-pole GFCI breaker (spa, hot tub, 240V equipment).",
+   "price": 374
+  },
+  {
+   "id": "gfci-afci-install-afci-breaker",
+   "cat": "GFCI & AFCI",
+   "name": "Install AFCI Breaker",
+   "desc": "Replace a standard breaker with an arc-fault breaker. Test operation.",
+   "price": 254
+  },
+  {
+   "id": "gfci-afci-install-dual-function-afci-gfci-breaker",
+   "cat": "GFCI & AFCI",
+   "name": "Install Dual-Function AFCI/GFCI Breaker",
+   "desc": "Replace a standard breaker with a combination arc-fault/ground-fault breaker.",
+   "price": 254
+  },
+  {
+   "id": "fixtures-replace-light-fixture-customer-provided",
+   "cat": "Fixtures",
+   "name": "Replace Light Fixture (Customer-Provided)",
+   "desc": "Remove existing fixture and install a customer-provided ceiling or wall fixture up to 10 ft high.",
+   "price": 179
+  },
+  {
+   "id": "fixtures-each-additional-fixture-same-visit",
+   "cat": "Fixtures",
+   "name": "Each Additional Fixture (Same Visit)",
+   "desc": "Each additional customer-provided fixture installed on the same visit.",
+   "price": 124
+  },
+  {
+   "id": "fixtures-install-ceiling-fan-existing-fan-rated-box",
+   "cat": "Fixtures",
+   "name": "Install Ceiling Fan (Existing Fan-Rated Box)",
+   "desc": "Assemble and install a customer-provided ceiling fan on a fan-rated box.",
+   "price": 349
+  },
+  {
+   "id": "fixtures-install-ceiling-fan-new-fan-rated-box",
+   "cat": "Fixtures",
+   "name": "Install Ceiling Fan (New Fan-Rated Box)",
+   "desc": "Replace the existing box with a fan-rated brace box, then install a customer-provided fan.",
+   "price": 564
+  },
+  {
+   "id": "fixtures-ceiling-fan-repair-pull-chain-or-switch",
+   "cat": "Fixtures",
+   "name": "Ceiling Fan Repair (Pull Chain or Switch)",
+   "desc": "Replace a broken fan pull-chain switch or light kit switch.",
+   "price": 189
+  },
+  {
+   "id": "fixtures-install-led-wafer-light-first",
+   "cat": "Fixtures",
+   "name": "Install LED Wafer Light (First)",
+   "desc": "Install one LED wafer/recessed light on an existing switched circuit with attic or open access.",
+   "price": 294
+  },
+  {
+   "id": "fixtures-each-additional-led-wafer-light",
+   "cat": "Fixtures",
+   "name": "Each Additional LED Wafer Light",
+   "desc": "Each additional wafer light on the same run.",
+   "price": 174
+  },
+  {
+   "id": "fixtures-install-exterior-led-wall-pack",
+   "cat": "Fixtures",
+   "name": "Install Exterior LED Wall Pack",
+   "desc": "Install a Summit-supplied LED wall pack on an existing exterior light location.",
+   "price": 534
+  },
+  {
+   "id": "fixtures-install-motion-flood-light",
+   "cat": "Fixtures",
+   "name": "Install Motion Flood Light",
+   "desc": "Install a Summit-supplied LED motion flood light at an existing exterior location.",
+   "price": 339
+  },
+  {
+   "id": "fixtures-install-under-cabinet-led-light",
+   "cat": "Fixtures",
+   "name": "Install Under-Cabinet LED Light",
+   "desc": "Install one Summit-supplied LED under-cabinet light on an existing nearby circuit.",
+   "price": 329
+  },
+  {
+   "id": "fixtures-replace-ballast-or-convert-fixture-to-led",
+   "cat": "Fixtures",
+   "name": "Replace Ballast or Convert Fixture to LED",
+   "desc": "Bypass the ballast and convert one fluorescent fixture to LED tubes (tubes included).",
+   "price": 219
+  },
+  {
+   "id": "fixtures-replace-4-ft-shop-light-with-led",
+   "cat": "Fixtures",
+   "name": "Replace 4 ft Shop Light with LED",
+   "desc": "Remove an old shop fixture and install a Summit-supplied 4 ft LED fixture.",
+   "price": 239
+  },
+  {
+   "id": "fixtures-replace-bath-exhaust-fan-customer-provided",
+   "cat": "Fixtures",
+   "name": "Replace Bath Exhaust Fan (Customer-Provided)",
+   "desc": "Replace an existing bath fan with a same-size customer-provided unit.",
+   "price": 349
+  },
+  {
+   "id": "fixtures-install-new-bath-exhaust-fan",
+   "cat": "Fixtures",
+   "name": "Install New Bath Exhaust Fan",
+   "desc": "Install a Summit-supplied bath fan, wire to the switch, and connect to existing venting.",
+   "price": 854
+  },
+  {
+   "id": "fixtures-install-video-doorbell",
+   "cat": "Fixtures",
+   "name": "Install Video Doorbell",
+   "desc": "Install a customer-provided video doorbell on an existing doorbell transformer and set it up.",
+   "price": 254
+  },
+  {
+   "id": "fixtures-replace-hardwired-smoke-co-detector",
+   "cat": "Fixtures",
+   "name": "Replace Hardwired Smoke/CO Detector",
+   "desc": "Replace one hardwired smoke or smoke/CO combo detector (detector included). Test interconnect.",
+   "price": 179
+  },
+  {
+   "id": "breakers-panels-replace-single-pole-breaker",
+   "cat": "Breakers & Panels",
+   "name": "Replace Single-Pole Breaker",
+   "desc": "Replace one standard single-pole breaker. Test the circuit.",
+   "price": 159
+  },
+  {
+   "id": "breakers-panels-replace-2-pole-breaker",
+   "cat": "Breakers & Panels",
+   "name": "Replace 2-Pole Breaker",
+   "desc": "Replace one standard 2-pole breaker (15A to 60A). Test the circuit.",
+   "price": 219
+  },
+  {
+   "id": "breakers-panels-replace-specialty-breaker-combo-tandem-obsol",
+   "cat": "Breakers & Panels",
+   "name": "Replace Specialty Breaker (Combo/Tandem/Obsolete)",
+   "desc": "Replace a hard-to-find, tandem, or combination 2-pole breaker.",
+   "price": 399
+  },
+  {
+   "id": "breakers-panels-whole-home-surge-protector",
+   "cat": "Breakers & Panels",
+   "name": "Whole-Home Surge Protector",
+   "desc": "Install a Summit-supplied whole-home surge protector with its own breaker.",
+   "price": 499
+  },
+  {
+   "id": "breakers-panels-surge-protector-add-on-panel-already-open",
+   "cat": "Breakers & Panels",
+   "name": "Surge Protector Add-On (Panel Already Open)",
+   "desc": "Whole-home surge protector added to another panel job on the same visit.",
+   "price": 329
+  },
+  {
+   "id": "breakers-panels-60a-garage-sub-panel-up-to-25-ft",
+   "cat": "Breakers & Panels",
+   "name": "60A Garage Sub-Panel (up to 25 ft)",
+   "desc": "Install a 60A sub-panel with feeder up to 25 ft from the main panel. Permit extra.",
+   "price": 2354
+  },
+  {
+   "id": "breakers-panels-200a-panel-replacement-same-location",
+   "cat": "Breakers & Panels",
+   "name": "200A Panel Replacement (Same Location)",
+   "desc": "Replace an interior main panel with a new 200A panel, move circuits, label. Permit and utility coordination extra. Starting price.",
+   "price": 4704
+  },
+  {
+   "id": "breakers-panels-200a-exterior-meter-panel-combo-upgrade",
+   "cat": "Breakers & Panels",
+   "name": "200A Exterior Meter/Panel Combo Upgrade",
+   "desc": "Upgrade the exterior meter base to a 200A meter/main combo and refeed the house panel. Permit extra. Starting price.",
+   "price": 4989
+  },
+  {
+   "id": "specialty-hot-tub-circuit-with-spa-disconnect-up-to-30-ft",
+   "cat": "Specialty",
+   "name": "Hot Tub Circuit with Spa Disconnect (up to 30 ft)",
+   "desc": "50A dedicated circuit, GFCI spa disconnect, and conduit up to 30 ft to the tub. Test and label.",
+   "price": 1869
+  },
+  {
+   "id": "specialty-hot-tub-circuit-each-additional-10-ft",
+   "cat": "Specialty",
+   "name": "Hot Tub Circuit - Each Additional 10 ft",
+   "desc": "Each additional 10 ft of hot tub wiring and conduit beyond 30 ft.",
+   "price": 239
+  },
+  {
+   "id": "specialty-generator-interlock-kit-50a-inlet",
+   "cat": "Specialty",
+   "name": "Generator Interlock Kit + 50A Inlet",
+   "desc": "Install a panel interlock kit, 50A generator breaker, and exterior inlet with cord.",
+   "price": 1054
+  },
+  {
+   "id": "specialty-rv-outlet-50a-up-to-30-ft",
+   "cat": "Specialty",
+   "name": "RV Outlet - 50A (up to 30 ft)",
+   "desc": "New 50A breaker, wire up to 30 ft, and RV outlet enclosure. Test voltage and label.",
+   "price": 1169
+  },
+  {
+   "id": "specialty-garage-heater-new-circuit-up-to-25-ft",
+   "cat": "Specialty",
+   "name": "Garage Heater - New Circuit (up to 25 ft)",
+   "desc": "Install a customer-provided 240V garage heater with a new circuit up to 25 ft.",
+   "price": 1194
+  },
+  {
+   "id": "specialty-garage-heater-replace-on-existing-circuit",
+   "cat": "Specialty",
+   "name": "Garage Heater - Replace on Existing Circuit",
+   "desc": "Replace a garage heater on its existing circuit (customer-provided heater).",
+   "price": 534
+  },
+  {
+   "id": "specialty-replace-baseboard-heater-4-ft",
+   "cat": "Specialty",
+   "name": "Replace Baseboard Heater (4 ft)",
+   "desc": "Replace one baseboard heater up to 4 ft (heater included). Test operation.",
+   "price": 469
+  },
+  {
+   "id": "specialty-replace-line-voltage-thermostat",
+   "cat": "Specialty",
+   "name": "Replace Line-Voltage Thermostat",
+   "desc": "Replace one baseboard or wall-heater thermostat (thermostat included).",
+   "price": 229
+  },
+  {
+   "id": "specialty-radon-fan-circuit-install",
+   "cat": "Specialty",
+   "name": "Radon Fan Circuit & Install",
+   "desc": "Dedicated 120V circuit and disconnect for a radon mitigation fan.",
+   "price": 969
+  },
+  {
+   "id": "specialty-mini-split-ac-circuit-with-disconnect-up-to-30-ft",
+   "cat": "Specialty",
+   "name": "Mini-Split / AC Circuit with Disconnect (up to 30 ft)",
+   "desc": "New 240V breaker, wire up to 30 ft, AC disconnect and whip to condenser.",
+   "price": 1039
+  },
+  {
+   "id": "specialty-water-heater-circuit-repair",
+   "cat": "Specialty",
+   "name": "Water Heater Circuit Repair",
+   "desc": "Repair or replace water heater disconnect, whip and connections.",
+   "price": 409
+  },
+  {
+   "id": "specialty-ev-charger-circuit-50a-up-to-25-ft",
+   "cat": "Specialty",
+   "name": "EV Charger Circuit - 50A (up to 25 ft)",
+   "desc": "New 50A circuit up to 25 ft for a customer-provided Level 2 charger or NEMA 14-50 outlet.",
+   "price": 1284
+  }
+ ]
+}
