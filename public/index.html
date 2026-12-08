@@ -1207,6 +1207,21 @@ ol.steps li{margin:6px 0}
   <div class="sopl" id="sopList"></div>
 </section>
 
+<section class="tab" id="t-act" data-roles="management">
+  <h1>Activity</h1>
+  <p class="sub">Who's been opening the app. Only you can see this page. One entry per person every 15 minutes at most; the last 90 days are kept.</p>
+  <p id="actMeta" style="font-weight:600;font-size:14px;margin:0 0 10px"></p>
+  <div id="actPeople"></div>
+  <h2 style="margin-top:26px">Recent opens</h2>
+  <div id="actRecent"></div>
+</section>
+<style>
+#actPeople table,#actRecent table{width:100%;border-collapse:collapse;font-size:15px}
+#actPeople th,#actPeople td,#actRecent td,#actRecent th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+#actPeople th,#actRecent th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.act-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.act-n{font-variant-numeric:tabular-nums;text-align:center!important}
+</style>
 <section class="tab" id="t-admin" data-roles="management">
   <h1>Invite list</h1>
   <p class="sub">Only these numbers can sign in. The role sets what each person sees. If you remove someone, they're signed out on their next tap.</p>
@@ -1293,7 +1308,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
 const r1=v=>Math.round(v*10)/10;
 const inch=v=>{const w=Math.floor(v+1e-9),f=Math.round((v-w)*16);const fr=f===0?'':f===16?'':(()=>{let n=f,d=16;while(n%2===0&&d>1){n/=2;d/=2;}return n+'/'+d;})();const W=f===16?w+1:w;return (W||!fr?W:'')+(fr?(W?' ':'')+fr:'')+'"';};
-let role='field',realRole=null,DEMO=false;const R=r=>{DEMO=r==='demo';return DEMO?'management':r;};
+let role='field',realRole=null,DEMO=false;const OWNER=()=>!!(LIVE&&me&&me.is_owner&&!DEMO);const R=r=>{DEMO=r==='demo';return DEMO?'management':r;};
 const LIVE=/(\.pages\.dev|seswyo\.com)$/.test(location.hostname);
 const sb=LIVE&&window.supabase?window.supabase.createClient('https://pnniomxkwbihakwatlmw.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBubmlvbXhrd2JpaGFrd2F0bG13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzU0OTUsImV4cCI6MjExMjA1MTQ5NX0.4jOHO8rLBNwYRFDzvFB0gRbj5AJ7p61xfIMloJsjv58',{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let me=null;
@@ -1312,7 +1327,7 @@ async function loadMe(){let session=null,serr=null;
   try{const r=await Promise.race([sb.auth.getSession(),late(navigator.onLine?12000:4000)]);session=r.data.session;serr=r.error;}catch(x){serr=x;}
   if(!session){if(netErr(serr)&&enterSaved())return;forgetMe();return showLogin(netErr(serr)?'Couldn\'t reach the server. Check your signal and try again.':(serr?'Please sign in again.':''));}
   let data=null,error=null;
-  try{const r=await Promise.race([sb.from('profiles').select('id,name,role,must_change_pw').eq('id',session.user.id).maybeSingle(),late(12000)]);data=r.data;error=r.error;}catch(x){error=x;}
+  try{const r=await Promise.race([sb.from('profiles').select('id,name,role,must_change_pw,is_owner').eq('id',session.user.id).maybeSingle(),late(12000)]);data=r.data;error=r.error;}catch(x){error=x;}
   if(error){if(netErr(error)&&enterSaved())return;if(!netErr(error)){forgetMe();try{await sb.auth.signOut();}catch(x){}return showLogin('Please sign in again.');}return showLogin('Couldn\'t reach the server. Check your signal and try again.');}
   if(!data){forgetMe();await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
   me=data;role=realRole=R(data.role);offlineEntry=false;saveMe(data);
@@ -1860,7 +1875,7 @@ function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);re
 /* phone: the logo row scrolls away, the search bar stays pinned */
 function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
 addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
-const IC={'t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={'t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
  't-com':'<path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/>',
@@ -1874,7 +1889,7 @@ const IC={'t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home
  't-admin':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
-const SHORT={'t-home':'Home','t-jobs':'Job #','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
+const SHORT={'t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
 const PRI=['t-home','t-jobs','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
@@ -1891,21 +1906,21 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list']];
-function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list'],['t-act','Activity']];
+function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
 const XSOP={'t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
 const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
-  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin'));
+  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&(t!=='t-act'||OWNER()));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');buildBnav(navl);
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  loadJobs();
+  loadJobs();logOpen();
   loadX();if(role==='office'||role==='management')loadSop();if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
@@ -2084,6 +2099,20 @@ async function loadJobs(){
     jobRender();
   }catch(x){if(!cached())$('#jobList').innerHTML='<div class="empty">Couldn\'t load job numbers. Check your signal and try again.</div>';}}
 let jobClr;document.addEventListener('input',e=>{if(e.target&&e.target.id==='jobQ'){jobRender();clearTimeout(jobClr);if(e.target.value)jobClr=setTimeout(()=>{const q=$('#jobQ');if(q&&q.value){q.value='';jobShown=60;jobRender();}},60000);}});
+/* owner-only activity: app opens */
+const devKind=()=>/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'Computer';
+let lastLog=0;function logOpen(){if(!LIVE||!me||!navigator.onLine||Date.now()-lastLog<60000)return;lastLog=Date.now();sb.rpc('log_open',{p_device:devKind()}).then(()=>{},()=>{});}
+const ago=d=>{if(!d)return 'Never';const m=(Date.now()-new Date(d))/60000;return m<2?'Just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+(Math.round(m/1440)===1?' day ago':' days ago');};
+const when=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Denver'});
+async function loadActivity(){if(!OWNER())return;$('#actMeta').textContent='Loading…';
+  try{const [a,b]=await Promise.all([sb.rpc('activity_people'),sb.rpc('activity_recent',{p_limit:100})]);if(a.error||b.error)throw a.error||b.error;
+    const P=a.data||[],R=b.data||[],wk=P.filter(x=>x.last_open&&Date.now()-new Date(x.last_open)<7*864e5).length;
+    $('#actMeta').textContent=wk+' of '+P.length+' people opened the app in the last 7 days';
+    $('#actPeople').innerHTML='<table><thead><tr><th>Person</th><th>Last opened</th><th class="act-n">7 days</th><th class="act-n">30 days</th></tr></thead><tbody>'+P.map(x=>{const h=x.last_open?(Date.now()-new Date(x.last_open))/36e5:1e9;const c=h<24?'var(--ok)':h<168?'var(--cu)':'#b33';
+      return '<tr><td><span class="act-dot" style="background:'+c+'"></span><b>'+esc(x.name)+'</b><div style="font-size:13px;color:var(--mute);margin-left:16px">'+esc(x.role==='demo'?'beta login':x.role)+(x.device?' · '+esc(x.device):'')+'</div></td><td>'+ago(x.last_open)+(x.last_open?'<div style="font-size:13px;color:var(--mute)">'+when(x.last_open)+'</div>':'')+'</td><td class="act-n">'+x.opens_7d+'</td><td class="act-n">'+x.opens_30d+'</td></tr>';}).join('')+'</tbody></table>';
+    $('#actRecent').innerHTML=R.length?'<table><tbody>'+R.map(x=>'<tr><td>'+when(x.at)+'</td><td><b>'+esc(x.name)+'</b></td><td style="color:var(--mute)">'+esc(x.device||'')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No opens logged yet. They start showing up as people open the app.</div>';
+  }catch(x){$('#actMeta').textContent='Couldn\'t load activity. Check your signal and try again.';}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')logOpen();});
 /* invite list */
 const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
@@ -2125,7 +2154,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208022620';let lastVer=0;
+const BUILD='20261208022744';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
