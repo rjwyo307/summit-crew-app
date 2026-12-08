@@ -1397,10 +1397,10 @@ function amp(){
     const r=SVC.find(x=>String(x[0])===st.svc);
     $('#rLbl').textContent='Minimum service conductor';
     big=`${r[1]}<small>Cu</small>`;
-    why=`For a ${r[0]} A dwelling service, use ${r[1]}${unit(r[1])} copper or ${r[2]}${unit(r[2])} aluminum. Table 310.12 lets you size at 83% of the rating for a 120/240 V single-phase service or main feeder carrying the whole dwelling load. The ground shown is the grounding electrode conductor to the water pipe or ground rods, sized from the service conductors by Table 250.66.`;
+    why=`For a ${r[0]} A dwelling service, use ${r[1]}${unit(r[1])} copper or ${r[2]}${unit(r[2])} aluminum. Table 310.12 lets you size at 83% of the rating for a 120/240 V single-phase service or main feeder carrying the whole dwelling load. The ground shown is the equipment grounding conductor, sized from the ${r[0]} A breaker by Table 250.122.`;
     const g=SVCG[r[0]];
-    cols=`<div class="on"><span class="lbl">Copper</span><b>${r[1]}</b><span class="gnd">Ground (GEC) <b>#${g[0]} Cu</b></span></div><div class="on"><span class="lbl">Aluminum</span><b>${r[2]}</b><span class="gnd">Ground (GEC) <b>#${g[1]} Al</b> or #${g[2]} Cu</span></div><div><span class="lbl">Rating</span><b>${r[0]} A</b></div>`;
-    fine=`Running it as a feeder to a panel instead? The equipment ground comes from the breaker size (Table 250.122): #${g[3]} Cu or #${g[4]} Al on a ${r[0]} A breaker. A GEC that runs only to ground rods never has to be bigger than #6 Cu or #4 Al (250.66(A)). This doesn't apply to feeders that carry only part of the load, or to anything other than a single-phase dwelling. For those, go back to Table 310.16.`;
+    cols=`<div class="on"><span class="lbl">Copper</span><b>${r[1]}</b><span class="gnd">Ground (EGC) <b>#${g[3]} Cu</b></span></div><div class="on"><span class="lbl">Aluminum</span><b>${r[2]}</b><span class="gnd">Ground (EGC) <b>#${g[4]} Al</b></span></div><div><span class="lbl">Rating</span><b>${r[0]} A</b></div>`;
+    fine=`The grounding electrode conductor (water pipe, ground rods) is sized differently, from the service conductors by Table 250.66: #${g[0]} Cu for this copper service, #${g[1]} Al or #${g[2]} Cu for the aluminum one. This doesn't apply to feeders that carry only part of the load, or to anything other than a single-phase dwelling. For those, go back to Table 310.16.`;
     frac=r[0]/400;
   }else{
     const al=st.type==='al',r=T.find(x=>x[0]===st.size),v=al?r.slice(4,7):r.slice(1,4),col=st.type==='nm'?0:1,cap=CAP[al?'al':'cu'][st.size];
@@ -2164,7 +2164,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208024009';let lastVer=0;
+const BUILD='20261208024124';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
