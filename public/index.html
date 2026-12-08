@@ -155,6 +155,12 @@ main{padding-block:24px 64px}
 .cols .on{background:color-mix(in srgb,var(--red) 10%,transparent)}
 .wire{height:20px;margin:14px 0 0;border-radius:10px;background:linear-gradient(var(--cu),var(--cu)) left/var(--w,30%) 100% no-repeat,var(--line);transition:background-size .4s}
 .fine{font-size:14px;color:var(--mute);margin-top:12px}
+.nmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.nmc{text-align:left;border:2px solid var(--rule);border-left:6px solid var(--c,var(--blue));border-radius:8px;padding:10px 12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.nmc b{font-family:Staatliches,Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.02em;display:block;line-height:1}
+.nmc span{display:block;font-size:14px;font-weight:700;margin:3px 0}.nmc small{display:block;font-size:14px;color:var(--mute)}
+.nmc[aria-pressed=true]{border-color:var(--blue);outline:2px solid var(--blue)}
+
 details{margin-top:24px;border-top:2px solid var(--rule);padding-top:8px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .scroll{overflow-x:auto}
@@ -450,6 +456,7 @@ th{font-size:13px;color:var(--mute)}
     <div class="pgrp"><span class="lbl">Motors</span><div class="seg"><button data-v="motor" aria-pressed="false">Motor FLC</button><button data-v="lra" aria-pressed="false">Locked rotor</button></div></div>
     <div class="pgrp"><span class="lbl">Power</span><div class="seg"><button data-v="ohm" aria-pressed="false">Ohm's law</button><button data-v="phase" aria-pressed="false">3Φ delta / wye</button><button data-v="xfmr" aria-pressed="false">Transformer</button><button data-v="load" aria-pressed="false">Load calc</button><button data-v="ev" aria-pressed="false">EV charger</button></div></div>
     <div class="pgrp"><span class="lbl">Convert</span><div class="seg"><button data-v="frac" aria-pressed="false">Fractions</button><button data-v="temp" aria-pressed="false">Temperature</button><button data-v="len" aria-pressed="false">Length</button><button data-v="pr" aria-pressed="false">Parallel R</button></div></div>
+    <div class="pgrp"><span class="lbl">Look up</span><div class="seg"><button data-v="nema" aria-pressed="false">Plugs &amp; receptacles</button></div></div>
   </div>
 
   <div class="calc" id="c-amp">
@@ -757,6 +764,24 @@ th{font-size:13px;color:var(--mute)}
     </div>
   </div>
 
+  <div class="calc hide" id="c-nema">
+    <div class="tool">
+      <div class="ctl">
+        <div><label for="nmIn">NEMA number</label><input class="in" id="nmIn" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" value="L6-20" placeholder="L6-20, 14-50, 5-20R"></div>
+        <div><span class="lbl">Show</span><div class="seg" id="nmF"><button data-v="all" aria-pressed="true">All</button><button data-v="120" aria-pressed="false">120 V</button><button data-v="240" aria-pressed="false">240 V</button><button data-v="120/240" aria-pressed="false">120/240 V</button><button data-v="3ph" aria-pressed="false">3-phase</button></div></div>
+        <div><span class="lbl">Blade</span><div class="seg" id="nmB"><button data-v="all" aria-pressed="true">Both</button><button data-v="s" aria-pressed="false">Straight</button><button data-v="l" aria-pressed="false">Locking (L)</button></div></div>
+      </div>
+      <div class="read" aria-live="polite">
+        <div class="lbl" id="nmLbl">NEMA</div>
+        <div class="big" id="nmBig"></div>
+        <p class="why" id="nmWhy"></p>
+        <div class="cols" id="nmCols"></div>
+        <div class="fine">How to read it: <b>L</b> = twist-lock. First number = the configuration (voltage and wires). Second number = amps. <b>R</b> = receptacle, <b>P</b> = plug. A 20 A straight receptacle with a T-slot also takes the 15 A plug of the same configuration. Wire shown is the usual copper size for that breaker; check the equipment nameplate, length and 110.14(C).</div>
+      </div>
+    </div>
+    <h2 style="margin-top:26px">Common ones</h2>
+    <div class="nmg" id="nmList"></div>
+  </div>
   <div class="calc hide" id="c-ev">
     <div class="tool">
       <div class="ctl">
@@ -1947,7 +1972,26 @@ function enter(){
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();
 }
 /* ---------- global search ---------- */
-const CALCS=[['amp','Ampacity: wire size by amps','ampacity wire size romex nm thhn amps breaker 60 75 table 310.16 aluminum'],['amp','A/C unit wire and breaker','ac a/c air conditioner condenser mini split heat pump mca mocp hacr nameplate','ac'],['amp','Dwelling service conductor size','service feeder 310.12 83% dwelling 200 amp','svc'],['vd','Voltage drop','voltage drop vd long run distance 3% 5%'],['box','Box fill','box fill 314.16 cubic inch device box volume'],['cf','Conduit fill','conduit fill emt pvc flex fmc sealtight lfmc raceway pipe size chapter 9'],['load','Dwelling load calc','load calculation 220.82 service size house optional method'],['ev','EV charger sizing','ev charger electric vehicle tesla continuous 125% 625'],['boxcap','Box capacity','box capacity volume cubic inch max conductors 314.16 table'],['gec','Grounding electrode conductor (GEC)','gec grounding electrode conductor ground rod ufer 250.66'],['egc','Equipment grounding conductor (EGC)','egc equipment ground ground wire size 250.122 upsize'],['motor','Motor full-load current','motor flc full load amps hp horsepower 430.250 430.248 single phase three phase synchronous pump'],['lra','Locked rotor current','locked rotor lra code letter starting amps inrush generator'],['ohm','Ohm\'s law','ohms law volts amps watts resistance power'],['phase','3 phase delta / wye','three phase delta wye kva line phase voltage high leg'],['xfmr','Transformer amps','transformer kva fla primary secondary'],['frac','Fractions and decimals','decimal equivalents fraction inches mm 64ths'],['temp','Temperature converter','temperature fahrenheit celsius'],['len','Length converter','length feet meters inches mm conversion'],['pr','Parallel resistance','parallel resistors resistance']];
+/* ---------- NEMA plugs and receptacles ---------- */
+{const C={'1':['125 V','2 wires, no ground','120',0],'2':['250 V','2 wires, no ground','240',0],'5':['125 V','hot, neutral, ground','120',1],'6':['250 V','2 hots + ground, no neutral','240',1],'7':['277 V','hot, neutral, ground','277',1],'10':['125/250 V','2 hots + neutral, NO ground','120/240',0],'11':['250 V 3-phase','3 hots, no ground','3ph',0],'14':['125/250 V','2 hots, neutral, ground','120/240',1],'15':['250 V 3-phase','3 hots + ground','3ph',1],'18':['120/208 V 3-phase wye','3 hots + neutral, no ground','3ph',0],'21':['120/208 V 3-phase wye','3 hots, neutral, ground','3ph',1],'22':['277/480 V 3-phase wye','3 hots, neutral, ground','3ph',1],'23':['347/600 V 3-phase wye','3 hots, neutral, ground','3ph',1],
+ 'L8':['480 V','2 hots + ground','480',1],'L9':['600 V','2 hots + ground','600',1],'L12':['480 V 3-phase','3 hots, no ground','3ph',0],'L13':['600 V 3-phase','3 hots, no ground','3ph',0],'L16':['480 V 3-phase','3 hots + ground','3ph',1],'L17':['600 V 3-phase','3 hots + ground','3ph',1],'L19':['277/480 V 3-phase wye','3 hots + neutral, no ground','3ph',0]};
+ const W={15:'14 Cu',20:'12 Cu',30:'10 Cu',50:'6 Cu NM (8 Cu THHN at 75°C)',60:'4 Cu NM (6 Cu THHN at 75°C)'};
+ const COM=[['1-15','Old 2-prong outlets and plugs. No ground.'],['5-15','The standard outlet. Lamps, chargers, most cord-and-plug stuff.'],['5-20','20 A outlet with the T-slot. Kitchens, garages, commercial. Takes 5-15 plugs too.'],['6-15','Small 240 V window A/C, small compressors.'],['6-20','240 V window A/C, shop tools, small heaters.'],['6-30','Welders, compressors, small kilns.'],['6-50','Welders, Level 2 EV chargers, kilns.'],['10-30','Old dryer outlet, no ground. Existing installs only (250.140); new work is 14-30.'],['10-50','Old range outlet, no ground. Existing installs only; new work is 14-50.'],['14-30','Dryer.'],['14-50','Range, EV charger, 50 A RV hookup.'],['TT-30','30 A RV hookup, 120 V only.'],['L5-20','120 V generators and commercial equipment.'],['L5-30','Generators, boats and marinas, 120 V equipment.'],['L6-20','240 V equipment, shop machines, server PDUs.'],['L6-30','240 V equipment, welders, server PDUs.'],['L14-20','120/240 V generators and equipment.'],['L14-30','Portable generator to inlet box or transfer switch. The common one.'],['L14-50','Bigger portable generators (some use CS6364/CS6365 instead).'],['L15-20','3-phase 240 V equipment.'],['L15-30','3-phase 240 V equipment.'],['L21-20','3-phase 120/208 V equipment.'],['L21-30','3-phase 120/208 V equipment, data-center PDUs.']];
+ const parse=v=>{v=String(v).toUpperCase().replace(/\s+/g,'').replace(/^NEMA/,'');if(/^TT-?30[RP]?$/.test(v))return{code:'TT-30',v:'125 V',w:'hot, neutral, ground',k:'120',g:1,a:30,l:0,rp:/[RP]$/.test(v)?v.slice(-1):''};
+  const m=v.match(/^(L)?(\d{1,2})-(\d{2})([RP])?$/);if(!m)return null;const lk=!!m[1],key=(lk&&C['L'+m[2]])?'L'+m[2]:m[2],c=C[key];if(!c)return null;return{code:(lk?'L':'')+m[2]+'-'+m[3],v:c[0],w:c[1],k:c[2],g:c[3],a:+m[3],l:lk,rp:m[4]||''};};
+ let F='all',B='all';
+ const draw=()=>{const x=parse($('#nmIn').value);
+  if(!x){$('#nmBig').textContent='?';$('#nmWhy').textContent='Type it like L6-20, 14-50 or 5-20R.';$('#nmCols').innerHTML='';}
+  else{$('#nmBig').textContent=x.code+(x.rp||'');const use=(COM.find(c=>c[0]===x.code)||[])[1];
+   $('#nmWhy').innerHTML=esc(`${x.v}, ${x.a} A, ${x.l?'twist-lock':'straight blade'}${x.rp==='R'?' receptacle':x.rp==='P'?' plug':''}. ${x.w[0].toUpperCase()+x.w.slice(1)}.`)+(use?'<br><b>Used for:</b> '+esc(use):'')+(x.g?'':'<br><b>No ground pin.</b>');
+   $('#nmCols').innerHTML=[['Volts',x.v.replace(/ 3-phase.*/,'')+(/3-phase/.test(x.v)?' 3Φ':'')],['Amps',x.a+' A'],['Wire',W[x.a]||'Size by load']].map(([l,v])=>`<div><span class="lbl">${l}</span><b>${esc(v)}</b></div>`).join('');}
+  const cur=x?x.code:'';
+  $('#nmList').innerHTML=COM.map(([c,u])=>{const y=parse(c);return [c,u,y];}).filter(([c,u,y])=>(F==='all'||y.k===F)&&(B==='all'||(B==='l')===!!y.l)).map(([c,u,y])=>`<button type="button" class="nmc" data-c="${c}" aria-pressed="${c===cur}" style="--c:${y.k==='3ph'?'var(--cu)':y.k==='120/240'?'var(--ok)':y.k==='240'?'var(--red)':'var(--blue)'}"><b>${c}</b><span>${esc(y.v)} · ${y.a} A${y.g?'':' · no ground'}</span><small>${esc(u)}</small></button>`).join('')||'<div class="empty">None in that filter.</div>';};
+ $('#nmIn').addEventListener('input',draw);
+ seg('#nmF',v=>{F=v;draw();});seg('#nmB',v=>{B=v;draw();});
+ $('#nmList').addEventListener('click',e=>{const b=e.target.closest('.nmc');if(!b)return;$('#nmIn').value=b.dataset.c;draw();$('#c-nema .read').scrollIntoView({behavior:'smooth',block:'center'});});
+ draw();window.__nema=parse;}
+const CALCS=[['nema','NEMA plugs and receptacles','nema plug receptacle outlet cord cap twist lock locking l6-20 l6-30 l14-30 l5-30 14-50 14-30 6-50 6-20 5-20 tt-30 rv dryer range generator welder'],['amp','Ampacity: wire size by amps','ampacity wire size romex nm thhn amps breaker 60 75 table 310.16 aluminum'],['amp','A/C unit wire and breaker','ac a/c air conditioner condenser mini split heat pump mca mocp hacr nameplate','ac'],['amp','Dwelling service conductor size','service feeder 310.12 83% dwelling 200 amp','svc'],['vd','Voltage drop','voltage drop vd long run distance 3% 5%'],['box','Box fill','box fill 314.16 cubic inch device box volume'],['cf','Conduit fill','conduit fill emt pvc flex fmc sealtight lfmc raceway pipe size chapter 9'],['load','Dwelling load calc','load calculation 220.82 service size house optional method'],['ev','EV charger sizing','ev charger electric vehicle tesla continuous 125% 625'],['boxcap','Box capacity','box capacity volume cubic inch max conductors 314.16 table'],['gec','Grounding electrode conductor (GEC)','gec grounding electrode conductor ground rod ufer 250.66'],['egc','Equipment grounding conductor (EGC)','egc equipment ground ground wire size 250.122 upsize'],['motor','Motor full-load current','motor flc full load amps hp horsepower 430.250 430.248 single phase three phase synchronous pump'],['lra','Locked rotor current','locked rotor lra code letter starting amps inrush generator'],['ohm','Ohm\'s law','ohms law volts amps watts resistance power'],['phase','3 phase delta / wye','three phase delta wye kva line phase voltage high leg'],['xfmr','Transformer amps','transformer kva fla primary secondary'],['frac','Fractions and decimals','decimal equivalents fraction inches mm 64ths'],['temp','Temperature converter','temperature fahrenheit celsius'],['len','Length converter','length feet meters inches mm conversion'],['pr','Parallel resistance','parallel resistors resistance']];
 const TN=Object.fromEntries(TABS);
 let IDX=[];
 const sopF=$('#sopF');
@@ -2187,7 +2231,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208214454';let lastVer=0;
+const BUILD='20261208235820';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
