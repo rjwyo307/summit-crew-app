@@ -1253,6 +1253,11 @@ ol.steps li{margin:6px 0}
 .totop{display:flex;align-items:center;gap:8px;margin:28px auto 8px;font:inherit;font-weight:700;font-size:16px;padding:12px 22px;border:3px solid var(--rule);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
 .totop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<section class="tab" id="t-price" data-roles="management">
+  <h1>Price book</h1>
+  <p class="sub">Flat-rate prices for every task. Only you can see this page.</p>
+  <iframe class="xsopF" title="Flat-rate price book" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
 <section class="tab" id="t-act" data-roles="management">
   <h1>Activity</h1>
   <p class="sub">Who's been opening the app. Only you can see this page. One entry per person every 15 minutes at most; the last 90 days are kept.</p>
@@ -1977,7 +1982,7 @@ function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);re
 /* phone: the logo row scrolls away, the search bar stays pinned */
 function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
 addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
-const IC={'t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={'t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-price':'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
  't-com':'<path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/>',
@@ -1991,7 +1996,7 @@ const IC={'t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" c
  't-admin':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
-const SHORT={'t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
+const SHORT={'t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
 const PRI=['t-home','t-jobs','t-flat','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
@@ -2008,14 +2013,14 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list'],['t-act','Activity']];
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
-const XSOP={'t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
+const XSOP={'t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
 const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
-  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&(t!=='t-act'||OWNER()));
+  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&((t!=='t-act'&&t!=='t-price')||OWNER()));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');buildBnav(navl);
@@ -2167,7 +2172,7 @@ function indexX(t){const d=xDoc(t);if(!d||!d.body||!d.querySelector('section'))r
     IDX.push({tab:t,title:head,text:el.textContent.replace(/\s+/g,' ').trim(),lc:(TN[t]+' '+head+' '+el.textContent).toLowerCase(),go:()=>{setTimeout(()=>xScroll(t,el),60);return null;}});}}
 let xLoaded=false;
 async function loadX(){
-  for(const [t,slug] of Object.entries(XSOP)){if(!$('#'+t).dataset.roles.split(' ').includes(role))continue;const f=xF(t);if(f.src)continue;
+  for(const [t,slug] of Object.entries(XSOP)){if(!$('#'+t).dataset.roles.split(' ').includes(role)||(t==='t-price'&&!OWNER()))continue;const f=xF(t);if(f.src)continue;
     f.addEventListener('load',()=>{xTheme(t);xFit(t);const d=xDoc(t);if(!d)return;try{new ResizeObserver(()=>xFit(t)).observe(d.body);}catch(e){}
       d.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();
         if(h.startsWith('#go:')){const to=h.slice(4);if(TN[to])show(to);return;}const el=d.getElementById(h.slice(1));if(el)xScroll(t,el);});
@@ -2379,7 +2384,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208030000';let lastVer=0;
+const BUILD='20261208031000';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
