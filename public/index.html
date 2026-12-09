@@ -157,6 +157,9 @@ main{padding-block:24px 64px}
 .fine{font-size:14px;color:var(--mute);margin-top:12px}
 .nmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 .nmc{text-align:left;border:2px solid var(--rule);border-left:6px solid var(--c,var(--blue));border-radius:8px;padding:10px 12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.nmc{display:flex;gap:10px;align-items:center}.nmc .nmt{flex:1;min-width:0}
+.nmf{flex:none;width:64px;height:64px;color:var(--ink)}.nmf .fc{fill:var(--bg);stroke:currentColor;stroke-width:2}.nmf .sl{fill:currentColor}
+#nmBig .nmf{float:right;width:92px;height:92px;margin:0 0 0 10px}
 .nmc b{font-family:Staatliches,Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.02em;display:block;line-height:1}
 .nmc span{display:block;font-size:14px;font-weight:700;margin:3px 0}.nmc small{display:block;font-size:14px;color:var(--mute)}
 .nmc[aria-pressed=true]{border-color:var(--blue);outline:2px solid var(--blue)}
@@ -1975,6 +1978,9 @@ function enter(){
 /* ---------- NEMA plugs and receptacles ---------- */
 {const C={'1':['125 V','2 wires, no ground','120',0],'2':['250 V','2 wires, no ground','240',0],'5':['125 V','hot, neutral, ground','120',1],'6':['250 V','2 hots + ground, no neutral','240',1],'7':['277 V','hot, neutral, ground','277',1],'10':['125/250 V','2 hots + neutral, NO ground','120/240',0],'11':['250 V 3-phase','3 hots, no ground','3ph',0],'14':['125/250 V','2 hots, neutral, ground','120/240',1],'15':['250 V 3-phase','3 hots + ground','3ph',1],'18':['120/208 V 3-phase wye','3 hots + neutral, no ground','3ph',0],'21':['120/208 V 3-phase wye','3 hots, neutral, ground','3ph',1],'22':['277/480 V 3-phase wye','3 hots, neutral, ground','3ph',1],'23':['347/600 V 3-phase wye','3 hots, neutral, ground','3ph',1],
  'L8':['480 V','2 hots + ground','480',1],'L9':['600 V','2 hots + ground','600',1],'L12':['480 V 3-phase','3 hots, no ground','3ph',0],'L13':['600 V 3-phase','3 hots, no ground','3ph',0],'L16':['480 V 3-phase','3 hots + ground','3ph',1],'L17':['600 V 3-phase','3 hots + ground','3ph',1],'L19':['277/480 V 3-phase wye','3 hots + neutral, no ground','3ph',0]};
+const R5=(o)=>`<rect class="fc" x="3" y="3" width="54" height="54" rx="10"/>${o}`,CI=(o)=>`<circle class="fc" cx="30" cy="30" r="27"/>${o}`,r=(x,y,w,h)=>`<rect class="sl" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`,G=(y)=>`<circle class="sl" cx="30" cy="${y}" r="4.5"/>`;
+ const FACE={'1-15':R5(r(18,18,5,22)+r(37,20,5,18)),'5-15':R5(r(17,12,5,20)+r(38,13,5,17)+G(43)),'5-20':R5(r(17,12,5,20)+r(10,19.5,9,5)+r(38,13,5,17)+G(43)),'6-15':R5(r(9,18,16,5)+r(35,18,16,5)+G(40)),'6-20':R5(r(9,18,16,5)+r(14.5,10,5,10)+r(35,18,16,5)+G(40)),'14-30':CI(G(14)+r(11,23,5,14)+r(44,23,5,14)+r(27.5,35,5,14)+r(27.5,44,10,5)),'14-50':CI(G(14)+r(10,22,6,16)+r(44,22,6,16)+r(27,35,6,16))};
+ const faceSVG=(c,cls)=>FACE[c]?`<svg class="${cls}" viewBox="0 0 60 60" role="img" aria-label="${c}R receptacle face">${FACE[c]}</svg>`:'';
  const W={15:'14 Cu',20:'12 Cu',30:'10 Cu',50:'6 Cu NM (8 Cu THHN at 75°C)',60:'4 Cu NM (6 Cu THHN at 75°C)'};
  const COM=[['1-15','Old 2-prong outlets and plugs. No ground.'],['5-15','The standard outlet. Lamps, chargers, most cord-and-plug stuff.'],['5-20','20 A outlet with the T-slot. Kitchens, garages, commercial. Takes 5-15 plugs too.'],['6-15','Small 240 V window A/C, small compressors.'],['6-20','240 V window A/C, shop tools, small heaters.'],['6-30','Welders, compressors, small kilns.'],['6-50','Welders, Level 2 EV chargers, kilns.'],['10-30','Old dryer outlet, no ground. Existing installs only (250.140); new work is 14-30.'],['10-50','Old range outlet, no ground. Existing installs only; new work is 14-50.'],['14-30','Dryer.'],['14-50','Range, EV charger, 50 A RV hookup.'],['TT-30','30 A RV hookup, 120 V only.'],['L5-20','120 V generators and commercial equipment.'],['L5-30','Generators, boats and marinas, 120 V equipment.'],['L6-20','240 V equipment, shop machines, server PDUs.'],['L6-30','240 V equipment, welders, server PDUs.'],['L14-20','120/240 V generators and equipment.'],['L14-30','Portable generator to inlet box or transfer switch. The common one.'],['L14-50','Bigger portable generators (some use CS6364/CS6365 instead).'],['L15-20','3-phase 240 V equipment.'],['L15-30','3-phase 240 V equipment.'],['L21-20','3-phase 120/208 V equipment.'],['L21-30','3-phase 120/208 V equipment, data-center PDUs.']];
  const parse=v=>{v=String(v).toUpperCase().replace(/\s+/g,'').replace(/^NEMA/,'');if(/^TT-?30[RP]?$/.test(v))return{code:'TT-30',v:'125 V',w:'hot, neutral, ground',k:'120',g:1,a:30,l:0,rp:/[RP]$/.test(v)?v.slice(-1):''};
@@ -1982,11 +1988,11 @@ function enter(){
  let F='all',B='all';
  const draw=()=>{const x=parse($('#nmIn').value);
   if(!x){$('#nmBig').textContent='?';$('#nmWhy').textContent='Type it like L6-20, 14-50 or 5-20R.';$('#nmCols').innerHTML='';}
-  else{$('#nmBig').textContent=x.code+(x.rp||'');const use=(COM.find(c=>c[0]===x.code)||[])[1];
+  else{$('#nmBig').innerHTML=faceSVG(x.code,'nmf')+esc(x.code+(x.rp||''));const use=(COM.find(c=>c[0]===x.code)||[])[1];
    $('#nmWhy').innerHTML=esc(`${x.v}, ${x.a} A, ${x.l?'twist-lock':'straight blade'}${x.rp==='R'?' receptacle':x.rp==='P'?' plug':''}. ${x.w[0].toUpperCase()+x.w.slice(1)}.`)+(use?'<br><b>Used for:</b> '+esc(use):'')+(x.g?'':'<br><b>No ground pin.</b>');
    $('#nmCols').innerHTML=[['Volts',x.v.replace(/ 3-phase.*/,'')+(/3-phase/.test(x.v)?' 3Φ':'')],['Amps',x.a+' A'],['Wire',W[x.a]||'Size by load']].map(([l,v])=>`<div><span class="lbl">${l}</span><b>${esc(v)}</b></div>`).join('');}
   const cur=x?x.code:'';
-  $('#nmList').innerHTML=COM.map(([c,u])=>{const y=parse(c);return [c,u,y];}).filter(([c,u,y])=>(F==='all'||y.k===F)&&(B==='all'||(B==='l')===!!y.l)).map(([c,u,y])=>`<button type="button" class="nmc" data-c="${c}" aria-pressed="${c===cur}" style="--c:${y.k==='3ph'?'var(--cu)':y.k==='120/240'?'var(--ok)':y.k==='240'?'var(--red)':'var(--blue)'}"><b>${c}</b><span>${esc(y.v)} · ${y.a} A${y.g?'':' · no ground'}</span><small>${esc(u)}</small></button>`).join('')||'<div class="empty">None in that filter.</div>';};
+  $('#nmList').innerHTML=COM.map(([c,u])=>{const y=parse(c);return [c,u,y];}).filter(([c,u,y])=>(F==='all'||y.k===F)&&(B==='all'||(B==='l')===!!y.l)).map(([c,u,y])=>`<button type="button" class="nmc" data-c="${c}" aria-pressed="${c===cur}" style="--c:${y.k==='3ph'?'var(--cu)':y.k==='120/240'?'var(--ok)':y.k==='240'?'var(--red)':'var(--blue)'}"><div class="nmt"><b>${c}</b><span>${esc(y.v)} · ${y.a} A${y.g?'':' · no ground'}</span><small>${esc(u)}</small></div>${faceSVG(c,'nmf')}</button>`).join('')||'<div class="empty">None in that filter.</div>';};
  $('#nmIn').addEventListener('input',draw);
  seg('#nmF',v=>{F=v;draw();});seg('#nmB',v=>{B=v;draw();});
  $('#nmList').addEventListener('click',e=>{const b=e.target.closest('.nmc');if(!b)return;$('#nmIn').value=b.dataset.c;draw();$('#c-nema .read').scrollIntoView({behavior:'smooth',block:'center'});});
@@ -2231,7 +2237,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208235820';let lastVer=0;
+const BUILD='20261209000636';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';

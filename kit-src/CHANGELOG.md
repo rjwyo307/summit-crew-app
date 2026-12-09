@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-08
+- **Receptacle face drawings.** The NEMA cards and the lookup now show a face drawing for 1-15, 5-15, 5-20, 6-15, 6-20, 14-30 and 14-50 (`FACE` in public/index.html). Other configurations show text only until their faces are drawn and checked.
 - **Plugs & receptacles lookup (Calcs tab).** New "Look up" group with a NEMA lookup: type any NEMA number (L6-20, 14-50R, L21-30P, TT-30) to get volts, amps, wires, ground or not, usual copper wire size and what it's used for. Below it, cards for 23 common straight-blade and twist-lock configurations, filterable by voltage and blade type. Also in the whole-app search. Files: public/index.html (`#c-nema`).
 - **Beta login by number.** The phone field brings up a number pad, so the beta login also works with the number 000-000-0000 (typing "beta" still works). Files: public/index.html (`toEmail`).
 
