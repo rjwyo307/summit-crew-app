@@ -1060,10 +1060,12 @@ ol.steps li{margin:6px 0}
       <tr><td>Lighted sign</td><td>$10 base + $10 each</td></tr>
       <tr><td>Demo disconnect</td><td>$10</td></tr>
     </tbody></table></div>
-    <p class="fine">The utility's capital contribution fee is separate and gets paid before the permit is issued: per 100 A, $175 for 120/240 V, $315 for 120/208 V three-phase and $727 for 277/480 V three-phase.</p>
+    <p class="fine">The utility's capital contribution fee is separate and gets paid before the permit is issued. It's charged per 100 A or part of 100 A: $175 for 120/240 V, $180 for 120/208 V single-phase, $315 for 120/208 V three-phase and $727 for 277/480 V three-phase. On an upgrade, you pay only for the amps you add.</p>
+    <div class="scroll"><table class="txt"><thead><tr><th>Residential 120/240 V example</th><th>Capital fee</th></tr></thead><tbody><tr><td>New 200 A service</td><td>$350</td></tr><tr><td>Upgrade 100 A to 200 A</td><td>$175</td></tr><tr><td>Upgrade 200 A to 400 A</td><td>$350</td></tr></tbody></table></div>
   </div>
 
   <div class="rs"><h2>City utility service rules</h2>
+    <p><a href="https://www.gillettewy.gov/files/assets/public/v/2/utilities/documents/city-of-gillette-electrical-services-division-line-extension-policy_approved.pdf" target="_blank" rel="noopener">Open the full Line Extension Policy (City of Gillette)</a> for the drawings and details. Highlights:</p>
     <ul>
       <li><b>Meter height:</b> the center of the meter goes 4–5 ft above final grade, outdoors, plumb and level, fastened to studs or 2×4 blocking.</li>
       <li><b>Up to 320 A single-phase:</b> the customer supplies a meter socket with a built-in main breaker. The utility runs one residential service per lot.</li>
@@ -2237,7 +2239,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261210001345';let lastVer=0;
+const BUILD='20261210202539';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
