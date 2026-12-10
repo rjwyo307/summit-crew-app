@@ -54,7 +54,13 @@ for it in items:  # tiered items: "Tier 1 (straight swap): ..." -> short labels 
             t['desc'] = m.group(1)[0].upper() + m.group(1)[1:] + ': ' + m.group(2)
         it['desc'] = 'Pick a tier: ' + ', '.join(m.group(1) for m in ms) + '.'
 cats = list(dict.fromkeys(i['cat'] for i in items))
-out = {"version": version, "rules": rules, "cats": cats, "items": items}
+# Discounts shown on the ticket (one per ticket, taken off the whole ticket). Change pct here and rebuild.
+discounts = [
+    {"id": "senior", "name": "Senior citizen", "pct": 10},
+    {"id": "veteran", "name": "Veteran", "pct": 10},
+    {"id": "responder", "name": "First responder", "pct": 10},
+]
+out = {"version": version, "rules": rules, "discounts": discounts, "cats": cats, "items": items}
 dst = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'flat-rate.json'
 dst.write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
 print(f'{len(items)} items, {len(cats)} categories, rules {rules} -> {dst}')
