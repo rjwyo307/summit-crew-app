@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-09
+- **Job # search finds status.** Typing a status (unscheduled, late, today, upcoming, active) in the Job # search lists those jobs. Files: public/index.html (`jobRender`).
 - **Standard heights (Summit content).** Summit's heights table and its diagram are content, not code: kit users set their own in `HT` and the heights figure.
 
 ## 2026-12-08
