@@ -1,0 +1,773 @@
+{
+ "version": "2026-12-08-v4",
+ "rules": {
+  "diagnostic": 99,
+  "afterHours": 199
+ },
+ "cats": [
+  "Service",
+  "GFCI",
+  "Outlets",
+  "Switches",
+  "Fixtures",
+  "Fans",
+  "Breakers & Panels",
+  "Heat & Appliances"
+ ],
+ "items": [
+  {
+   "id": "service-extended-troubleshooting-each-additional-30-min",
+   "cat": "Service",
+   "name": "Extended Troubleshooting (each additional 30 min)",
+   "desc": "Additional time to trace a hard-to-find fault, approved by you before we start.",
+   "price": 124
+  },
+  {
+   "id": "service-work-height-add-on-up-to-15-ft",
+   "cat": "Service",
+   "name": "Work Height Add-On (up to 15 ft)",
+   "desc": "Added when the work is 10 to 15 ft high. Not for tiered items: their Tier 3 already covers height.",
+   "price": 99
+  },
+  {
+   "id": "service-work-height-add-on-up-to-25-ft",
+   "cat": "Service",
+   "name": "Work Height Add-On (up to 25 ft)",
+   "desc": "Added when the work is 15 to 25 ft high. Not for tiered items: their Tier 3 already covers height.",
+   "price": 149
+  },
+  {
+   "id": "service-drill-through-masonry-or-concrete-wall",
+   "cat": "Service",
+   "name": "Drill Through Masonry or Concrete Wall",
+   "desc": "Core or drill through a masonry or concrete wall up to 1 ft thick.",
+   "price": 74
+  },
+  {
+   "id": "service-home-electrical-safety-inspection",
+   "cat": "Service",
+   "name": "Home Electrical Safety Inspection",
+   "desc": "Full walk-through of panel, outlets, GFCI/AFCI protection, smoke detectors and visible wiring, with a written list of findings.",
+   "price": 374
+  },
+  {
+   "id": "service-panel-tune-up",
+   "cat": "Service",
+   "name": "Panel Tune-Up",
+   "desc": "Torque all panel connections, inspect breakers and bus for heat damage, and verify proper operation.",
+   "price": 264
+  },
+  {
+   "id": "service-panel-circuit-mapping-labeling",
+   "cat": "Service",
+   "name": "Panel Circuit Mapping & Labeling",
+   "desc": "Trace and label every circuit in one panel (up to 30 circuits) with a printed directory.",
+   "price": 374
+  },
+  {
+   "id": "gfci-gfci-outlet",
+   "cat": "GFCI",
+   "name": "GFCI Outlet",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 99,
+     "desc": "Straight swap: Replace a 15A or 20A GFCI in a good box with good wire. Protect downstream outlets, test trip and reset."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 174,
+     "desc": "Problem box: GFCI where wire is short or brittle, the box is crowded or loose, or a new box is needed. Includes pigtails or old-work box."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 264,
+     "desc": "Hard location: Outdoor or wet location with weather-resistant GFCI and in-use cover, or cutting out a damaged device or box."
+    }
+   ],
+   "price": 99
+  },
+  {
+   "id": "gfci-each-additional-gfci-tier-1-same-visit",
+   "cat": "GFCI",
+   "name": "Each Additional GFCI - Tier 1 (Same Visit)",
+   "desc": "Each additional straight-swap GFCI on the same visit.",
+   "price": 74
+  },
+  {
+   "id": "gfci-reconfigure-daisy-chained-gfcis",
+   "cat": "GFCI",
+   "name": "Reconfigure Daisy-Chained GFCIs",
+   "desc": "Rewire a circuit so one GFCI protects the outlets after it (outlets billed separately).",
+   "price": 124
+  },
+  {
+   "id": "outlets-standard-outlet",
+   "cat": "Outlets",
+   "name": "Standard Outlet",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 49,
+     "desc": "Straight swap: Replace a 15A or 20A outlet (standard or tamper-resistant) and cover plate in a good box. Test wiring."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 109,
+     "desc": "Problem box: Outlet where wire is short or brittle, the box is crowded or loose, or a new box is needed."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 199,
+     "desc": "Hard location: Outdoor/wet location with weather-resistant outlet and in-use cover, or a box cut out of tile, plaster or paneling."
+    }
+   ],
+   "price": 49
+  },
+  {
+   "id": "outlets-each-additional-standard-outlet-tier-1-same-visit",
+   "cat": "Outlets",
+   "name": "Each Additional Standard Outlet - Tier 1 (Same Visit)",
+   "desc": "Each additional straight-swap outlet on the same visit.",
+   "price": 34
+  },
+  {
+   "id": "outlets-replace-outlet-with-usb-outlet",
+   "cat": "Outlets",
+   "name": "Replace Outlet with USB Outlet",
+   "desc": "Replace an existing outlet with a USB-A/USB-C charging receptacle.",
+   "price": 94
+  },
+  {
+   "id": "outlets-replace-outlet-with-afci-outlet",
+   "cat": "Outlets",
+   "name": "Replace Outlet with AFCI Outlet",
+   "desc": "Replace the first outlet on a circuit with an arc-fault receptacle to protect the run.",
+   "price": 139
+  },
+  {
+   "id": "outlets-replace-240v-dryer-or-range-outlet",
+   "cat": "Outlets",
+   "name": "Replace 240V Dryer or Range Outlet",
+   "desc": "Replace a 30A or 50A 240-volt appliance receptacle. Test voltage.",
+   "price": 159
+  },
+  {
+   "id": "outlets-replace-dryer-or-range-cord",
+   "cat": "Outlets",
+   "name": "Replace Dryer or Range Cord",
+   "desc": "Replace a 3- or 4-wire appliance cord (cord included).",
+   "price": 124
+  },
+  {
+   "id": "outlets-weatherproof-bubble-cover",
+   "cat": "Outlets",
+   "name": "Weatherproof Bubble Cover",
+   "desc": "Install or replace an in-use weatherproof cover on an existing exterior outlet.",
+   "price": 64
+  },
+  {
+   "id": "outlets-replace-cover-plate",
+   "cat": "Outlets",
+   "name": "Replace Cover Plate",
+   "desc": "Replace one outlet or switch cover plate.",
+   "price": 14
+  },
+  {
+   "id": "outlets-aluminum-wire-repair-per-device",
+   "cat": "Outlets",
+   "name": "Aluminum Wire Repair (per device)",
+   "desc": "Pigtail aluminum branch wiring to copper with approved connectors at one outlet or switch.",
+   "price": 99
+  },
+  {
+   "id": "outlets-add-new-outlet-finished-wall",
+   "cat": "Outlets",
+   "name": "Add New Outlet - Finished Wall",
+   "desc": "Tie into a nearby circuit, fish wire through the wall or attic, cut in a new box and install an outlet.",
+   "price": 424
+  },
+  {
+   "id": "outlets-add-new-outlet-open-wall-garage-or-basement",
+   "cat": "Outlets",
+   "name": "Add New Outlet - Open Wall, Garage or Basement",
+   "desc": "Add an outlet on an existing circuit where framing is open or wire can be surface-run.",
+   "price": 289
+  },
+  {
+   "id": "outlets-add-exterior-outlet-with-in-use-cover",
+   "cat": "Outlets",
+   "name": "Add Exterior Outlet with In-Use Cover",
+   "desc": "Add a weather-resistant GFCI outlet on an exterior wall with a bubble cover.",
+   "price": 449
+  },
+  {
+   "id": "outlets-relocate-outlet-open-access",
+   "cat": "Outlets",
+   "name": "Relocate Outlet (Open Access)",
+   "desc": "Move an existing outlet to a new location where wire can be re-routed through open framing.",
+   "price": 364
+  },
+  {
+   "id": "outlets-new-dedicated-20a-circuit-up-to-25-ft",
+   "cat": "Outlets",
+   "name": "New Dedicated 20A Circuit (up to 25 ft)",
+   "desc": "New 20-amp breaker, wire up to 25 feet, and outlet for a freezer, microwave, sump pump, etc.",
+   "price": 714
+  },
+  {
+   "id": "switches-single-pole-switch",
+   "cat": "Switches",
+   "name": "Single-Pole Switch",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 44,
+     "desc": "Straight swap: Replace one standard switch and cover plate in a good box."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 109,
+     "desc": "Problem box: Switch where wire is short or brittle, the box is crowded or loose, or a new box is needed."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 189,
+     "desc": "Hard location: Weatherproof exterior switch, or a box cut out of tile, plaster or paneling."
+    }
+   ],
+   "price": 44
+  },
+  {
+   "id": "switches-each-additional-single-pole-switch-tier-1-same-visi",
+   "cat": "Switches",
+   "name": "Each Additional Single-Pole Switch - Tier 1 (Same Visit)",
+   "desc": "Each additional straight-swap switch on the same visit.",
+   "price": 34
+  },
+  {
+   "id": "switches-3-way-switch",
+   "cat": "Switches",
+   "name": "3-Way Switch",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 79,
+     "desc": "Straight swap: Replace one 3-way switch in a good box. Verify both locations work."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 149,
+     "desc": "Problem box: 3-way where wire is short, the box is crowded, or travelers must be sorted out."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 254,
+     "desc": "Hard location: Both ends of a 3-way, a 4-way in the run, or a damaged box cut out."
+    }
+   ],
+   "price": 79
+  },
+  {
+   "id": "switches-dimmer-switch",
+   "cat": "Switches",
+   "name": "Dimmer Switch",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 104,
+     "desc": "Straight swap: Replace a switch with an LED-compatible dimmer in a good box."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 159,
+     "desc": "Problem box: Dimmer in a crowded box or with short wire, or ganged with other switches."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 264,
+     "desc": "Hard location: 3-way or multi-location dimmer system."
+    }
+   ],
+   "price": 104
+  },
+  {
+   "id": "switches-each-additional-dimmer-tier-1-same-visit",
+   "cat": "Switches",
+   "name": "Each Additional Dimmer - Tier 1 (Same Visit)",
+   "desc": "Each additional straight-swap dimmer on the same visit.",
+   "price": 79
+  },
+  {
+   "id": "switches-smart-switch",
+   "cat": "Switches",
+   "name": "Smart Switch",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 99,
+     "desc": "Straight swap: Install a customer-provided smart switch where a neutral is in the box. Set up in the app."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 209,
+     "desc": "Problem box: Smart switch in a crowded box needing a deeper box or pigtails."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 344,
+     "desc": "Hard location: No neutral in the box (run one), or a multi-location smart switch setup."
+    }
+   ],
+   "price": 99
+  },
+  {
+   "id": "switches-install-motion-sensor-switch",
+   "cat": "Switches",
+   "name": "Install Motion Sensor Switch",
+   "desc": "Replace a switch with an occupancy/vacancy motion sensor switch.",
+   "price": 124
+  },
+  {
+   "id": "switches-install-timer-switch",
+   "cat": "Switches",
+   "name": "Install Timer Switch",
+   "desc": "Replace a switch with a countdown or programmable timer (bath fan, heat tape, block heater).",
+   "price": 134
+  },
+  {
+   "id": "switches-add-new-switch-for-existing-light",
+   "cat": "Switches",
+   "name": "Add New Switch for Existing Light",
+   "desc": "Cut in a new switch box and fish wire to control an existing fixture.",
+   "price": 404
+  },
+  {
+   "id": "fixtures-light-fixture",
+   "cat": "Fixtures",
+   "name": "Light Fixture",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 134,
+     "desc": "Straight swap: Replace with a customer-provided fixture on a good box, up to 10 ft high."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 254,
+     "desc": "Problem box: Box needs replacing or bracing, wire is brittle, or fixture is heavy (over 25 lb)."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 424,
+     "desc": "Hard location: Over 10 ft or stairwell, chandelier assembly, or exterior fixture needing sealing."
+    }
+   ],
+   "price": 134
+  },
+  {
+   "id": "fixtures-each-additional-tier-1-fixture-same-visit",
+   "cat": "Fixtures",
+   "name": "Each Additional Tier 1 Fixture (Same Visit)",
+   "desc": "Each additional straight-swap fixture installed on the same visit.",
+   "price": 94
+  },
+  {
+   "id": "fixtures-install-led-wafer-light-first",
+   "cat": "Fixtures",
+   "name": "Install LED Wafer Light (First)",
+   "desc": "Install one LED wafer light on an existing switched circuit with attic or open access.",
+   "price": 229
+  },
+  {
+   "id": "fixtures-each-additional-led-wafer-light",
+   "cat": "Fixtures",
+   "name": "Each Additional LED Wafer Light",
+   "desc": "Each additional wafer light on the same run.",
+   "price": 139
+  },
+  {
+   "id": "fixtures-install-exterior-led-wall-pack",
+   "cat": "Fixtures",
+   "name": "Install Exterior LED Wall Pack",
+   "desc": "Install a Summit-supplied LED wall pack on an existing exterior light location.",
+   "price": 444
+  },
+  {
+   "id": "fixtures-install-motion-flood-light",
+   "cat": "Fixtures",
+   "name": "Install Motion Flood Light",
+   "desc": "Install a Summit-supplied LED motion flood light at an existing exterior location.",
+   "price": 274
+  },
+  {
+   "id": "fixtures-install-photocell-dusk-to-dawn",
+   "cat": "Fixtures",
+   "name": "Install Photocell (Dusk-to-Dawn)",
+   "desc": "Add a photocell control to an existing exterior light.",
+   "price": 164
+  },
+  {
+   "id": "fixtures-install-under-cabinet-led-light",
+   "cat": "Fixtures",
+   "name": "Install Under-Cabinet LED Light",
+   "desc": "Install one Summit-supplied LED under-cabinet light on an existing nearby circuit.",
+   "price": 264
+  },
+  {
+   "id": "fixtures-replace-ballast-or-convert-fixture-to-led",
+   "cat": "Fixtures",
+   "name": "Replace Ballast or Convert Fixture to LED",
+   "desc": "Bypass the ballast and convert one fluorescent fixture to LED tubes (tubes included).",
+   "price": 174
+  },
+  {
+   "id": "fixtures-replace-4-ft-shop-light-with-led",
+   "cat": "Fixtures",
+   "name": "Replace 4 ft Shop Light with LED",
+   "desc": "Remove an old shop fixture and install a Summit-supplied 4 ft LED fixture.",
+   "price": 189
+  },
+  {
+   "id": "fixtures-replace-hardwired-smoke-co-detector",
+   "cat": "Fixtures",
+   "name": "Replace Hardwired Smoke/CO Detector",
+   "desc": "Replace one hardwired smoke or smoke/CO combo detector (detector included). Test interconnect.",
+   "price": 149
+  },
+  {
+   "id": "fixtures-each-additional-smoke-co-detector-same-visit",
+   "cat": "Fixtures",
+   "name": "Each Additional Smoke/CO Detector (Same Visit)",
+   "desc": "Each additional hardwired smoke or smoke/CO detector replaced on the same visit (detector included).",
+   "price": 124
+  },
+  {
+   "id": "fixtures-add-hardwired-smoke-detector",
+   "cat": "Fixtures",
+   "name": "Add Hardwired Smoke Detector",
+   "desc": "Add a new interconnected hardwired smoke/CO detector on an existing circuit (finished ceiling).",
+   "price": 574
+  },
+  {
+   "id": "fixtures-install-video-doorbell",
+   "cat": "Fixtures",
+   "name": "Install Video Doorbell",
+   "desc": "Install a customer-provided video doorbell on an existing working transformer and set it up.",
+   "price": 189
+  },
+  {
+   "id": "fixtures-replace-doorbell-transformer-or-chime",
+   "cat": "Fixtures",
+   "name": "Replace Doorbell Transformer or Chime",
+   "desc": "Replace a failed doorbell transformer or chime (part included).",
+   "price": 174
+  },
+  {
+   "id": "fixtures-replace-doorbell-button",
+   "cat": "Fixtures",
+   "name": "Replace Doorbell Button",
+   "desc": "Replace a failed doorbell button.",
+   "price": 54
+  },
+  {
+   "id": "fixtures-add-motion-sensor-to-existing-light",
+   "cat": "Fixtures",
+   "name": "Add Motion Sensor to Existing Light",
+   "desc": "Add a motion sensor head or control to an existing exterior light.",
+   "price": 214
+  },
+  {
+   "id": "fixtures-junction-box-cover-open-splice-repair",
+   "cat": "Fixtures",
+   "name": "Junction Box & Cover (Open Splice Repair)",
+   "desc": "Enclose an open splice in a proper junction box with cover.",
+   "price": 144
+  },
+  {
+   "id": "fans-ceiling-fan",
+   "cat": "Fans",
+   "name": "Ceiling Fan",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 259,
+     "desc": "Straight swap: Install a customer-provided fan on an existing fan-rated box, up to 10 ft."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 424,
+     "desc": "Problem box: Box is not fan-rated: install a fan brace box, then the customer-provided fan."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 684,
+     "desc": "Hard location: Vaulted or over 10 ft with downrod, or a new switch leg/wall control is needed."
+    }
+   ],
+   "price": 259
+  },
+  {
+   "id": "fans-ceiling-fan-repair-pull-chain-or-switch",
+   "cat": "Fans",
+   "name": "Ceiling Fan Repair (Pull Chain or Switch)",
+   "desc": "Replace a broken fan pull-chain switch or light kit switch.",
+   "price": 144
+  },
+  {
+   "id": "fans-bath-exhaust-fan",
+   "cat": "Fans",
+   "name": "Bath Exhaust Fan",
+   "desc": "Pick a tier: straight swap, problem box, hard location.",
+   "tiers": [
+    {
+     "tier": "Tier 1",
+     "price": 259,
+     "desc": "Straight swap: Replace a same-size customer-provided fan or motor/grille kit in the existing housing."
+    },
+    {
+     "tier": "Tier 2",
+     "price": 609,
+     "desc": "Problem box: Replace a fan where the housing changes size. Summit-supplied fan."
+    },
+    {
+     "tier": "Tier 3",
+     "price": 839,
+     "desc": "Hard location: New fan where none exists: cut in, wire to switch, connect vent. Summit-supplied fan."
+    }
+   ],
+   "price": 259
+  },
+  {
+   "id": "breakers-panels-replace-single-pole-breaker",
+   "cat": "Breakers & Panels",
+   "name": "Replace Single-Pole Breaker",
+   "desc": "Replace one standard single-pole breaker. Test the circuit.",
+   "price": 124
+  },
+  {
+   "id": "breakers-panels-each-additional-single-pole-breaker-same-pan",
+   "cat": "Breakers & Panels",
+   "name": "Each Additional Single-Pole Breaker (Same Panel)",
+   "desc": "Each additional standard single-pole breaker replaced in the same panel.",
+   "price": 74
+  },
+  {
+   "id": "breakers-panels-replace-2-pole-breaker",
+   "cat": "Breakers & Panels",
+   "name": "Replace 2-Pole Breaker",
+   "desc": "Replace one standard 2-pole breaker (15A to 60A). Test the circuit.",
+   "price": 174
+  },
+  {
+   "id": "breakers-panels-each-additional-2-pole-breaker-same-panel",
+   "cat": "Breakers & Panels",
+   "name": "Each Additional 2-Pole Breaker (Same Panel)",
+   "desc": "Each additional standard 2-pole breaker replaced in the same panel.",
+   "price": 114
+  },
+  {
+   "id": "breakers-panels-replace-specialty-breaker-combo-tandem-obsol",
+   "cat": "Breakers & Panels",
+   "name": "Replace Specialty Breaker (Combo/Tandem/Obsolete)",
+   "desc": "Replace a hard-to-find, tandem, or combination 2-pole breaker.",
+   "price": 329
+  },
+  {
+   "id": "breakers-panels-install-afci-breaker",
+   "cat": "Breakers & Panels",
+   "name": "Install AFCI Breaker",
+   "desc": "Replace a standard breaker with an arc-fault breaker. Test operation.",
+   "price": 209
+  },
+  {
+   "id": "breakers-panels-install-gfci-breaker-1-pole",
+   "cat": "Breakers & Panels",
+   "name": "Install GFCI Breaker (1-Pole)",
+   "desc": "Replace a standard breaker with a single-pole GFCI breaker. Test trip.",
+   "price": 214
+  },
+  {
+   "id": "breakers-panels-install-gfci-breaker-2-pole",
+   "cat": "Breakers & Panels",
+   "name": "Install GFCI Breaker (2-Pole)",
+   "desc": "Replace or install a 2-pole GFCI breaker (spa, hot tub, 240V equipment).",
+   "price": 319
+  },
+  {
+   "id": "breakers-panels-install-dual-function-afci-gfci-breaker",
+   "cat": "Breakers & Panels",
+   "name": "Install Dual-Function AFCI/GFCI Breaker",
+   "desc": "Replace a standard breaker with a combination arc-fault/ground-fault breaker.",
+   "price": 209
+  },
+  {
+   "id": "breakers-panels-replace-main-breaker",
+   "cat": "Breakers & Panels",
+   "name": "Replace Main Breaker",
+   "desc": "Replace a failed main breaker in an existing panel (where parts are available). Utility disconnect extra if needed.",
+   "price": 729
+  },
+  {
+   "id": "breakers-panels-whole-home-surge-protector",
+   "cat": "Breakers & Panels",
+   "name": "Whole-Home Surge Protector",
+   "desc": "Install a Summit-supplied whole-home surge protector with its own breaker.",
+   "price": 404
+  },
+  {
+   "id": "breakers-panels-surge-protector-add-on-panel-already-open",
+   "cat": "Breakers & Panels",
+   "name": "Surge Protector Add-On (Panel Already Open)",
+   "desc": "Whole-home surge protector added to another panel job on the same visit.",
+   "price": 279
+  },
+  {
+   "id": "breakers-panels-grounding-bonding-upgrade",
+   "cat": "Breakers & Panels",
+   "name": "Grounding & Bonding Upgrade",
+   "desc": "Drive ground rods, run grounding electrode conductor, and bond to the panel.",
+   "price": 459
+  },
+  {
+   "id": "breakers-panels-water-gas-pipe-bonding-jumper",
+   "cat": "Breakers & Panels",
+   "name": "Water/Gas Pipe Bonding Jumper",
+   "desc": "Install or repair bonding of metal water and gas piping.",
+   "price": 239
+  },
+  {
+   "id": "breakers-panels-reattach-meter-base-or-mast-to-house",
+   "cat": "Breakers & Panels",
+   "name": "Reattach Meter Base or Mast to House",
+   "desc": "Re-secure a meter base or mast that has pulled away from the house.",
+   "price": 199
+  },
+  {
+   "id": "breakers-panels-service-mast-weatherhead-repair",
+   "cat": "Breakers & Panels",
+   "name": "Service Mast / Weatherhead Repair",
+   "desc": "Repair or replace a damaged service mast or weatherhead. Utility coordination included. Starting price.",
+   "price": 1214
+  },
+  {
+   "id": "breakers-panels-replace-meter-base",
+   "cat": "Breakers & Panels",
+   "name": "Replace Meter Base",
+   "desc": "Replace a damaged or corroded meter base. Permit and utility coordination extra. Starting price.",
+   "price": 1604
+  },
+  {
+   "id": "breakers-panels-service-change-100a",
+   "cat": "Breakers & Panels",
+   "name": "Service Change 100A",
+   "desc": "Bronze: replace the panel and main breaker in the same location, reuse the existing meter base and mast, move and label all circuits. Permit extra. Starting price.",
+   "tiers": [
+    {
+     "tier": "Bronze",
+     "price": 2714,
+     "desc": "Bronze: replace the panel and main breaker in the same location, reuse the existing meter base and mast, move and label all circuits. Permit extra. Starting price."
+    },
+    {
+     "tier": "Silver",
+     "price": 3819,
+     "desc": "Silver: everything in Bronze, plus a new meter base and riser and a grounding/bonding upgrade. Permit and utility coordination extra. Starting price."
+    },
+    {
+     "tier": "Gold",
+     "price": 4429,
+     "desc": "Gold: everything in Silver, plus a whole-home surge protector, AFCI/GFCI breakers where code requires, and a full panel directory. Permit extra. Starting price."
+    }
+   ],
+   "price": 2714
+  },
+  {
+   "id": "breakers-panels-service-change-200a",
+   "cat": "Breakers & Panels",
+   "name": "Service Change 200A",
+   "desc": "Bronze: replace the panel with a 200A panel and main breaker in the same location, reuse the existing meter base and mast, move and label all circuits. Permit extra. Starting price.",
+   "tiers": [
+    {
+     "tier": "Bronze",
+     "price": 3784,
+     "desc": "Bronze: replace the panel with a 200A panel and main breaker in the same location, reuse the existing meter base and mast, move and label all circuits. Permit extra. Starting price."
+    },
+    {
+     "tier": "Silver",
+     "price": 5034,
+     "desc": "Silver: everything in Bronze, plus a new meter base and riser and a grounding/bonding upgrade. Permit and utility coordination extra. Starting price."
+    },
+    {
+     "tier": "Gold",
+     "price": 5784,
+     "desc": "Gold: everything in Silver, plus a whole-home surge protector, AFCI/GFCI breakers where code requires, and a full panel directory. Permit extra. Starting price."
+    }
+   ],
+   "price": 3784
+  },
+  {
+   "id": "heat-appliances-replace-baseboard-heater-4-ft",
+   "cat": "Heat & Appliances",
+   "name": "Replace Baseboard Heater (4 ft)",
+   "desc": "Replace one baseboard heater up to 4 ft (heater included). Test operation.",
+   "price": 379
+  },
+  {
+   "id": "heat-appliances-replace-line-voltage-thermostat",
+   "cat": "Heat & Appliances",
+   "name": "Replace Line-Voltage Thermostat",
+   "desc": "Replace one baseboard or wall-heater thermostat (thermostat included).",
+   "price": 184
+  },
+  {
+   "id": "heat-appliances-replace-wall-heater",
+   "cat": "Heat & Appliances",
+   "name": "Replace Wall Heater",
+   "desc": "Replace a recessed 240V wall heater in the existing can (heater included).",
+   "price": 464
+  },
+  {
+   "id": "heat-appliances-replace-garage-heater-existing-circuit",
+   "cat": "Heat & Appliances",
+   "name": "Replace Garage Heater (Existing Circuit)",
+   "desc": "Replace a garage heater on its existing circuit (customer-provided heater).",
+   "price": 394
+  },
+  {
+   "id": "heat-appliances-water-heater-disconnect-whip-repair",
+   "cat": "Heat & Appliances",
+   "name": "Water Heater Disconnect / Whip Repair",
+   "desc": "Repair or replace water heater disconnect, whip and connections.",
+   "price": 314
+  },
+  {
+   "id": "heat-appliances-replace-ac-disconnect-whip",
+   "cat": "Heat & Appliances",
+   "name": "Replace AC Disconnect & Whip",
+   "desc": "Replace a failed outdoor AC disconnect and whip to the condenser.",
+   "price": 314
+  },
+  {
+   "id": "heat-appliances-replace-equipment-whip",
+   "cat": "Heat & Appliances",
+   "name": "Replace Equipment Whip",
+   "desc": "Replace a damaged flexible whip to a furnace, AC or water heater.",
+   "price": 149
+  },
+  {
+   "id": "heat-appliances-dishwasher-or-disposal-hookup",
+   "cat": "Heat & Appliances",
+   "name": "Dishwasher or Disposal Hookup",
+   "desc": "Wire a dishwasher or garbage disposal to an existing circuit (cord or whip included).",
+   "price": 219
+  }
+ ]
+}
