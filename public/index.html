@@ -286,7 +286,6 @@ th{font-size:13px;color:var(--mute)}
       <label for="frCust">Customer</label>
       <input id="frCust" class="frIn" autocomplete="off" placeholder="Customer name">
       <label>Service call</label><div class="seg frSvc" id="frSvc"></div>
-      <label>Discount</label><div class="seg frSvc" id="frDisc"></div>
       <div id="frLines"></div>
       <label for="frNotes">Notes for the office</label>
       <textarea id="frNotes" class="frIn" rows="3" placeholder="What you found, anything to follow up on"></textarea>
@@ -1380,7 +1379,7 @@ a.tel{font-weight:700;color:var(--blue);text-decoration:none;border-bottom:2px s
 @media (min-width:1000px){.frw{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.frR{position:sticky;top:var(--frTop,160px);max-height:calc(100vh - var(--frTop,160px) - 12px);overflow:auto}#frBar{display:none!important}}
 .frIn{width:100%;font:inherit;font-size:18px;min-height:56px;padding:10px 14px;border:3px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);margin:0 0 10px}
 textarea.frIn{min-height:0;resize:vertical}
-.frSvc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.frSvc button{min-height:52px;font-size:16px;flex:1 1 auto}.frCats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}@media (max-width:760px){.frCats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.frCats button{flex:none}}.frCats button{min-height:52px;font-size:16px}
+.frDiscRow{color:var(--ok)!important}.frDiscW{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin:10px 0 4px}.frDiscW>span{font-weight:700}.frDiscB{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.frDiscB button{min-height:48px;font-size:15px}.frSvc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.frSvc button{min-height:52px;font-size:16px;flex:1 1 auto}.frCats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}@media (max-width:760px){.frCats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.frCats button{flex:none}}.frCats button{min-height:52px;font-size:16px}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .fri{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--panel)}
 .fri.on{border-color:var(--blue);box-shadow:inset 6px 0 0 var(--blue)}
@@ -2324,14 +2323,14 @@ function frAddLine(i,t){const key=i.id+'|'+(t?t.tier:'');const l=frT.lines.find(
   if(l)l.qty++;else frT.lines.push({key,id:i.id,cat:i.cat,name:i.name,tier:t?t.tier:'',desc:t?(t.desc||i.desc):i.desc,price:t?t.price:i.price,qty:1});frChanged();}
 function frStep(key,d){const l=frT.lines.find(x=>x.key===key);if(!l)return;l.qty+=d;if(l.qty<=0)frT.lines=frT.lines.filter(x=>x!==l);frChanged();}
 function frTicket(){const c=frCalc(frT);
-  $('#frDisc').innerHTML=[{id:'',name:'None'},...frDiscs()].map(d=>`<button type="button" data-v="${esc(d.id)}" aria-pressed="${(frT.disc||'')===d.id}">${esc(d.name)}${d.pct?' '+d.pct+'%':''}</button>`).join('');
+  const discH='<div class="frDiscW"><span>Discount</span><div class="seg frDiscB" id="frDisc">'+[{id:'',name:'None'},...frDiscs()].map(d=>`<button type="button" data-v="${esc(d.id)}" aria-pressed="${(frT.disc||'')===d.id}">${esc(d.name)}${d.pct?' '+d.pct+'%':''}</button>`).join('')+'</div></div>';
   $('#frSvc').innerHTML=frSvcOpts().map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${o[0]===frT.svc}">${esc(o[1])}</button>`).join('');
   if($('#frCust')!==document.activeElement)$('#frCust').value=frT.customer;if($('#frNotes')!==document.activeElement)$('#frNotes').value=frT.notes;
   $('#frJobPick').classList.toggle('hide',!!frT.job);$('#frJobChip').classList.toggle('hide',!frT.job);
   if(frT.job)$('#frJobChip').innerHTML=`<span>#${esc(frT.job.job_number)} · ${esc(frT.job.client||'')}${frT.job.address?'<br><small>'+esc(frT.job.address)+'</small>':''}</span><button type="button" class="mbtn" id="frJobX">Change</button>`;
   $('#frLines').innerHTML=(frT.lines.length?frT.lines.map(l=>`<div class="frLn" data-key="${esc(l.key)}"><div class="n">${esc(l.name)}${l.tier?' · '+esc(l.tier):''}</div><div class="m">${money(l.price*l.qty)}</div><div class="frStep"><button type="button" data-a="dec" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-a="inc" aria-label="One more">+</button>${l.qty>1?'<span class="s">'+money(l.price)+' each</span>':''}</div></div>`).join(''):'<p class="empty" style="padding:8px 0">Tap Add on the items you\'re fixing.</p>')
-    +c.rows.map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')
-    +`<div class="frTot"><span>Total <small>(before tax)</small></span><b>${money(c.total)}</b></div>`;
+    +c.rows.filter(r=>r[1]>=0).map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')
+    +discH+c.rows.filter(r=>r[1]<0).map(([n,v])=>`<div class="frRow frDiscRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')+`<div class="frTot"><span>Total <small>(before tax)</small></span><b>${money(c.total)}</b></div>`;
   $('#frBarN').textContent=c.count?c.count+(c.count===1?' item':' items'):'No items yet';$('#frBarT').textContent=money(c.total);
   document.documentElement.style.setProperty('--frTop',(hdH()+12)+'px');}
 function frChanged(){frSave();frList();frTicket();}
@@ -2380,7 +2379,7 @@ $('#frList').addEventListener('click',e=>{const row=e.target.closest('.fri');if(
   if(a.dataset.a==='add'){if(i.tiers&&i.tiers.length){frOpen=i.id;frList();}else frAddLine(i);}
   else frStep(i.id+'|',a.dataset.a==='inc'?1:-1);});
 $('#frLines').addEventListener('click',e=>{const a=e.target.closest('[data-a]'),ln=e.target.closest('.frLn');if(a&&ln)frStep(ln.dataset.key,a.dataset.a==='inc'?1:-1);});
-$('#frDisc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;frT.disc=b.dataset.v;frChanged();});
+$('#frLines').addEventListener('click',e=>{const b=e.target.closest('#frDisc button');if(!b)return;frT.disc=b.dataset.v;frChanged();});
 $('#frSvc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;frT.svc=b.dataset.v;frChanged();});
 $('#frCust').addEventListener('input',e=>{frT.customer=e.target.value;frSave();});
 $('#frNotes').addEventListener('input',e=>{frT.notes=e.target.value;frSave();});
@@ -2462,7 +2461,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261210223241';let lastVer=0;
+const BUILD='20261210223554';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
