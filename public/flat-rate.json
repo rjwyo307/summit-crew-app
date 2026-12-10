@@ -4,6 +4,23 @@
   "diagnostic": 99,
   "afterHours": 199
  },
+ "discounts": [
+  {
+   "id": "senior",
+   "name": "Senior citizen",
+   "pct": 10
+  },
+  {
+   "id": "veteran",
+   "name": "Veteran",
+   "pct": 10
+  },
+  {
+   "id": "responder",
+   "name": "First responder",
+   "pct": 10
+  }
+ ],
  "cats": [
   "Service",
   "GFCI",

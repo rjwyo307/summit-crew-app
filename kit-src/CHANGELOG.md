@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-10
+- **Flat rate discounts.** The ticket has a Discount row: None, Senior citizen, Veteran or First responder (10% each by default, one per ticket). It comes off the whole ticket, service call included, and shows as its own line on the ticket, the customer view, Copy for Jobber and the office email; the ticket records which one was used (`discount` column). Change the names or percents in tools/build_flat_rate.py and rebuild flat-rate.json. Files: public/index.html (`frDiscs`, `frCalc`), public/flat-rate.json, tools/build_flat_rate.py, kit-src/supabase/flat-rate-tickets.sql.
 - **Local tab (Summit content).** Link to the City of Gillette Line Extension Policy and capital contribution fee examples. Kit users replace the Local tab with their own area.
 
 ## 2026-12-09

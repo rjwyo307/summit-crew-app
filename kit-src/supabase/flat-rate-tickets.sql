@@ -31,3 +31,6 @@ create policy "office and management mark invoiced" on public.flat_rate_tickets 
 
 grant select, insert, update on public.flat_rate_tickets to authenticated;
 grant all on public.flat_rate_tickets to service_role;
+
+-- 2026-12-10: which discount was used (e.g. "Veteran 10%"), blank for none.
+alter table public.flat_rate_tickets add column if not exists discount text not null default '';
