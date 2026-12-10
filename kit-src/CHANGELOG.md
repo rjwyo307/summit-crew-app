@@ -3,13 +3,27 @@
 Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
+## 2026-12-10
+- **Local tab (Summit content).** Link to the City of Gillette Line Extension Policy and capital contribution fee examples. Kit users replace the Local tab with their own area.
+
+## 2026-12-09
+- **Job # search finds status.** Typing a status (unscheduled, late, today, upcoming, active) in the Job # search lists those jobs. Files: public/index.html (`jobRender`).
+- **Standard heights (Summit content).** Summit's heights table and its diagram are content, not code: kit users set their own in `HT` and the heights figure.
+
 ## 2026-12-08
+- **Receptacle face drawings.** The NEMA cards and the lookup now show a face drawing for 1-15, 5-15, 5-20, 6-15, 6-20, 14-30 and 14-50 (`FACE` in public/index.html). Other configurations show text only until their faces are drawn and checked.
+- **Plugs & receptacles lookup (Calcs tab).** New "Look up" group with a NEMA lookup: type any NEMA number (L6-20, 14-50R, L21-30P, TT-30) to get volts, amps, wires, ground or not, usual copper wire size and what it's used for. Below it, cards for 23 common straight-blade and twist-lock configurations, filterable by voltage and blade type. Also in the whole-app search. Files: public/index.html (`#c-nema`).
+- **Beta login by number.** The phone field brings up a number pad, so the beta login also works with the number 000-000-0000 (typing "beta" still works). Files: public/index.html (`toEmail`).
 - **Flat rate tab.** Next to Job # (on the phone bottom bar too), for every role. The tech searches or taps a category, adds items with quantities (items with Tier 1/2/3 open a tier picker), picks the open job from the Job # list or types the customer, and sees a running total with the service call: Regular $99 (every visit), After-hours $199, or None for a scheduled job. **Show customer** opens a big full-screen price for the customer, **Copy for Jobber** copies the ticket as text for job notes, and **Send to office** saves it to a new `flat_rate_tickets` table (queued on the tablet with no signal and sent when signal comes back). Office and management get **Tickets from the field** at the bottom of the tab: copy for Jobber, mark invoiced. Whole-app search finds flat-rate items. The draft ticket survives closing the app.
   - **Prices** live in public/flat-rate.json (no part costs: the repo is public). To update, edit the price book, export the Jobber import CSV and run `python3 tools/build_flat_rate.py <csv> <version>`. A name ending in " - Tier N" becomes a tier of that item; optional CSV columns: Tier, Tags. Loaded with price book v4 (105 lines, RJ-approved).
   - **Email to the office:** each sent ticket also calls the `notify-ticket` Edge Function (Verify JWT on), which emails the ticket through Resend. Set secrets RESEND_API_KEY, OFFICE_EMAILS (comma list) and NOTIFY_FROM; without them it does nothing.
   - **Database:** run kit-src/supabase/flat-rate-tickets.sql once. Files: public/index.html (`loadFR`, `frList`, `frTicket`, `frSend`, `frInbox`), public/flat-rate.json, public/sw.js (network-first for the price list, cache crew-v2), tools/build_flat_rate.py, kit-src/supabase/flat-rate-tickets.sql.
 
 ## 2026-12-07
+- **Ask questions are saved to the Code tab.** Every question asked with Ask (and its answer) is saved and shows under a new **Crew questions** category in the Code tab, newest first, searchable from the Code search and the whole-app search. Repeat questions aren't saved twice. Marked "not reviewed"; the owner can remove any of them. The demo login can read them but its questions aren't saved. Needs table `code_asks` (see Summit's migration `code_asks`). Files: public/index.html (`ASKS`, `loadAsks`, `saveAsk`, `askBody`).
+- **Floating Top button.** Once you scroll more than a screen and a bit down any page (the handbook especially), a round Top button floats above the bottom bar. Files: public/index.html (`#ftop`).
+- **Price book open to estimators.** The tab shows for the owner and the estimator role; other management logins still can't see it. `doc_keys.owner_only` now means "no management login but the owner"; other roles listed in `roles` can still read the key (see Summit's migration `pricebook_estimator`). Files: public/index.html.
+- **Price book content swapped (Summit content only).** The owner's Price book tab now shows the flat-rate prices and tiers instead of the 2024 spreadsheet. Same key, view only. No code change beyond the tab's subtitle. Files: public/pricebook.enc, public/index.html.
 - **Price book tab (owner only).** The flat-rate price book as an encrypted page (slug `pricebook`), with categories, prices, member prices, hours and a search box. `doc_keys` gained an `owner_only` column so a page can be limited to the owner. Files: public/index.html; migration `doc_keys_owner_only`.
 - **Dwelling service calc shows the ground.** Under each phase size: the equipment grounding conductor from Table 250.122 for that breaker size. The note below gives the GEC from Table 250.66. Files: public/index.html (`SVCG`).
 - **Top button.** Every page ends with a Top button that scrolls back to the top. Files: public/index.html.

@@ -155,6 +155,15 @@ main{padding-block:24px 64px}
 .cols .on{background:color-mix(in srgb,var(--red) 10%,transparent)}
 .wire{height:20px;margin:14px 0 0;border-radius:10px;background:linear-gradient(var(--cu),var(--cu)) left/var(--w,30%) 100% no-repeat,var(--line);transition:background-size .4s}
 .fine{font-size:14px;color:var(--mute);margin-top:12px}
+.nmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.nmc{text-align:left;border:2px solid var(--rule);border-left:6px solid var(--c,var(--blue));border-radius:8px;padding:10px 12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.nmc{display:flex;gap:10px;align-items:center}.nmc .nmt{flex:1;min-width:0}
+.nmf{flex:none;width:64px;height:64px;color:var(--ink)}.nmf .fc{fill:var(--bg);stroke:currentColor;stroke-width:2}.nmf .sl{fill:currentColor}
+#nmBig .nmf{float:right;width:92px;height:92px;margin:0 0 0 10px}
+.nmc b{font-family:Staatliches,Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.02em;display:block;line-height:1}
+.nmc span{display:block;font-size:14px;font-weight:700;margin:3px 0}.nmc small{display:block;font-size:14px;color:var(--mute)}
+.nmc[aria-pressed=true]{border-color:var(--blue);outline:2px solid var(--blue)}
+
 details{margin-top:24px;border-top:2px solid var(--rule);padding-top:8px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .scroll{overflow-x:auto}
@@ -372,7 +381,7 @@ th{font-size:13px;color:var(--mute)}
   </div>
 
   <div class="rs" id="r-ht"><h2>Summit standard heights</h2>
-    <p class="sample">Sample heights, measured to the center of the box from the finished floor. RJ sets the real ones.</p>
+    <p class="sample">Measured from the finished floor. Receptacles, switches and countertop devices go to the <b>top</b> of the box. Those and the under-cabinet lights are RJ's standard; the rest are still samples.</p>
     <div class="scroll"><table class="txt num"><thead><tr><th>Item</th><th>Height</th><th>Note</th></tr></thead><tbody id="htT"></tbody></table></div>
   </div>
 
@@ -491,6 +500,7 @@ th{font-size:13px;color:var(--mute)}
     <div class="pgrp"><span class="lbl">Motors</span><div class="seg"><button data-v="motor" aria-pressed="false">Motor FLC</button><button data-v="lra" aria-pressed="false">Locked rotor</button></div></div>
     <div class="pgrp"><span class="lbl">Power</span><div class="seg"><button data-v="ohm" aria-pressed="false">Ohm's law</button><button data-v="phase" aria-pressed="false">3Φ delta / wye</button><button data-v="xfmr" aria-pressed="false">Transformer</button><button data-v="load" aria-pressed="false">Load calc</button><button data-v="ev" aria-pressed="false">EV charger</button></div></div>
     <div class="pgrp"><span class="lbl">Convert</span><div class="seg"><button data-v="frac" aria-pressed="false">Fractions</button><button data-v="temp" aria-pressed="false">Temperature</button><button data-v="len" aria-pressed="false">Length</button><button data-v="pr" aria-pressed="false">Parallel R</button></div></div>
+    <div class="pgrp"><span class="lbl">Look up</span><div class="seg"><button data-v="nema" aria-pressed="false">Plugs &amp; receptacles</button></div></div>
   </div>
 
   <div class="calc" id="c-amp">
@@ -798,6 +808,24 @@ th{font-size:13px;color:var(--mute)}
     </div>
   </div>
 
+  <div class="calc hide" id="c-nema">
+    <div class="tool">
+      <div class="ctl">
+        <div><label for="nmIn">NEMA number</label><input class="in" id="nmIn" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" value="L6-20" placeholder="L6-20, 14-50, 5-20R"></div>
+        <div><span class="lbl">Show</span><div class="seg" id="nmF"><button data-v="all" aria-pressed="true">All</button><button data-v="120" aria-pressed="false">120 V</button><button data-v="240" aria-pressed="false">240 V</button><button data-v="120/240" aria-pressed="false">120/240 V</button><button data-v="3ph" aria-pressed="false">3-phase</button></div></div>
+        <div><span class="lbl">Blade</span><div class="seg" id="nmB"><button data-v="all" aria-pressed="true">Both</button><button data-v="s" aria-pressed="false">Straight</button><button data-v="l" aria-pressed="false">Locking (L)</button></div></div>
+      </div>
+      <div class="read" aria-live="polite">
+        <div class="lbl" id="nmLbl">NEMA</div>
+        <div class="big" id="nmBig"></div>
+        <p class="why" id="nmWhy"></p>
+        <div class="cols" id="nmCols"></div>
+        <div class="fine">How to read it: <b>L</b> = twist-lock. First number = the configuration (voltage and wires). Second number = amps. <b>R</b> = receptacle, <b>P</b> = plug. A 20 A straight receptacle with a T-slot also takes the 15 A plug of the same configuration. Wire shown is the usual copper size for that breaker; check the equipment nameplate, length and 110.14(C).</div>
+      </div>
+    </div>
+    <h2 style="margin-top:26px">Common ones</h2>
+    <div class="nmg" id="nmList"></div>
+  </div>
   <div class="calc hide" id="c-ev">
     <div class="tool">
       <div class="ctl">
@@ -1073,10 +1101,12 @@ ol.steps li{margin:6px 0}
       <tr><td>Lighted sign</td><td>$10 base + $10 each</td></tr>
       <tr><td>Demo disconnect</td><td>$10</td></tr>
     </tbody></table></div>
-    <p class="fine">The utility's capital contribution fee is separate and gets paid before the permit is issued: per 100 A, $175 for 120/240 V, $315 for 120/208 V three-phase and $727 for 277/480 V three-phase.</p>
+    <p class="fine">The utility's capital contribution fee is separate and gets paid before the permit is issued. It's charged per 100 A or part of 100 A: $175 for 120/240 V, $180 for 120/208 V single-phase, $315 for 120/208 V three-phase and $727 for 277/480 V three-phase. On an upgrade, you pay only for the amps you add.</p>
+    <div class="scroll"><table class="txt"><thead><tr><th>Residential 120/240 V example</th><th>Capital fee</th></tr></thead><tbody><tr><td>New 200 A service</td><td>$350</td></tr><tr><td>Upgrade 100 A to 200 A</td><td>$175</td></tr><tr><td>Upgrade 200 A to 400 A</td><td>$350</td></tr></tbody></table></div>
   </div>
 
   <div class="rs"><h2>City utility service rules</h2>
+    <p><a href="https://www.gillettewy.gov/files/assets/public/v/2/utilities/documents/city-of-gillette-electrical-services-division-line-extension-policy_approved.pdf" target="_blank" rel="noopener">Open the full Line Extension Policy (City of Gillette)</a> for the drawings and details. Highlights:</p>
     <ul>
       <li><b>Meter height:</b> the center of the meter goes 4–5 ft above final grade, outdoors, plumb and level, fastened to studs or 2×4 blocking.</li>
       <li><b>Up to 320 A single-phase:</b> the customer supplies a meter socket with a built-in main breaker. The utility runs one residential service per lot.</li>
@@ -1252,10 +1282,14 @@ ol.steps li{margin:6px 0}
 .gnd{display:block;font-size:13px;font-weight:500;margin-top:6px;line-height:1.3}.gnd b{font-size:15px!important;display:inline!important}
 .totop{display:flex;align-items:center;gap:8px;margin:28px auto 8px;font:inherit;font-weight:700;font-size:16px;padding:12px 22px;border:3px solid var(--rule);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
 .totop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#ftop{position:fixed;right:16px;bottom:24px;z-index:19;display:flex;align-items:center;gap:6px;font:700 15px Barlow,sans-serif;padding:11px 16px;border:3px solid var(--rule);border-radius:99px;background:var(--bg);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;transition:opacity .2s,transform .2s}
+#ftop.off{opacity:0;transform:translateY(12px);pointer-events:none}
+#ftop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){#ftop{bottom:calc(80px + env(safe-area-inset-bottom));right:12px}}
 </style>
-<section class="tab" id="t-price" data-roles="management">
+<section class="tab" id="t-price" data-roles="estimator management">
   <h1>Price book</h1>
-  <p class="sub">Flat-rate prices for every task. Only you can see this page.</p>
+  <p class="sub">Flat-rate prices and tiers. View only. You and the estimator see this page.</p>
   <iframe class="xsopF" title="Flat-rate price book" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 <section class="tab" id="t-act" data-roles="management">
@@ -1416,7 +1450,7 @@ let role='field',realRole=null,DEMO=false;const OWNER=()=>!!(LIVE&&me&&me.is_own
 const LIVE=/(\.pages\.dev|seswyo\.com)$/.test(location.hostname);
 const sb=LIVE&&window.supabase?window.supabase.createClient('https://pnniomxkwbihakwatlmw.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBubmlvbXhrd2JpaGFrd2F0bG13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzU0OTUsImV4cCI6MjExMjA1MTQ5NX0.4jOHO8rLBNwYRFDzvFB0gRbj5AJ7p61xfIMloJsjv58',{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let me=null;
-const toEmail=p=>{if(String(p).trim().toLowerCase()==='beta')return 'beta@crew.seswyo.com';const d=String(p).replace(/\D/g,'').slice(-10);return d.length===10?d+'@crew.seswyo.com':null;};
+const toEmail=p=>{if(String(p).trim().toLowerCase()==='beta')return 'beta@crew.seswyo.com';const d=String(p).replace(/\D/g,'').slice(-10);if(d==='0000000000')return 'beta@crew.seswyo.com';return d.length===10?d+'@crew.seswyo.com':null;};
 function showLogin(msg){$('#app').classList.add('hide');$('#pwset').classList.add('hide');$('#login').classList.remove('hide');const e=$('#loginErr');e.textContent=msg||'';e.classList.toggle('hide',!msg);}
 const ME_KEY='crew.me';
 const saveMe=d=>{try{localStorage.setItem(ME_KEY,JSON.stringify(d));}catch(x){}};
@@ -1743,7 +1777,7 @@ $('#stS').addEventListener('change',bendAll);bendAll();
 /* ---------- residential ---------- */
 const PROT=[['Kitchen','Yes','Yes','All 125–250 V receptacles, plus the dishwasher outlet'],['Living, family, dining, den, bedroom, sunroom, rec room','Yes','No','Unless within 6 ft of a sink'],['Closets and hallways','Yes','No',''],['Laundry area','Yes','Yes','Includes the 240 V dryer receptacle'],['Bathroom','No','Yes','All receptacles'],['Garage and accessory building','No','Yes','All 125–250 V receptacles'],['Basement, finished or not','Where it\'s a listed room type','Yes','All receptacles'],['Crawl space at or below grade','No','Yes',''],['Outdoors','No','Yes','Including outdoor outlets under 210.8(F)'],['Within 6 ft of a sink, tub or shower','—','Yes','Any room']];
 $('#protT tbody').innerHTML=PROT.map(r=>`<tr><td data-l="Area"><b>${r[0]}</b></td><td data-l="AFCI" class="${r[1]==='Yes'?'y':''}">${r[1]}</td><td data-l="GFCI" class="${r[2]==='Yes'?'y':''}">${r[2]}</td><td data-l="Notes">${r[3]}</td></tr>`).join('');
-const HT=[['Receptacles','16"','To center'],['Switches','48"','To center'],['Kitchen counter receptacles','44"','36" counter, 8" above'],['Under-cabinet light feed','54"','Behind the upper cabinet'],['Washer receptacle','42"','Above the washer box'],['Dryer receptacle','24"','Behind the dryer'],['Range receptacle','6"','Centered in the opening'],['TV location','60"','Ask the customer'],['Thermostat','60"',''],['Garage door opener','Ceiling','Within 3 ft of the motor']];
+const HT=[['Receptacles','18"','To top of box'],['Switches','48"','To top of box'],['Countertop devices','48"','To top of box'],['Under-cabinet lights','55"','Behind the upper cabinet'],['Washer receptacle','42"','Above the washer box'],['Dryer receptacle','24"','Behind the dryer'],['Range receptacle','6"','Centered in the opening'],['TV location','60"','Ask the customer'],['Thermostat','60"',''],['Garage door opener','Ceiling','Within 3 ft of the motor']];
 $('#htT').innerHTML=HT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 const CHK=['Boxes set to finish depth for the drywall thickness (½" or ⅝")','At least 6" of free conductor in each box, with 3" sticking out past the face (300.14)','NM stapled within 12" of boxes (8" for single-gang boxes without clamps) and every 4½ ft (334.30)','Holes 1¼" back from the face of the stud, or a nail plate added (300.4)','Grounds made up and box fill checked','Two small-appliance circuits, plus the laundry, bath and garage 20 A circuits','AFCI and GFCI plan matches the room list','Smoke and CO locations roughed in and interconnect run','Outdoor receptacles at front and back, plus the HVAC service receptacle','Attic guard strips within 6 ft of the scuttle hole','Light and switch at the attic entrance if there\'s equipment up there','Home runs labeled at the panel','Panel working space clear (see the Safety tab)'];
 const TRK=['Cab clear: no trash, food wrappers or loose cups','Dash and seats clear of paperwork and tools','Ladders strapped and racks secure','Tools put back in their spot, nothing loose in the bed','Walk-around: tires, lights, leaks','Fuel above a quarter tank at the end of the day'];
@@ -1760,7 +1794,9 @@ const CODE=[{"c": "General", "t": "Termination temperature (60°C vs 75°C)", "p
 const BUR=[['Most places not listed below',24,6,18,12,6],['Under 2 in concrete in a trench',18,6,12,6,6],['Under a building','0 in raceway',0,0,'0 in raceway','0 in raceway'],['Under a 4 in exterior slab, no vehicles, slab 6 in past',18,4,4,'6 (4 in raceway)','6 (4 in raceway)'],['Streets, roads, alleys, commercial driveways and parking lots',24,24,24,24,24],['One- and two-family driveways and parking',18,18,18,12,18],['Airport runways',18,18,18,18,18]];
 const BH=['Location','Direct burial','RMC / IMC','PVC','Dwelling 120 V GFCI','Landscape ≤30 V'];
 const burHTML=()=>'<p class="lbl" style="margin:10px 0 4px">Minimum cover, inches (Table 300.5)</p><div class="scroll"><table class="num stack burT"><thead><tr>'+BH.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+BUR.map(r=>'<tr>'+r.map((v,i)=>`<td data-l="${BH[i]}"${i?'':' style="white-space:normal"'}>${i===0?'<b>'+v+'</b>':v}</td>`).join('')+'</tr>').join('')+'</tbody></table></div><p class="fine">Cover means from the top of the cable or raceway to finished grade. The dwelling 120 V column applies only to residential branch circuits that are GFCI protected. Under a building, the wiring has to be in raceway, or in cable identified for direct burial.</p>';
-const CATS=['All',...new Set(CODE.map(x=>x.c))];let cCat='All';
+const CATS=['All',...new Set(CODE.map(x=>x.c)),'Crew questions'];let cCat='All';
+const ASK_KEY='crew.asks';let ASKS=[];try{ASKS=JSON.parse(localStorage.getItem(ASK_KEY)||'[]');}catch(e){}
+const askItem=r=>({id:r.id,ask:true,c:'Crew questions',t:r.question,p:'Asked '+new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),d:r.answer,r:['field','estimator','management']});
 $('#cCat').innerHTML=CATS.map(c=>`<button data-v="${c}" aria-pressed="${c==='All'}">${c}</button>`).join('');
 for(const x of [...CODE,...HB])if(x.r.includes('field')&&!x.r.includes('estimator'))x.r.push('estimator');
 function list(el,q,data,meta){
@@ -1837,8 +1873,8 @@ Object.assign(FIGX,{
 'Smoke and CO':S(282,'Smoke alarms in every bedroom and outside sleeping areas; CO outside sleeping areas',
  `<rect class="ln th" x="10" y="10" width="380" height="210"/>${[[10,10,120,100,'Bedroom'],[130,10,120,100,'Bedroom'],[250,10,140,100,'Bedroom'],[10,150,140,70,'Bath'],[230,150,160,70,'Kitchen']].map(([x,y,w,h,l])=>`<rect class="ln" x="${x}" y="${y}" width="${w}" height="${h}"/><text x="${x+w/2}" y="${y+h-10}" text-anchor="middle" class="sm">${l}</text>`).join('')}<text x="190" y="136" text-anchor="middle" class="sm">Hallway</text>${[[70,40],[190,40],[320,40],[100,128]].map(([x,y])=>`<circle class="sa" cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y+5}" text-anchor="middle" class="sml">S</text>`).join('')}<circle class="co" cx="280" cy="128" r="12"/><text x="280" y="133" text-anchor="middle" class="sml">CO</text>${hd(150,186,160,'3 ft',0)}<text x="20" y="240" class="sm">S = smoke alarm, CO = carbon monoxide alarm.</text><text x="20" y="256" class="sm">Keep alarms 3 ft from the bath door.</text><text x="20" y="272" class="sm">Near cooking: photoelectric 6 ft+, ionization 20 ft+.</text>`),
 'Mounting heights':S(250,'Summit standard mounting heights',
- (()=>{const items=[['Range receptacle',6],['Receptacles',16],['Dryer',24],['Washer',42],['Counter receptacles',44],['Switches',48],['Under-cabinet feed',54],['Thermostat',60]];const x0=150,sc=3.2;
- return items.map(([l,h],i)=>{const y=24+i*26;return `<text x="${x0-8}" y="${y+5}" text-anchor="end" class="sm">${l}</text><rect class="hb" x="${x0}" y="${y-8}" width="${h*sc}" height="16" rx="3"/><text x="${x0+h*sc+6}" y="${y+5}" class="dl">${h} in</text>`;}).join('')+`<text x="200" y="244" text-anchor="middle" class="sm">Sample heights to center of box. RJ sets the real ones.</text>`;})()),
+ (()=>{const items=[['Range receptacle',6],['Receptacles',18],['Dryer',24],['Washer',42],['Countertop devices',48],['Switches',48],['Under-cabinet lights',55],['Thermostat',60]];const x0=150,sc=3.2;
+ return items.map(([l,h],i)=>{const y=24+i*26;return `<text x="${x0-8}" y="${y+5}" text-anchor="end" class="sm">${l}</text><rect class="hb" x="${x0}" y="${y-8}" width="${h*sc}" height="16" rx="3"/><text x="${x0+h*sc+6}" y="${y+5}" class="dl">${h} in</text>`;}).join('')+`<text x="200" y="244" text-anchor="middle" class="sm">Receptacles, switches, countertop: to top of box.</text>`;})()),
 'Bathroom basin receptacle':S(200,'Bathroom receptacle within 3 ft of the outside edge of each basin',
  `<line class="ln th" x1="10" y1="180" x2="390" y2="180"/><rect class="fl" x="60" y="110" width="240" height="70"/><line class="ln th" x1="60" y1="110" x2="300" y2="110"/><path class="ln" d="M120 110 q40 22 80 0"/><text x="160" y="146" text-anchor="middle" class="sm">Basin</text>${rec(300,80)}${hd(200,300,60,'3 ft max')}<text x="200" y="22" text-anchor="middle" class="sm">On the wall, a partition or the side of the vanity.</text><text x="200" y="198" text-anchor="middle" class="sm">20 A bathroom circuit, GFCI.</text>`)
 });
@@ -1912,9 +1948,10 @@ window.__FIG=FIG;
 const figHTML=t=>FIG[t]?`<figure class="cfig">${FIG[t]}<figcaption>Drawn for Summit. Not to scale.</figcaption></figure>`:'';
 let openCode=null;
 function cd(){const q=$('#cq').value.trim().toLowerCase();
-  const rows=CODE.filter(x=>(cCat==='All'||x.c===cCat)&&x.r.includes(role)&&(!q||(x.t+' '+x.d+' '+x.p+' '+x.c+(x.t==='Underground cover'?' burial depth bury trench ditch':'')+(x.t==='Strapping and securing'?' strap staple support secure spacing hanger clip '+STRAP.map(r=>r.join(' ')).join(' '):'')+(x.t==='Grounding and bonding'?' ground rod electrode ufer bond bonding jumper water pipe gas csst subpanel neutral bonding screw detached building gec egc':'')).toLowerCase().includes(q)));
-  $('#codeList').innerHTML=rows.length?rows.map(x=>{const op=openCode===x.t;return `<div class="item ci${op?' open':''}"><button type="button" class="cbtn" aria-expanded="${op}" data-t="${esc(x.t)}"><span class="cat">${esc(x.c)}</span><h3>${esc(x.t)}</h3><span class="pg">${esc(x.p)}</span></button><div class="cbody"${op?'':' hidden'}>${figHTML(x.t)}<p>${esc(x.d)}</p>${x.t==='Underground cover'?burHTML():''}${x.t==='Strapping and securing'?strapHTML():''}${x.t==='Grounding and bonding'?GB():''}</div></div>`;}).join(''):'<div class="empty">Nothing matches that search.</div>';}
-$('#codeList').addEventListener('click',e=>{const b=e.target.closest('.cbtn');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');
+  const rows=[...CODE,...ASKS].filter(x=>(cCat==='All'||x.c===cCat)&&x.r.includes(role)&&(!q||(x.t+' '+x.d+' '+x.p+' '+x.c+(x.t==='Underground cover'?' burial depth bury trench ditch':'')+(x.t==='Strapping and securing'?' strap staple support secure spacing hanger clip '+STRAP.map(r=>r.join(' ')).join(' '):'')+(x.t==='Grounding and bonding'?' ground rod electrode ufer bond bonding jumper water pipe gas csst subpanel neutral bonding screw detached building gec egc':'')).toLowerCase().includes(q)));
+  $('#codeList').innerHTML=rows.length?rows.map(x=>{const op=openCode===x.t;return `<div class="item ci${op?' open':''}"><button type="button" class="cbtn" aria-expanded="${op}" data-t="${esc(x.t)}"><span class="cat">${esc(x.c)}</span><h3>${esc(x.t)}</h3><span class="pg">${esc(x.p)}</span></button><div class="cbody"${op?'':' hidden'}>${x.ask?askBody(x):figHTML(x.t)+'<p>'+esc(x.d)+'</p>'}${x.t==='Underground cover'?burHTML():''}${x.t==='Strapping and securing'?strapHTML():''}${x.t==='Grounding and bonding'?GB():''}</div></div>`;}).join(''):'<div class="empty">Nothing matches that search.</div>';}
+$('#codeList').addEventListener('click',async e=>{const rm=e.target.closest('.askrm');if(rm){if(!confirmRm(rm))return;const {error}=await sb.from('code_asks').delete().eq('id',rm.dataset.id);if(error){rm.textContent='Couldn\'t remove';return;}ASKS=ASKS.filter(a=>a.id!==rm.dataset.id);saveAsks();openCode=null;cd();return;}
+  const b=e.target.closest('.cbtn');if(!b)return;const it=b.parentNode,op=!it.classList.contains('open');
   it.classList.toggle('open',op);b.setAttribute('aria-expanded',op);it.querySelector('.cbody').hidden=!op;openCode=op?b.dataset.t:null;});
 seg('#cCat',v=>{cCat=v;cd();});
 $('#hbq').addEventListener('input',hb);$('#cq').addEventListener('input',cd);
@@ -2020,21 +2057,43 @@ const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-o
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
-  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&((t!=='t-act'&&t!=='t-price')||OWNER()));
+  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');buildBnav(navl);
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  loadJobs();logOpen();loadFR();frInbox();frFlush();
+  loadJobs();logOpen();loadFR();frInbox();frFlush();if(['field','estimator','management'].includes(role))loadAsks();
   loadX();if(role==='office'||role==='management')loadSop();if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();
 }
 /* ---------- global search ---------- */
-const CALCS=[['amp','Ampacity: wire size by amps','ampacity wire size romex nm thhn amps breaker 60 75 table 310.16 aluminum'],['amp','A/C unit wire and breaker','ac a/c air conditioner condenser mini split heat pump mca mocp hacr nameplate','ac'],['amp','Dwelling service conductor size','service feeder 310.12 83% dwelling 200 amp','svc'],['vd','Voltage drop','voltage drop vd long run distance 3% 5%'],['box','Box fill','box fill 314.16 cubic inch device box volume'],['cf','Conduit fill','conduit fill emt pvc flex fmc sealtight lfmc raceway pipe size chapter 9'],['load','Dwelling load calc','load calculation 220.82 service size house optional method'],['ev','EV charger sizing','ev charger electric vehicle tesla continuous 125% 625'],['boxcap','Box capacity','box capacity volume cubic inch max conductors 314.16 table'],['gec','Grounding electrode conductor (GEC)','gec grounding electrode conductor ground rod ufer 250.66'],['egc','Equipment grounding conductor (EGC)','egc equipment ground ground wire size 250.122 upsize'],['motor','Motor full-load current','motor flc full load amps hp horsepower 430.250 430.248 single phase three phase synchronous pump'],['lra','Locked rotor current','locked rotor lra code letter starting amps inrush generator'],['ohm','Ohm\'s law','ohms law volts amps watts resistance power'],['phase','3 phase delta / wye','three phase delta wye kva line phase voltage high leg'],['xfmr','Transformer amps','transformer kva fla primary secondary'],['frac','Fractions and decimals','decimal equivalents fraction inches mm 64ths'],['temp','Temperature converter','temperature fahrenheit celsius'],['len','Length converter','length feet meters inches mm conversion'],['pr','Parallel resistance','parallel resistors resistance']];
+/* ---------- NEMA plugs and receptacles ---------- */
+{const C={'1':['125 V','2 wires, no ground','120',0],'2':['250 V','2 wires, no ground','240',0],'5':['125 V','hot, neutral, ground','120',1],'6':['250 V','2 hots + ground, no neutral','240',1],'7':['277 V','hot, neutral, ground','277',1],'10':['125/250 V','2 hots + neutral, NO ground','120/240',0],'11':['250 V 3-phase','3 hots, no ground','3ph',0],'14':['125/250 V','2 hots, neutral, ground','120/240',1],'15':['250 V 3-phase','3 hots + ground','3ph',1],'18':['120/208 V 3-phase wye','3 hots + neutral, no ground','3ph',0],'21':['120/208 V 3-phase wye','3 hots, neutral, ground','3ph',1],'22':['277/480 V 3-phase wye','3 hots, neutral, ground','3ph',1],'23':['347/600 V 3-phase wye','3 hots, neutral, ground','3ph',1],
+ 'L8':['480 V','2 hots + ground','480',1],'L9':['600 V','2 hots + ground','600',1],'L12':['480 V 3-phase','3 hots, no ground','3ph',0],'L13':['600 V 3-phase','3 hots, no ground','3ph',0],'L16':['480 V 3-phase','3 hots + ground','3ph',1],'L17':['600 V 3-phase','3 hots + ground','3ph',1],'L19':['277/480 V 3-phase wye','3 hots + neutral, no ground','3ph',0]};
+const R5=(o)=>`<rect class="fc" x="3" y="3" width="54" height="54" rx="10"/>${o}`,CI=(o)=>`<circle class="fc" cx="30" cy="30" r="27"/>${o}`,r=(x,y,w,h)=>`<rect class="sl" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`,G=(y)=>`<circle class="sl" cx="30" cy="${y}" r="4.5"/>`;
+ const FACE={'1-15':R5(r(18,18,5,22)+r(37,20,5,18)),'5-15':R5(r(17,12,5,20)+r(38,13,5,17)+G(43)),'5-20':R5(r(17,12,5,20)+r(10,19.5,9,5)+r(38,13,5,17)+G(43)),'6-15':R5(r(9,18,16,5)+r(35,18,16,5)+G(40)),'6-20':R5(r(9,18,16,5)+r(14.5,10,5,10)+r(35,18,16,5)+G(40)),'14-30':CI(G(14)+r(11,23,5,14)+r(44,23,5,14)+r(27.5,35,5,14)+r(27.5,44,10,5)),'14-50':CI(G(14)+r(10,22,6,16)+r(44,22,6,16)+r(27,35,6,16))};
+ const faceSVG=(c,cls)=>FACE[c]?`<svg class="${cls}" viewBox="0 0 60 60" role="img" aria-label="${c}R receptacle face">${FACE[c]}</svg>`:'';
+ const W={15:'14 Cu',20:'12 Cu',30:'10 Cu',50:'6 Cu NM (8 Cu THHN at 75°C)',60:'4 Cu NM (6 Cu THHN at 75°C)'};
+ const COM=[['1-15','Old 2-prong outlets and plugs. No ground.'],['5-15','The standard outlet. Lamps, chargers, most cord-and-plug stuff.'],['5-20','20 A outlet with the T-slot. Kitchens, garages, commercial. Takes 5-15 plugs too.'],['6-15','Small 240 V window A/C, small compressors.'],['6-20','240 V window A/C, shop tools, small heaters.'],['6-30','Welders, compressors, small kilns.'],['6-50','Welders, Level 2 EV chargers, kilns.'],['10-30','Old dryer outlet, no ground. Existing installs only (250.140); new work is 14-30.'],['10-50','Old range outlet, no ground. Existing installs only; new work is 14-50.'],['14-30','Dryer.'],['14-50','Range, EV charger, 50 A RV hookup.'],['TT-30','30 A RV hookup, 120 V only.'],['L5-20','120 V generators and commercial equipment.'],['L5-30','Generators, boats and marinas, 120 V equipment.'],['L6-20','240 V equipment, shop machines, server PDUs.'],['L6-30','240 V equipment, welders, server PDUs.'],['L14-20','120/240 V generators and equipment.'],['L14-30','Portable generator to inlet box or transfer switch. The common one.'],['L14-50','Bigger portable generators (some use CS6364/CS6365 instead).'],['L15-20','3-phase 240 V equipment.'],['L15-30','3-phase 240 V equipment.'],['L21-20','3-phase 120/208 V equipment.'],['L21-30','3-phase 120/208 V equipment, data-center PDUs.']];
+ const parse=v=>{v=String(v).toUpperCase().replace(/\s+/g,'').replace(/^NEMA/,'');if(/^TT-?30[RP]?$/.test(v))return{code:'TT-30',v:'125 V',w:'hot, neutral, ground',k:'120',g:1,a:30,l:0,rp:/[RP]$/.test(v)?v.slice(-1):''};
+  const m=v.match(/^(L)?(\d{1,2})-(\d{2})([RP])?$/);if(!m)return null;const lk=!!m[1],key=(lk&&C['L'+m[2]])?'L'+m[2]:m[2],c=C[key];if(!c)return null;return{code:(lk?'L':'')+m[2]+'-'+m[3],v:c[0],w:c[1],k:c[2],g:c[3],a:+m[3],l:lk,rp:m[4]||''};};
+ let F='all',B='all';
+ const draw=()=>{const x=parse($('#nmIn').value);
+  if(!x){$('#nmBig').textContent='?';$('#nmWhy').textContent='Type it like L6-20, 14-50 or 5-20R.';$('#nmCols').innerHTML='';}
+  else{$('#nmBig').innerHTML=faceSVG(x.code,'nmf')+esc(x.code+(x.rp||''));const use=(COM.find(c=>c[0]===x.code)||[])[1];
+   $('#nmWhy').innerHTML=esc(`${x.v}, ${x.a} A, ${x.l?'twist-lock':'straight blade'}${x.rp==='R'?' receptacle':x.rp==='P'?' plug':''}. ${x.w[0].toUpperCase()+x.w.slice(1)}.`)+(use?'<br><b>Used for:</b> '+esc(use):'')+(x.g?'':'<br><b>No ground pin.</b>');
+   $('#nmCols').innerHTML=[['Volts',x.v.replace(/ 3-phase.*/,'')+(/3-phase/.test(x.v)?' 3Φ':'')],['Amps',x.a+' A'],['Wire',W[x.a]||'Size by load']].map(([l,v])=>`<div><span class="lbl">${l}</span><b>${esc(v)}</b></div>`).join('');}
+  const cur=x?x.code:'';
+  $('#nmList').innerHTML=COM.map(([c,u])=>{const y=parse(c);return [c,u,y];}).filter(([c,u,y])=>(F==='all'||y.k===F)&&(B==='all'||(B==='l')===!!y.l)).map(([c,u,y])=>`<button type="button" class="nmc" data-c="${c}" aria-pressed="${c===cur}" style="--c:${y.k==='3ph'?'var(--cu)':y.k==='120/240'?'var(--ok)':y.k==='240'?'var(--red)':'var(--blue)'}"><div class="nmt"><b>${c}</b><span>${esc(y.v)} · ${y.a} A${y.g?'':' · no ground'}</span><small>${esc(u)}</small></div>${faceSVG(c,'nmf')}</button>`).join('')||'<div class="empty">None in that filter.</div>';};
+ $('#nmIn').addEventListener('input',draw);
+ seg('#nmF',v=>{F=v;draw();});seg('#nmB',v=>{B=v;draw();});
+ $('#nmList').addEventListener('click',e=>{const b=e.target.closest('.nmc');if(!b)return;$('#nmIn').value=b.dataset.c;draw();$('#c-nema .read').scrollIntoView({behavior:'smooth',block:'center'});});
+ draw();window.__nema=parse;}
+const CALCS=[['nema','NEMA plugs and receptacles','nema plug receptacle outlet cord cap twist lock locking l6-20 l6-30 l14-30 l5-30 14-50 14-30 6-50 6-20 5-20 tt-30 rv dryer range generator welder'],['amp','Ampacity: wire size by amps','ampacity wire size romex nm thhn amps breaker 60 75 table 310.16 aluminum'],['amp','A/C unit wire and breaker','ac a/c air conditioner condenser mini split heat pump mca mocp hacr nameplate','ac'],['amp','Dwelling service conductor size','service feeder 310.12 83% dwelling 200 amp','svc'],['vd','Voltage drop','voltage drop vd long run distance 3% 5%'],['box','Box fill','box fill 314.16 cubic inch device box volume'],['cf','Conduit fill','conduit fill emt pvc flex fmc sealtight lfmc raceway pipe size chapter 9'],['load','Dwelling load calc','load calculation 220.82 service size house optional method'],['ev','EV charger sizing','ev charger electric vehicle tesla continuous 125% 625'],['boxcap','Box capacity','box capacity volume cubic inch max conductors 314.16 table'],['gec','Grounding electrode conductor (GEC)','gec grounding electrode conductor ground rod ufer 250.66'],['egc','Equipment grounding conductor (EGC)','egc equipment ground ground wire size 250.122 upsize'],['motor','Motor full-load current','motor flc full load amps hp horsepower 430.250 430.248 single phase three phase synchronous pump'],['lra','Locked rotor current','locked rotor lra code letter starting amps inrush generator'],['ohm','Ohm\'s law','ohms law volts amps watts resistance power'],['phase','3 phase delta / wye','three phase delta wye kva line phase voltage high leg'],['xfmr','Transformer amps','transformer kva fla primary secondary'],['frac','Fractions and decimals','decimal equivalents fraction inches mm 64ths'],['temp','Temperature converter','temperature fahrenheit celsius'],['len','Length converter','length feet meters inches mm conversion'],['pr','Parallel resistance','parallel resistors resistance']];
 const TN=Object.fromEntries(TABS);
 let IDX=[];
 const sopF=$('#sopF');
@@ -2058,7 +2117,7 @@ function buildIdx(ok){
   const add=(tab,title,text,go)=>{if(allowed.has(tab))IDX.push({tab,title,text,lc:(title+' '+text).toLowerCase(),go});};
   for(const c of CALCS)add('t-calc',c[1],c[2],()=>{$('#calcPick button[data-v="'+c[0]+'"]').click();if(c[3]){$('#mode [data-v='+c[3]+']').click();}return $('#c-'+c[0]);});
   for(const x of HB)if(x.r.includes(role))add('t-hb',x.t,'Handbook p. '+x.p+'. '+x.d,()=>{$('#hbq').value=x.t;hb();return $('#hbList');});
-  for(const x of CODE)if(x.r.includes(role))add('t-code',x.t,x.c+'. '+x.p+'. '+x.d+(x.t==='Strapping and securing'?' Strap staple support secure spacing. '+STRAP.map(r=>r[0]+' '+r[2]).join('. '):'')+(x.t==='Grounding and bonding'?' Ground rod electrode Ufer bonding jumper water pipe gas CSST subpanel bonding screw detached building.':''),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode=x.t;cd();return $('#codeList .ci.open');});
+  for(const x of [...CODE,...ASKS])if(x.r.includes(role))add('t-code',x.t,x.c+'. '+x.p+'. '+x.d+(x.t==='Strapping and securing'?' Strap staple support secure spacing. '+STRAP.map(r=>r[0]+' '+r[2]).join('. '):'')+(x.t==='Grounding and bonding'?' Ground rod electrode Ufer bonding jumper water pipe gas CSST subpanel bonding screw detached building.':''),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode=x.t;cd();return $('#codeList .ci.open');});
   add('t-code','Underground cover depth (300.5)','burial depth bury trench ditch underground cover '+BUR.map(r=>r.join(' ')).join(' '),()=>{cCat='All';for(const b of $('#cCat').children)b.setAttribute('aria-pressed',b.dataset.v==='All');$('#cq').value='';openCode='Underground cover';cd();return $('#codeList .ci.open');});
   for(const [t] of ok){if(t==='t-calc'||t==='t-hb'||t==='t-code'||t==='t-home'||t==='t-flat')continue;
     const sec=$('#'+t);
@@ -2106,6 +2165,16 @@ function buildCtx(){if(askCtx)return askCtx;const n=t=>t.replace(/\s+/g,' ').tri
   const g=document.createElement('div');g.innerHTML=GB();parts.push('## Grounding and bonding details\n'+n(g.textContent));
   for(const id of ['t-res','t-com','t-local'])parts.push(`## ${$('#'+id+' h1').textContent} tab\n`+n($('#'+id).textContent));
   return askCtx=parts.join('\n\n');}
+function fmtAns(txt){let src=[],origin=[];const lines=txt.split('\n').filter(l=>{const t=l.trim();if(/^sections:/i.test(t)){src=t.replace(/^sections:\s*/i,'').split('|').map(x=>x.trim()).filter(Boolean);return false;}if(/^source:/i.test(t)){origin.push(t.replace(/^source:\s*/i,''));return false;}return true;});
+  let html='',inList=false;for(const l of lines){const t=l.trim();if(!t){if(inList){html+='</ul>';inList=false;}continue;}
+    if(/^[-•*]\s+/.test(t)){if(!inList){html+='<ul>';inList=true;}html+='<li>'+esc(t.replace(/^[-•*]\s+/,''))+'</li>';}else{if(inList){html+='</ul>';inList=false;}html+='<p>'+esc(t)+'</p>';}}
+  if(inList)html+='</ul>';return {html,src,gen:origin.some(o=>/general/i.test(o)),origin};}
+function askBody(x){const a=fmtAns(x.d);return (a.gen?'<div class="srcTag gen">From general NEC knowledge: verify in the code book</div>':'')+a.html+'<p class="note">From Ask. Not reviewed by RJ yet; confirm anything that matters in the code book.</p>'+(OWNER()?`<button type="button" class="mbtn askrm" data-id="${esc(x.id)}">Remove</button>`:'');}
+function confirmRm(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove';},4000);return false;}
+function saveAsks(){try{localStorage.setItem(ASK_KEY,JSON.stringify(ASKS));}catch(e){}}
+async function loadAsks(){if(!LIVE||!sb||!navigator.onLine)return;const {data,error}=await sb.from('code_asks').select('id,question,answer,created_at').order('created_at',{ascending:false}).limit(500);if(error||!data)return;ASKS=data.map(askItem);saveAsks();cd();if(!$('#app').classList.contains('hide'))buildIdx(TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)));}
+async function saveAsk(q,answer){if(DEMO||!me)return;if(ASKS.some(a=>a.t.trim().toLowerCase()===q.toLowerCase()))return;
+  const {data,error}=await sb.from('code_asks').insert({question:q,answer}).select('id,question,answer,created_at').single();if(error||!data)return;ASKS.unshift(askItem(data));saveAsks();cd();}
 function showAnswer(txt){const box=$('#askA');let src=[],origin=[];const lines=txt.split('\n').filter(l=>{const t=l.trim();if(/^sections:/i.test(t)){src=t.replace(/^sections:\s*/i,'').split('|').map(x=>x.trim()).filter(Boolean);return false;}if(/^source:/i.test(t)){origin.push(t.replace(/^source:\s*/i,''));return false;}return true;});
   let html='',inList=false;for(const l of lines){const t=l.trim();if(!t){if(inList){html+='</ul>';inList=false;}continue;}
     if(/^[-•*]\s+/.test(t)){if(!inList){html+='<ul>';inList=true;}html+='<li>'+esc(t.replace(/^[-•*]\s+/,''))+'</li>';}else{if(inList){html+='</ul>';inList=false;}html+='<p>'+esc(t)+'</p>';}}
@@ -2123,7 +2192,7 @@ $('#askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('#as
   box.innerHTML='<p>Looking it up…</p>';const b=$('#askF .askb');b.disabled=true;
   try{const {data,error}=await sb.functions.invoke('ask-code',{body:{question:q,context:buildCtx()}});
     if(error){let m='Couldn\'t get an answer. Try again.';try{const j=await error.context.json();if(j.error)m=j.error;}catch(x){}throw new Error(m);}
-    showAnswer(data.answer||'No answer came back. Try asking another way.');
+    showAnswer(data.answer||'No answer came back. Try asking another way.');if(data.answer)saveAsk(q,data.answer);
   }catch(x){box.innerHTML='<p>'+esc(x.message)+'</p>';}finally{b.disabled=false;}});
 
 /* residential figures */
@@ -2172,7 +2241,7 @@ function indexX(t){const d=xDoc(t);if(!d||!d.body||!d.querySelector('section'))r
     IDX.push({tab:t,title:head,text:el.textContent.replace(/\s+/g,' ').trim(),lc:(TN[t]+' '+head+' '+el.textContent).toLowerCase(),go:()=>{setTimeout(()=>xScroll(t,el),60);return null;}});}}
 let xLoaded=false;
 async function loadX(){
-  for(const [t,slug] of Object.entries(XSOP)){if(!$('#'+t).dataset.roles.split(' ').includes(role)||(t==='t-price'&&!OWNER()))continue;const f=xF(t);if(f.src)continue;
+  for(const [t,slug] of Object.entries(XSOP)){if(!$('#'+t).dataset.roles.split(' ').includes(role)||(t==='t-price'&&!OWNER()&&role!=='estimator'))continue;const f=xF(t);if(f.src)continue;
     f.addEventListener('load',()=>{xTheme(t);xFit(t);const d=xDoc(t);if(!d)return;try{new ResizeObserver(()=>xFit(t)).observe(d.body);}catch(e){}
       d.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');e.preventDefault();
         if(h.startsWith('#go:')){const to=h.slice(4);if(TN[to])show(to);return;}const el=d.getElementById(h.slice(1));if(el)xScroll(t,el);});
@@ -2191,7 +2260,7 @@ const JOB_KEY='crew.jobs';let JOBS=[],jobShown=60;
 const SAMPLEJOBS=[{job_number:4385,title:'Wire radon fan',client:'Sample Client',address:'42 Main St, Gillette',status:'unscheduled',start_at:null,created_at:'2026-12-04T19:59:51Z'},{job_number:4384,title:'Ground testing',client:'Sample Builder',address:'Gillette',status:'archived',start_at:'2026-12-04T07:00:00Z',created_at:'2026-12-04T18:50:59Z'}];
 function jobDate(j){const d=j.start_at||j.created_at;return d?new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Denver'}):'';}
 function jobRender(){const q=($('#jobQ').value||'').trim().toLowerCase();const words=q.split(/\s+/).filter(Boolean);
-  let rows=JOBS;if(words.length)rows=rows.filter(j=>{const h=(j.job_number+' '+(j.title||'')+' '+(j.client||'')+' '+(j.address||'')).toLowerCase();return words.every(w=>h.includes(w));});
+  let rows=JOBS;if(words.length)rows=rows.filter(j=>{const h=(j.job_number+' '+(j.title||'')+' '+(j.client||'')+' '+(j.address||'')+' '+(j.status||'').replace(/_/g,' ')).toLowerCase();return words.every(w=>h.includes(w));});
   const show=rows.slice(0,words.length?200:jobShown);
   $('#jobList').innerHTML=show.length?show.map(j=>'<div class="job"><div class="no" title="Tap to copy">#'+j.job_number+'</div><div><div class="tt">'+esc(j.title||'(no title)')+(j.status?'<span class="st '+esc(j.status)+'">'+esc(j.status.replace(/_/g,' '))+'</span>':'')+'</div><div class="cl">'+esc(j.client||'')+'</div>'+(j.address?'<div class="ad">'+esc(j.address)+'</div>':'')+'<div class="ad">'+jobDate(j)+(j.jobber_url&&role!=='field'?' · <a href="'+esc(j.jobber_url)+'" target="_blank" rel="noopener">Open in Jobber</a>':'')+'</div></div></div>').join('')+(!words.length&&rows.length>jobShown?'<button id="jobMore" type="button">Show more</button>':''):'<div class="empty">'+(words.length?'No job matches that.':'No jobs yet.')+'</div>';
   const m=$('#jobMore');if(m)m.onclick=()=>{jobShown+=60;jobRender();};
@@ -2343,6 +2412,7 @@ async function loadActivity(){if(!OWNER())return;$('#actMeta').textContent='Load
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')logOpen();});
 /* "Top" button at the bottom of every page */
 for(const sec of document.querySelectorAll('section.tab')){if(sec.querySelector(':scope > .totop'))continue;const b=document.createElement('button');b.type='button';b.className='totop';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Top';b.onclick=()=>scrollTo({top:0,behavior:'smooth'});sec.appendChild(b);}
+{const b=document.createElement('button');b.type='button';b.id='ftop';b.className='off';b.setAttribute('aria-label','Back to top');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Top';b.onclick=()=>scrollTo({top:0,behavior:'smooth'});document.body.appendChild(b);const u=()=>b.classList.toggle('off',scrollY<innerHeight*1.2||document.querySelector('#app')?.classList.contains('hide'));addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u();}
 /* invite list */
 const fmtPh=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 const newPw=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(8));let s='';r.forEach((v,i)=>{s+=a[v%a.length];if(i===3)s+='-';});return s;};
@@ -2384,7 +2454,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261208031000';let lastVer=0;
+const BUILD='20261210220500';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
