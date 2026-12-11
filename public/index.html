@@ -260,6 +260,7 @@ th{font-size:13px;color:var(--mute)}
   </div>
   <h2 style="font-size:30px;margin-bottom:10px">Jump to</h2>
   <div class="quick" id="quick"></div>
+  <button type="button" class="wnLink" id="wnOpen">What's new in the app</button>
 </section>
 
 <section class="tab" id="t-jobs" data-roles="field office estimator management">
@@ -1105,7 +1106,7 @@ ol.steps li{margin:6px 0}
     <div class="scroll"><table class="txt"><thead><tr><th>Residential 120/240 V example</th><th>Capital fee</th></tr></thead><tbody><tr><td>New 200 A service</td><td>$350</td></tr><tr><td>Upgrade 100 A to 200 A</td><td>$175</td></tr><tr><td>Upgrade 200 A to 400 A</td><td>$350</td></tr></tbody></table></div>
   </div>
 
-  <div class="rs"><h2>City utility service rules</h2>
+  <div class="rs" id="l-util"><h2>City utility service rules</h2>
     <p><a href="https://www.gillettewy.gov/files/assets/public/v/2/utilities/documents/city-of-gillette-electrical-services-division-line-extension-policy_approved.pdf" target="_blank" rel="noopener">Open the full Line Extension Policy (City of Gillette)</a> for the drawings and details. Highlights:</p>
     <ul>
       <li><b>Meter height:</b> the center of the meter goes 4–5 ft above final grade, outdoors, plumb and level, fastened to studs or 2×4 blocking.</li>
@@ -1420,6 +1421,17 @@ textarea.frIn{min-height:0;resize:vertical}
 #frBarGo{min-height:52px;padding:0 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer}
 @media (max-width:760px){#frBar{bottom:calc(68px + env(safe-area-inset-bottom))}}
 #frCv{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+#wn{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#wn.hide{display:none}
+#wn .wnIn{background:var(--bg);color:var(--ink);width:100%;max-width:640px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;border:3px solid var(--rule);border-bottom:0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));position:relative}
+@media(min-width:760px){#wn{align-items:center}#wn .wnIn{border-radius:16px;border-bottom:3px solid var(--rule)}}
+#wn .x{position:absolute;top:14px;right:14px;width:48px;height:48px;min-width:48px;font-size:30px;border:3px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+#wn h2{margin:4px 60px 4px 0}#wn .sub{margin:0 0 14px;color:var(--mute)}
+#wnL{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#wnL button{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--rule);border-left:6px solid var(--blue);border-radius:10px;padding:12px 14px;cursor:pointer}
+#wnL b{display:block;font-size:17px}#wnL span{display:block;font-size:15px;margin-top:2px}#wnL small{display:block;margin-top:6px;font-weight:700;color:var(--blue)}
+#wnOk{margin-top:16px;width:100%;min-height:50px;font:700 17px Barlow,sans-serif;border:0;border-radius:10px;background:var(--blue);color:#fff;cursor:pointer}
+.wnLink{margin:14px 0 0;font:700 16px Barlow,sans-serif;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:8px 0}
 .frCvIn{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) 20px 60px;position:relative}
 .frCvIn .x{position:absolute;top:12px;right:12px;width:56px;height:56px;font-size:34px;border:3px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
 .frCvIn h2{font-size:clamp(36px,6vw,56px);margin:0 0 4px;padding-right:64px}.frCvIn .who{font-size:20px;font-weight:600;margin:0 0 20px}
@@ -2068,8 +2080,35 @@ function enter(){
   loadX();if(role==='office'||role==='management')loadSop();if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
-  hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();
+  hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();whatsNew();
 }
+/* ---------- What's new ---------- */
+/* Newest first. t = tab it lives in; calc/mode/el = optional spot inside the tab. Add a line here with every change people should know about. */
+const NEWS=[
+ {d:'2026-12-10',t:'t-local',el:'#l-util',h:'Line extension policy link',x:'The Local tab links the City of Gillette\'s full line extension policy, with capital fee examples for 200 A services.'},
+ {d:'2026-12-09',t:'t-jobs',h:'Search jobs by status',x:'Type "unscheduled", "late", "today" or "upcoming" in the Job # search to list just those jobs.'},
+ {d:'2026-12-09',t:'t-res',el:'#r-ht',h:'Standard heights updated',x:'Receptacles 18" and switches and countertop devices 48" to the top of the box. Under-cabinet lights 55".'},
+ {d:'2026-12-08',t:'t-calc',calc:'nema',h:'Plugs & receptacles lookup',x:'Type any NEMA number (L6-20, 14-50) for volts, amps, wires and wire size, with face drawings of the common ones.'},
+ {d:'2026-12-07',t:'t-code',h:'Crew questions in the Code tab',x:'Every question asked with Ask is saved under Crew questions, so you can search what others already asked.'},
+ {d:'2026-12-07',t:'t-price',h:'Flat-rate price book',x:'Prices and tiers for common calls, view only.'},
+ {d:'2026-12-07',t:'t-calc',calc:'amp',mode:'svc',h:'Ground size on dwelling services',x:'The dwelling service calculator now shows the equipment ground size under each phase size.'},
+ {d:'2026-12-07',t:'t-hb',h:'Company handbook',x:'The full handbook is in the app and searchable.'},
+ {d:'2026-12-06',t:'t-jobs',h:'Job # tab',x:'Open Jobber jobs, newest first, searchable by job #, client or address.'}
+];
+function wnKey(){return 'crew.wn.'+(me&&me.id?me.id:'local');}
+function wnCan(t){const el=$('#'+t);if(!el)return false;if(!el.dataset.roles.split(' ').includes(role))return false;if(t==='t-act')return OWNER();if(t==='t-price')return OWNER()||role==='estimator';if(t==='t-admin')return !DEMO;return true;}
+function wnGo(n){$('#wn').classList.add('hide');show(n.t);setTimeout(()=>{if(n.calc){const b=$('#calcPick button[data-v="'+n.calc+'"]');if(b)b.click();}if(n.mode){const b=$('#mode button[data-v="'+n.mode+'"]');if(b)b.click();}const el=n.el?document.querySelector(n.el):n.calc?$('#c-'+n.calc):null;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},150);}
+function wnShow(items,all){if(!items.length)return;const L=$('#wnL');L.innerHTML='';items.forEach(n=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.innerHTML='<b>'+esc(n.h)+'</b><span>'+esc(n.x)+'</span><small>Open it →</small>';b.onclick=()=>wnGo(n);li.appendChild(b);L.appendChild(li);});
+ $('#wnSub').textContent=all?'The latest changes to the app.':'Added since you last opened the app.';$('#wn').classList.remove('hide');}
+function whatsNew(){try{if(sessionStorage.getItem('crew.wnDone'))return;sessionStorage.setItem('crew.wnDone','1');}catch(e){}
+ let last=null;try{last=localStorage.getItem(wnKey());}catch(e){}
+ const since=last?new Date(last):new Date(Date.now()-7*864e5);
+ const items=NEWS.filter(n=>new Date(n.d+'T23:59:59')>since&&wnCan(n.t));
+ try{localStorage.setItem(wnKey(),new Date().toISOString());}catch(e){}
+ if(items.length)setTimeout(()=>wnShow(items,false),400);}
+{document.body.insertAdjacentHTML('beforeend','<div id="wn" class="hide" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wnIn"><button type="button" class="x" id="wnX" aria-label="Close">×</button><h2 id="wnT">What\'s new</h2><p class="sub" id="wnSub"></p><ul id="wnL"></ul><button type="button" id="wnOk">Got it</button></div></div>');
+ const close=()=>$('#wn').classList.add('hide');$('#wnX').onclick=close;$('#wnOk').onclick=close;$('#wn').addEventListener('click',e=>{if(e.target.id==='wn')close();});
+ $('#wnOpen').onclick=()=>wnShow(NEWS.filter(n=>wnCan(n.t)).slice(0,10),true);}
 /* ---------- global search ---------- */
 /* ---------- NEMA plugs and receptacles ---------- */
 {const C={'1':['125 V','2 wires, no ground','120',0],'2':['250 V','2 wires, no ground','240',0],'5':['125 V','hot, neutral, ground','120',1],'6':['250 V','2 hots + ground, no neutral','240',1],'7':['277 V','hot, neutral, ground','277',1],'10':['125/250 V','2 hots + neutral, NO ground','120/240',0],'11':['250 V 3-phase','3 hots, no ground','3ph',0],'14':['125/250 V','2 hots, neutral, ground','120/240',1],'15':['250 V 3-phase','3 hots + ground','3ph',1],'18':['120/208 V 3-phase wye','3 hots + neutral, no ground','3ph',0],'21':['120/208 V 3-phase wye','3 hots, neutral, ground','3ph',1],'22':['277/480 V 3-phase wye','3 hots, neutral, ground','3ph',1],'23':['347/600 V 3-phase wye','3 hots, neutral, ground','3ph',1],
@@ -2463,7 +2502,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261210224635';let lastVer=0;
+const BUILD='20261211125922';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
