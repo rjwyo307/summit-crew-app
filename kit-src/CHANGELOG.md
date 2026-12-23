@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-23
+- Login: the cell number field shows a numbers-only example (no dashes) and opens the number pad. Dashes or spaces typed anyway are still ignored.
 - **SDS / MSDS lookup (Safety tab).** Type a product or tap a common one (PVC cement, primer, pulling lube, spray foam, fuel...) to open a web search for the maker's Safety Data Sheet. First aid (section 4, Poison Control 1-800-222-1222) and spill/PPE (sections 6 and 8) reminders. Files: public/index.html (`#s-sds`).
 - Summit content: removed the "highest breaker handle" row from Summit's working space table.
 

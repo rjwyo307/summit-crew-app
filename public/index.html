@@ -80,7 +80,7 @@ label{display:block;font-weight:600;margin:0 0 6px}
     <h1>Crew app</h1>
     <p class="tag">Electric Done Right — The First Time. Every Time.</p>
     <label for="phone">Cell number</label>
-    <input class="in" id="phone" type="tel" inputmode="tel" autocomplete="tel" value="(307) 555-0142">
+    <input class="in" id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="3075550142" value="3075550142">
     <label for="pw" style="margin-top:14px">Password</label>
     <input class="in" id="pw" type="password" autocomplete="current-password" value="preview">
     <div class="note" style="margin-top:8px">Forgot your password? Ask RJ or the office.</div>
@@ -2519,7 +2519,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261223193354';let lastVer=0;
+const BUILD='20261223221110';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
