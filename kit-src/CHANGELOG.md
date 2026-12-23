@@ -3,6 +3,9 @@
 Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
+## 2026-12-24
+- **Daily report.** New "Daily report" tab (bottom bar "Report") for field, office, estimator and management. Field form: jobs worked (today's Jobber jobs as tap chips, or add any job #), work done, tomorrow's plan, material needed, problems/callbacks, extra work, injury or near miss, wins, and checkboxes for time/notes in Jobber and truck. Office form: daily counts (calls, booked, quote follow-ups, invoices, payments, happy calls, past-due follow-ups), routine checkboxes, items for the owner. One report per person per day; sending again updates it. No signal: saved on the phone and sent later. Home shows a red reminder after 2 PM until it's in. Owner sees who's in/not in and every report by day; management sees field reports. Demo logins can't send. Needs table `daily_reports` and function `daily_report_roster` (Summit migration `daily_reports`). Files: public/index.html (`#t-daily`).
+
 ## 2026-12-23
 - Login: the cell number field shows a numbers-only example (no dashes) and opens the number pad. Dashes or spaces typed anyway are still ignored.
 - **SDS / MSDS lookup (Safety tab).** Type a product or tap a common one (PVC cement, primer, pulling lube, spray foam, fuel...) to open a web search for the maker's Safety Data Sheet. First aid (section 4, Poison Control 1-800-222-1222) and spill/PPE (sections 6 and 8) reminders. Files: public/index.html (`#s-sds`).

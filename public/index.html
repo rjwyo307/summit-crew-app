@@ -258,11 +258,53 @@ th{font-size:13px;color:var(--mute)}
     <div class="vals"><div class="val"><b>1. Do it right the first time</b><span class="vl">No shortcuts. No cutting corners.</span>We take pride in doing clean, code-compliant, high-quality work that lasts.</div><div class="val"><b>2. Serve people well</b><span class="vl">Every customer matters.</span>We communicate clearly, show respect, and leave people feeling taken care of—not just “serviced.”</div><div class="val"><b>3. Take ownership</b><span class="vl">Own the job from start to finish.</span>If something isn’t right, we fix it—no excuses, no passing blame.</div><div class="val"><b>4. Be detail-focused</b><span class="vl">Details are the difference between average and excellent.</span>From panel schedules to clean installs, we sweat the small stuff.</div><div class="val"><b>5. Stay accountable</b><span class="vl">Hold the standard—every time.</span>To ourselves, our team, and our customers.</div><div class="val"><b>6. Keep improving</b><span class="vl">We don’t settle.</span>We train, refine systems, and constantly raise the bar.</div><div class="val"><b>7. Represent Summit well</b><span class="vl">On the job, on the road, and in the community.</span>Our attitude, appearance, and actions reflect who we are.</div></div>
     <p style="margin:16px 0 0;font-weight:700">Electric Done Right — The First Time. Every Time.</p>
   </div>
+  <button type="button" class="drHome hide" id="drHome">Today's daily report isn't in yet. Tap to fill it out.</button>
   <h2 style="font-size:30px;margin-bottom:10px">Jump to</h2>
   <div class="quick" id="quick"></div>
   <button type="button" class="wnLink" id="wnOpen">What's new in the app</button>
 </section>
 
+<section class="tab" id="t-daily" data-roles="field office estimator management">
+  <h1>Daily report</h1>
+  <p class="sub" style="color:inherit">Fill it out at the end of every day, after your time and job notes are done in Jobber. Two minutes. You can fix it until midnight.</p>
+  <div id="drReview" class="hide"><h2>Today's reports</h2>
+    <div class="drDay"><label for="drDate" class="lbl">Day</label><input type="date" id="drDate" class="in"></div>
+    <div id="drRoster"></div><div id="drList"></div>
+    <h2 style="margin-top:28px">Your report</h2></div>
+  <div id="drState"></div>
+  <form id="drForm" autocomplete="off">
+    <div id="drField">
+      <label class="lbl">Jobs you worked today</label>
+      <div class="drJobs" id="drJobs"></div>
+      <input class="in" id="drJobAdd" type="search" placeholder="Add a job # or customer" list="drJobDL"><datalist id="drJobDL"></datalist>
+      <label class="lbl" for="drDone">Work completed today</label><textarea class="in" id="drDone" rows="3" placeholder="What got done, job by job"></textarea>
+      <label class="lbl" for="drNext">Still to do / plan for tomorrow</label><textarea class="in" id="drNext" rows="2"></textarea>
+      <label class="lbl" for="drMat">Material to order or pick up</label><textarea class="in" id="drMat" rows="2" placeholder="Item, qty, which job"></textarea>
+      <label class="lbl" for="drProb">Problems, delays or callbacks</label><textarea class="in" id="drProb" rows="2"></textarea>
+      <label class="lbl" for="drExtra">Extra work found or customer issues</label><textarea class="in" id="drExtra" rows="2"></textarea>
+      <span class="lbl">Injury or near miss today?</span><div class="seg" id="drSafe"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
+      <textarea class="in hide" id="drSafeTxt" rows="2" placeholder="What happened? Also tell your manager right away (CRW-09)."></textarea>
+      <label class="lbl" for="drWin">Wins or shout-outs</label><textarea class="in" id="drWin" rows="2"></textarea>
+      <div class="drChk"><label><input type="checkbox" id="drC1"> Time is done in Jobber</label><label><input type="checkbox" id="drC2"> Job notes, material and photos are in Jobber</label><label><input type="checkbox" id="drC3"> Truck is clean and stocked</label></div>
+    </div>
+    <div id="drOffice" class="hide">
+      <div class="drNums">
+        <label>Calls / new requests<input class="in" type="number" min="0" inputmode="numeric" id="drO1"></label>
+        <label>Jobs booked<input class="in" type="number" min="0" inputmode="numeric" id="drO2"></label>
+        <label>Quotes followed up<input class="in" type="number" min="0" inputmode="numeric" id="drO3"></label>
+        <label>Invoices sent<input class="in" type="number" min="0" inputmode="numeric" id="drO4"></label>
+        <label>Payments collected ($)<input class="in" type="number" min="0" step="0.01" inputmode="decimal" id="drO5"></label>
+        <label>Happy calls made<input class="in" type="number" min="0" inputmode="numeric" id="drO6"></label>
+        <label>Past-due follow-ups<input class="in" type="number" min="0" inputmode="numeric" id="drO7"></label>
+      </div>
+      <div class="drChk"><label><input type="checkbox" id="drOC1"> Yesterday closed out in Jobber</label><label><input type="checkbox" id="drOC2"> Tomorrow's visits confirmed</label><label><input type="checkbox" id="drOC3"> Basecamp update done</label><label><input type="checkbox" id="drOC4"> Receipts matched</label></div>
+      <label class="lbl" for="drORJ">Needs RJ (escalations, customer problems)</label><textarea class="in" id="drORJ" rows="2"></textarea>
+      <label class="lbl" for="drONote">Anything else for tomorrow</label><textarea class="in" id="drONote" rows="2"></textarea>
+    </div>
+    <button type="submit" class="drSend" id="drSend">Send today's report</button>
+    <p class="fine" id="drMsg" aria-live="polite"></p>
+  </form>
+</section>
 <section class="tab" id="t-jobs" data-roles="field office estimator management">
   <h1>Job numbers</h1>
   <p class="sub" style="color:inherit">Every open job in Jobber, newest first. Finished jobs drop off once they're archived. Search by job #, client, address or what the job is.</p>
@@ -1430,6 +1472,18 @@ textarea.frIn{min-height:0;resize:vertical}
 #frBarGo{min-height:52px;padding:0 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer}
 @media (max-width:760px){#frBar{bottom:calc(68px + env(safe-area-inset-bottom))}}
 #frCv{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+#t-daily .lbl{display:block;margin:16px 0 6px}#t-daily textarea.in{width:100%;font:inherit;font-size:17px;resize:vertical}
+#drJobAdd{width:100%;margin-top:8px}.drJobs{display:flex;flex-wrap:wrap;gap:8px}
+.drJobs button{min-height:44px;padding:6px 12px;font:700 15px Barlow,sans-serif;border:2px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.drJobs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.drChk{display:grid;gap:10px;margin:18px 0 4px}.drChk label{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:600}.drChk input{width:24px;height:24px}
+.drNums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}.drNums label{font-weight:700;font-size:15px}.drNums .in{width:100%;margin-top:4px}
+.drSend{margin-top:22px;width:100%;min-height:54px;font:700 18px Barlow,sans-serif;border:0;border-radius:10px;background:var(--blue);color:#fff;cursor:pointer}
+.drOk{border:3px solid var(--ok);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-weight:700}
+.drDay{display:flex;gap:10px;align-items:center}.drDay .lbl{margin:0}
+.drRow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.drRow b{font-size:17px}.drMiss{color:var(--red);font-weight:700}.drIn{color:var(--ok);font-weight:700}
+.drCard{border:2px solid var(--rule);border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--panel)}.drCard h3{margin:0 0 6px}.drCard p{margin:6px 0}.drCard .k{font-weight:700}
+.drHome{display:block;width:100%;text-align:left;margin:0 0 18px;padding:14px 16px;border:3px solid var(--red);border-radius:12px;background:var(--panel);color:var(--ink);font:700 18px Barlow,sans-serif;cursor:pointer}
 .sdsF{display:flex;gap:10px;margin-top:12px}.sdsF .in{flex:1;min-width:0}
 .sdsGo{min-height:48px;padding:0 18px;font:700 16px Barlow,sans-serif;border:2px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
 .sdsC{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}.sdsC button{min-height:44px;padding:6px 14px;font:700 15px Barlow,sans-serif;border:2px solid var(--rule);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -2043,7 +2097,7 @@ function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);re
 /* phone: the logo row scrolls away, the search bar stays pinned */
 function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
 addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
-const IC={'t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-price':'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={'t-daily':'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 13 2 2 4-4"/>','t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-price':'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
  't-com':'<path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/>',
@@ -2057,8 +2111,8 @@ const IC={'t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" c
  't-admin':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
-const SHORT={'t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
-const PRI=['t-home','t-jobs','t-flat','t-code','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
+const SHORT={'t-daily':'Report','t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
+const PRI=['t-home','t-jobs','t-flat','t-code','t-daily','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
 function buildBnav(navl){NAVL=navl;const ids=navl.map(([t])=>t);BOT=PRI.filter(t=>ids.includes(t)).slice(0,4);
@@ -2074,7 +2128,7 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
 const XSOP={'t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
 const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
@@ -2088,12 +2142,52 @@ function enter(){
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  loadJobs();logOpen();loadFR();frInbox();frFlush();if(['field','estimator','management'].includes(role))loadAsks();
+  loadJobs().then(()=>{try{drRenderJobs();}catch(e){}});logOpen();loadDaily();loadFR();frInbox();frFlush();if(['field','estimator','management'].includes(role))loadAsks();
   loadX();if(role==='office'||role==='management')loadSop();if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();whatsNew();
 }
+/* ---------- Daily report ---------- */
+const DRQ_KEY='crew.dr.queue';let drJobsSel=[],drSafe='no',drMine=null;
+const drToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const drKind=()=>role==='office'?'office':'field';
+const drF=['drDone','drNext','drMat','drProb','drExtra','drSafeTxt','drWin'],drFC=['drC1','drC2','drC3'],drON=['drO1','drO2','drO3','drO4','drO5','drO6','drO7'],drOC=['drOC1','drOC2','drOC3','drOC4'],drOT=['drORJ','drONote'];
+const drLabels={drDone:'Work completed',drNext:'Still to do / tomorrow',drMat:'Material needed',drProb:'Problems, delays, callbacks',drExtra:'Extra work / customer issues',drSafeTxt:'Injury or near miss',drWin:'Wins',drC1:'Time done in Jobber',drC2:'Notes, material, photos in Jobber',drC3:'Truck clean and stocked',drO1:'Calls / requests',drO2:'Jobs booked',drO3:'Quotes followed up',drO4:'Invoices sent',drO5:'Payments collected ($)',drO6:'Happy calls',drO7:'Past-due follow-ups',drOC1:'Yesterday closed out',drOC2:'Tomorrow confirmed',drOC3:'Basecamp update',drOC4:'Receipts matched',drORJ:'Needs RJ',drONote:'For tomorrow'};
+function drJobLabel(j){return '#'+j.job_number+' '+(j.client||j.title||'');}
+function drRenderJobs(){const today=(JOBS||[]).filter(j=>j.status==='today');const set=new Map();today.forEach(j=>set.set(String(j.job_number),drJobLabel(j)));drJobsSel.forEach(k=>{if(!set.has(k)){const j=(JOBS||[]).find(x=>String(x.job_number)===k);set.set(k,j?drJobLabel(j):'#'+k);}});
+ $('#drJobs').innerHTML=[...set].map(([k,l])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${drJobsSel.includes(k)}">${esc(l)}</button>`).join('')||'<span class="fine">No jobs scheduled today in Jobber. Add one below.</span>';
+ $('#drJobDL').innerHTML=(JOBS||[]).slice(0,400).map(j=>`<option value="${esc(drJobLabel(j))}">`).join('');}
+function drCollect(){const a={};if(drKind()==='field'){drF.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});drFC.forEach(k=>a[k]=$('#'+k).checked);a.safety=drSafe;}else{drON.forEach(k=>{const v=$('#'+k).value;if(v!=='')a[k]=Number(v);});drOC.forEach(k=>a[k]=$('#'+k).checked);drOT.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});}return a;}
+function drFill(r){const a=(r&&r.answers)||{};[...drF,...drOT].forEach(k=>$('#'+k).value=a[k]||'');drON.forEach(k=>$('#'+k).value=a[k]??'');[...drFC,...drOC].forEach(k=>$('#'+k).checked=!!a[k]);drSafe=a.safety||'no';for(const b of $('#drSafe').children)b.setAttribute('aria-pressed',b.dataset.v===drSafe);$('#drSafeTxt').classList.toggle('hide',drSafe!=='yes');drJobsSel=(r&&r.jobs)||[];drRenderJobs();}
+function drStateMsg(){const sent=drMine&&drMine.report_date===drToday();$('#drState').innerHTML=sent?`<div class="drOk">✓ Sent at ${new Date(drMine.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Change anything and send again to update it.</div>`:'';$('#drSend').textContent=sent?'Update today\'s report':'Send today\'s report';
+ const late=new Date().getHours()>=14;$('#drHome').classList.toggle('hide',sent||!late||!['field','office','estimator'].includes(role)||DEMO);}
+async function drSave(row){const {data,error}=await sb.from('daily_reports').upsert(row,{onConflict:'user_id,report_date'}).select('report_date,submitted_at,jobs,answers,kind').single();if(error)throw error;return data;}
+async function drFlush(){if(!LIVE||!sb||!navigator.onLine||!me)return;let q=[];try{q=JSON.parse(localStorage.getItem(DRQ_KEY)||'[]');}catch(e){}if(!q.length)return;const left=[];for(const r of q){try{const d=await drSave(r);if(r.report_date===drToday())drMine=d;}catch(e){left.push(r);}}try{localStorage.setItem(DRQ_KEY,JSON.stringify(left));}catch(e){}drStateMsg();}
+async function loadDaily(){$('#drField').classList.toggle('hide',drKind()!=='field');$('#drOffice').classList.toggle('hide',drKind()!=='office');
+ const rev=OWNER()||(role==='management'&&!DEMO);$('#drReview').classList.toggle('hide',!rev);if(rev&&!$('#drDate').value)$('#drDate').value=drToday();
+ drMine=null;if(LIVE&&sb&&me&&navigator.onLine){const {data}=await sb.from('daily_reports').select('report_date,submitted_at,jobs,answers,kind').eq('user_id',me.id).eq('report_date',drToday()).maybeSingle();drMine=data||null;}
+ drFill(drMine);drStateMsg();drFlush();if(rev)drLoadReview();}
+async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster').innerHTML='';$('#drList').innerHTML='<p class="fine">Loading…</p>';
+ if(!LIVE||!sb){$('#drList').innerHTML='<p class="fine">Reports show here in the live app.</p>';return;}
+ if(OWNER()){const {data:ros}=await sb.rpc('daily_report_roster',{d});if(ros)$('#drRoster').innerHTML=ros.map(r=>`<div class="drRow"><b>${esc(r.name)}</b><span class="${r.submitted_at?'drIn':'drMiss'}">${r.submitted_at?'In '+new Date(r.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Not in'}</span></div>`).join('');}
+ const {data,error}=await sb.from('daily_reports').select('user_id,report_date,kind,jobs,answers,submitted_at').eq('report_date',d).order('submitted_at');if(error){$('#drList').innerHTML='<p class="fine">Couldn\'t load reports.</p>';return;}
+ const names={};try{const {data:ps}=await sb.rpc('staff_names');(ps||[]).forEach(p=>names[p.id]=p.name);}catch(e){}
+ $('#drList').innerHTML=(data||[]).filter(r=>r.user_id!==me.id).map(r=>{const a=r.answers||{};const rows=Object.keys(drLabels).filter(k=>a[k]!==undefined&&a[k]!==''&&a[k]!==false).map(k=>`<p><span class="k">${drLabels[k]}:</span> ${a[k]===true?'✓':esc(String(a[k]))}</p>`).join('');
+  return `<div class="drCard"><h3>${esc(names[r.user_id]||'Report')} · ${new Date(r.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</h3>${r.jobs&&r.jobs.length?'<p><span class="k">Jobs:</span> '+esc(r.jobs.map(k=>'#'+k).join(', '))+'</p>':''}${a.safety==='yes'?'<p class="drMiss">Injury or near miss reported</p>':''}${rows}</div>`;}).join('')||'<p class="fine">No reports for this day yet.</p>';}
+{seg('#drSafe',v=>{drSafe=v;$('#drSafeTxt').classList.toggle('hide',v!=='yes');});
+ $('#drJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;drJobsSel=drJobsSel.includes(k)?drJobsSel.filter(x=>x!==k):[...drJobsSel,k];drRenderJobs();});
+ $('#drJobAdd').addEventListener('change',e=>{const m=e.target.value.match(/#?(\d{3,6})/);if(m&&!drJobsSel.includes(m[1])){drJobsSel.push(m[1]);drRenderJobs();}e.target.value='';});
+ $('#drDate').addEventListener('change',drLoadReview);
+ $('#drHome').onclick=()=>show('t-daily');
+ $('#drForm').addEventListener('submit',async e=>{e.preventDefault();const row={user_id:me&&me.id,report_date:drToday(),kind:drKind(),jobs:drJobsSel,answers:drCollect(),submitted_at:new Date().toISOString()};
+  if(drKind()==='field'&&!row.answers.drDone){$('#drMsg').textContent='Add what got done today first.';return;}
+  if(!LIVE||!sb||!me){$('#drMsg').textContent='Preview only. Reports send in the live app.';return;}
+  if(DEMO){$('#drMsg').textContent='This is a demo login, so reports aren\'t saved.';return;}
+  $('#drSend').disabled=true;$('#drMsg').textContent='Sending…';
+  try{drMine=await drSave(row);$('#drMsg').textContent='Sent. Thanks!';}catch(x){let q=[];try{q=JSON.parse(localStorage.getItem(DRQ_KEY)||'[]');}catch(e){}q=q.filter(r=>r.report_date!==row.report_date);q.push(row);try{localStorage.setItem(DRQ_KEY,JSON.stringify(q));}catch(e){}$('#drMsg').textContent='No signal. Saved on your phone; it sends next time you open the app with signal.';}
+  $('#drSend').disabled=false;drStateMsg();});
+ addEventListener('online',drFlush);}
 /* ---------- SDS lookup ---------- */
 {const go=q=>{q=(q||'').trim();if(!q)return;window.open('https://www.google.com/search?q='+encodeURIComponent(q+' SDS safety data sheet pdf'),'_blank','noopener');};
  $('#sdsF').addEventListener('submit',e=>{e.preventDefault();go($('#sdsQ').value);});
@@ -2101,6 +2195,7 @@ function enter(){
 /* ---------- What's new ---------- */
 /* Newest first. t = tab it lives in; calc/mode/el = optional spot inside the tab. Add a line here with every change people should know about. */
 const NEWS=[
+ {d:'2026-12-24',t:'t-daily',h:'Daily report',x:'Fill out your daily report at the end of every day, after your time and notes are in Jobber. It takes about two minutes.'},
  {d:'2026-12-23',t:'t-safe',el:'#s-sds',h:'SDS sheet lookup',x:'Safety tab: look up the Safety Data Sheet for PVC cement, spray foam, fuel and other job chemicals, plus first aid and spill steps.'},
  {d:'2026-12-10',t:'t-local',el:'#l-util',h:'Line extension policy link',x:'The Local tab links the City of Gillette\'s full line extension policy, with capital fee examples for 200 A services.'},
  {d:'2026-12-09',t:'t-jobs',h:'Search jobs by status',x:'Type "unscheduled", "late", "today" or "upcoming" in the Job # search to list just those jobs.'},
@@ -2519,7 +2614,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261223221110';let lastVer=0;
+const BUILD='20261223222014';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
