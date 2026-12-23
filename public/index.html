@@ -1387,7 +1387,7 @@ ol.steps li{margin:6px 0}
   .bar .out{display:none}
   #viewAs{max-width:9.5em}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-  #bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--blk);border-top:3px solid var(--blue);padding-bottom:env(safe-area-inset-bottom);overflow:visible}
+  #bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--blk);border-top:3px solid var(--blue);padding-bottom:env(safe-area-inset-bottom);overflow:visible}
   #bnav button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px 4px;border:0;border-top:4px solid transparent;background:none;color:var(--grey);font:700 11.5px/1.1 Barlow,sans-serif;letter-spacing:.02em;text-transform:none;cursor:pointer}
   #bnav button svg{width:25px;height:25px}
   #bnav button[aria-selected=true]{color:#fff;border-top-color:#7fa4e0}
@@ -2112,10 +2112,10 @@ const IC={'t-daily':'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path 
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
 const SHORT={'t-daily':'Report','t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
-const PRI=['t-home','t-jobs','t-flat','t-code','t-daily','t-calc','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
+const PRI=['t-home','t-jobs','t-flat','t-code','t-calc','t-daily','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
-function buildBnav(navl){NAVL=navl;const ids=navl.map(([t])=>t);BOT=PRI.filter(t=>ids.includes(t)).slice(0,4);
+function buildBnav(navl){NAVL=navl;const ids=navl.map(([t])=>t);BOT=PRI.filter(t=>ids.includes(t)).slice(0,5);
   $('#bnav').innerHTML=BOT.map(t=>`<button type="button" data-t="${t}">${icon(t)}<span>${SHORT[t]||t}</span></button>`).join('')+`<button type="button" data-t="more">${icon('more')}<span>More</span></button>`;
   $('#more .grid').innerHTML=navl.map(([t,n])=>`<button type="button" data-t="${t}">${icon(t)}<span>${esc(n)}</span></button>`).join('');}
 function markBnav(nav){for(const b of $('#bnav').children)b.setAttribute('aria-selected',b.dataset.t===nav||(b.dataset.t==='more'&&!BOT.includes(nav)));for(const b of $('#more .grid').children)b.setAttribute('aria-current',b.dataset.t===nav);}
@@ -2614,7 +2614,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261223222014';let lastVer=0;
+const BUILD='20261223222351';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';

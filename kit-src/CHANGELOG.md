@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-24
+- Bottom bar holds 5 tabs plus More (was 4), so Calcs stays on the bar next to Report.
 - **Daily report.** New "Daily report" tab (bottom bar "Report") for field, office, estimator and management. Field form: jobs worked (today's Jobber jobs as tap chips, or add any job #), work done, tomorrow's plan, material needed, problems/callbacks, extra work, injury or near miss, wins, and checkboxes for time/notes in Jobber and truck. Office form: daily counts (calls, booked, quote follow-ups, invoices, payments, happy calls, past-due follow-ups), routine checkboxes, items for the owner. One report per person per day; sending again updates it. No signal: saved on the phone and sent later. Home shows a red reminder after 2 PM until it's in. Owner sees who's in/not in and every report by day; management sees field reports. Demo logins can't send. Needs table `daily_reports` and function `daily_report_roster` (Summit migration `daily_reports`). Files: public/index.html (`#t-daily`).
 
 ## 2026-12-23
