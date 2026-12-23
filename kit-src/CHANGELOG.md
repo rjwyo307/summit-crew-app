@@ -4,6 +4,7 @@ Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
 ## 2026-12-24
+- **Apprentice Cheat Sheet (Summit content, CRW-02).** New SOP page for field and management, encrypted (crw-02.enc, doc key `crw-02`). Kit users write their own.
 - **Timesheets SOP (Summit content, CRW-01).** New SOP page for every role, encrypted like the other SOPs (crw-01.enc, doc key `crw-01`). Kit users write their own.
 - Daily report only for the people who must turn one in: new `profiles.daily_report` flag (journeymen and office). Others don't see the tab or the Home reminder; the owner's who's-in list only shows flagged people (or anyone who sent one). Owner, management and demo logins always see the tab.
 - Bottom bar holds 5 tabs plus More (was 4), so Calcs stays on the bar next to Report.
