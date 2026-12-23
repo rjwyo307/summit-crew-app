@@ -1543,7 +1543,7 @@ async function loadMe(){let session=null,serr=null;
   try{const r=await Promise.race([sb.auth.getSession(),late(navigator.onLine?12000:4000)]);session=r.data.session;serr=r.error;}catch(x){serr=x;}
   if(!session){if(netErr(serr)&&enterSaved())return;forgetMe();return showLogin(netErr(serr)?'Couldn\'t reach the server. Check your signal and try again.':(serr?'Please sign in again.':''));}
   let data=null,error=null;
-  try{const r=await Promise.race([sb.from('profiles').select('id,name,role,must_change_pw,is_owner').eq('id',session.user.id).maybeSingle(),late(12000)]);data=r.data;error=r.error;}catch(x){error=x;}
+  try{const r=await Promise.race([sb.from('profiles').select('id,name,role,must_change_pw,is_owner,daily_report').eq('id',session.user.id).maybeSingle(),late(12000)]);data=r.data;error=r.error;}catch(x){error=x;}
   if(error){if(netErr(error)&&enterSaved())return;if(!netErr(error)){forgetMe();try{await sb.auth.signOut();}catch(x){}return showLogin('Please sign in again.');}return showLogin('Couldn\'t reach the server. Check your signal and try again.');}
   if(!data){forgetMe();await sb.auth.signOut();return showLogin('This cell number isn\'t on the invite list.');}
   me=data;role=realRole=R(data.role);offlineEntry=false;saveMe(data);
@@ -2135,7 +2135,7 @@ const SUBS=['t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-o
 const SOPD={'t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
-  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
+  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&(t!=='t-daily'||drOn())&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');buildBnav(navl);
@@ -2152,6 +2152,7 @@ function enter(){
 const DRQ_KEY='crew.dr.queue';let drJobsSel=[],drSafe='no',drMine=null;
 const drToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const drKind=()=>role==='office'?'office':'field';
+function drOn(){return !LIVE||DEMO||OWNER()||role==='management'||!!(me&&me.daily_report);}
 const drF=['drDone','drNext','drMat','drProb','drExtra','drSafeTxt','drWin'],drFC=['drC1','drC2','drC3'],drON=['drO1','drO2','drO3','drO4','drO5','drO6','drO7'],drOC=['drOC1','drOC2','drOC3','drOC4'],drOT=['drORJ','drONote'];
 const drLabels={drDone:'Work completed',drNext:'Still to do / tomorrow',drMat:'Material needed',drProb:'Problems, delays, callbacks',drExtra:'Extra work / customer issues',drSafeTxt:'Injury or near miss',drWin:'Wins',drC1:'Time done in Jobber',drC2:'Notes, material, photos in Jobber',drC3:'Truck clean and stocked',drO1:'Calls / requests',drO2:'Jobs booked',drO3:'Quotes followed up',drO4:'Invoices sent',drO5:'Payments collected ($)',drO6:'Happy calls',drO7:'Past-due follow-ups',drOC1:'Yesterday closed out',drOC2:'Tomorrow confirmed',drOC3:'Basecamp update',drOC4:'Receipts matched',drORJ:'Needs RJ',drONote:'For tomorrow'};
 function drJobLabel(j){return '#'+j.job_number+' '+(j.client||j.title||'');}
@@ -2161,7 +2162,7 @@ function drRenderJobs(){const today=(JOBS||[]).filter(j=>j.status==='today');con
 function drCollect(){const a={};if(drKind()==='field'){drF.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});drFC.forEach(k=>a[k]=$('#'+k).checked);a.safety=drSafe;}else{drON.forEach(k=>{const v=$('#'+k).value;if(v!=='')a[k]=Number(v);});drOC.forEach(k=>a[k]=$('#'+k).checked);drOT.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});}return a;}
 function drFill(r){const a=(r&&r.answers)||{};[...drF,...drOT].forEach(k=>$('#'+k).value=a[k]||'');drON.forEach(k=>$('#'+k).value=a[k]??'');[...drFC,...drOC].forEach(k=>$('#'+k).checked=!!a[k]);drSafe=a.safety||'no';for(const b of $('#drSafe').children)b.setAttribute('aria-pressed',b.dataset.v===drSafe);$('#drSafeTxt').classList.toggle('hide',drSafe!=='yes');drJobsSel=(r&&r.jobs)||[];drRenderJobs();}
 function drStateMsg(){const sent=drMine&&drMine.report_date===drToday();$('#drState').innerHTML=sent?`<div class="drOk">✓ Sent at ${new Date(drMine.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Change anything and send again to update it.</div>`:'';$('#drSend').textContent=sent?'Update today\'s report':'Send today\'s report';
- const late=new Date().getHours()>=14;$('#drHome').classList.toggle('hide',sent||!late||!['field','office','estimator'].includes(role)||DEMO);}
+ const late=new Date().getHours()>=14;$('#drHome').classList.toggle('hide',sent||!late||DEMO||!(me&&me.daily_report)||!['field','office','estimator','management'].includes(role));}
 async function drSave(row){const {data,error}=await sb.from('daily_reports').upsert(row,{onConflict:'user_id,report_date'}).select('report_date,submitted_at,jobs,answers,kind').single();if(error)throw error;return data;}
 async function drFlush(){if(!LIVE||!sb||!navigator.onLine||!me)return;let q=[];try{q=JSON.parse(localStorage.getItem(DRQ_KEY)||'[]');}catch(e){}if(!q.length)return;const left=[];for(const r of q){try{const d=await drSave(r);if(r.report_date===drToday())drMine=d;}catch(e){left.push(r);}}try{localStorage.setItem(DRQ_KEY,JSON.stringify(left));}catch(e){}drStateMsg();}
 async function loadDaily(){$('#drField').classList.toggle('hide',drKind()!=='field');$('#drOffice').classList.toggle('hide',drKind()!=='office');
@@ -2208,7 +2209,7 @@ const NEWS=[
  {d:'2026-12-06',t:'t-jobs',h:'Job # tab',x:'Open Jobber jobs, newest first, searchable by job #, client or address.'}
 ];
 function wnKey(){return 'crew.wn.'+(me&&me.id?me.id:'local');}
-function wnCan(t){const el=$('#'+t);if(!el)return false;if(!el.dataset.roles.split(' ').includes(role))return false;if(t==='t-act')return OWNER();if(t==='t-price')return OWNER()||role==='estimator';if(t==='t-admin')return !DEMO;return true;}
+function wnCan(t){const el=$('#'+t);if(!el)return false;if(!el.dataset.roles.split(' ').includes(role))return false;if(t==='t-act')return OWNER();if(t==='t-price')return OWNER()||role==='estimator';if(t==='t-admin')return !DEMO;if(t==='t-daily')return drOn();return true;}
 function wnGo(n){$('#wn').classList.add('hide');show(n.t);setTimeout(()=>{if(n.calc){const b=$('#calcPick button[data-v="'+n.calc+'"]');if(b)b.click();}if(n.mode){const b=$('#mode button[data-v="'+n.mode+'"]');if(b)b.click();}const el=n.el?document.querySelector(n.el):n.calc?$('#c-'+n.calc):null;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},150);}
 function wnShow(items,all){if(!items.length)return;const L=$('#wnL');L.innerHTML='';items.forEach(n=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.innerHTML='<b>'+esc(n.h)+'</b><span>'+esc(n.x)+'</span><small>Open it →</small>';b.onclick=()=>wnGo(n);li.appendChild(b);L.appendChild(li);});
  $('#wnSub').textContent=all?'The latest changes to the app.':'Added since you last opened the app.';$('#wn').classList.remove('hide');}
@@ -2614,7 +2615,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261223222536';let lastVer=0;
+const BUILD='20261223222910';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
