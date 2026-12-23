@@ -266,7 +266,34 @@ th{font-size:13px;color:var(--mute)}
 
 <section class="tab" id="t-daily" data-roles="field office estimator management">
   <h1>Daily report</h1>
-  <p class="sub" style="color:inherit">Fill it out at the end of every day, after your time and job notes are done in Jobber. Two minutes. You can fix it until midnight.</p>
+  <div class="seg dPick" id="dPick"><button type="button" data-v="note" aria-pressed="true">Job note</button><button type="button" data-v="eod" aria-pressed="false">End of day</button></div>
+  <div id="jnPane">
+  <p class="sub" style="color:inherit">Fill one out before you leave each job. It goes straight into that job's notes in Jobber, photos and all. Your time still goes in Jobber.</p>
+  <div id="jnState"></div>
+  <form id="jnForm" autocomplete="off">
+    <label class="lbl">Job</label>
+    <div class="drJobs" id="jnJobs"></div>
+    <input class="in" id="jnJobAdd" type="search" placeholder="Find a job # or customer" list="jnJobDL"><datalist id="jnJobDL"></datalist>
+    <label class="lbl" for="jnDone">Work done</label><textarea class="in" id="jnDone" rows="4" placeholder="What you did, room by room"></textarea>
+    <span class="lbl">Return visit needed?</span><div class="seg" id="jnRet"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
+    <textarea class="in hide" id="jnRetTxt" rows="2" placeholder="What for, and what to bring"></textarea>
+    <label class="lbl" for="jnHic">Hiccups</label><textarea class="in" id="jnHic" rows="3" placeholder="Problems, code issues, damage"></textarea>
+    <label class="lbl" for="jnExt">Extras</label><textarea class="in" id="jnExt" rows="3" placeholder="Not on the quote: time, material, 1 or 2 guys"></textarea>
+    <span class="lbl">Material used</span>
+    <div class="jnMat"><div class="jnMH"><span>Qty</span><span>Part</span><span></span></div><div id="jnRows"></div></div>
+    <button type="button" class="jnAdd" id="jnAddRow">+ Add a part</button>
+    <span class="lbl">Photos</span>
+    <div class="jnPh" id="jnPh"></div>
+    <label class="jnAdd jnPick">+ Add photos<input type="file" id="jnFile" accept="image/*" multiple hidden></label>
+    <details class="jnPrev"><summary>See the note as it goes into Jobber</summary><pre id="jnPrevT"></pre></details>
+    <p class="fine" id="jnMsg" role="status"></p>
+    <button type="submit" class="drSend" id="jnSend">Send to Jobber</button>
+  </form>
+  <h2 style="margin-top:30px">Your job notes</h2>
+  <div id="jnMine"><p class="fine">None yet today.</p></div>
+  </div>
+  <div id="drPane" class="hide">
+  <p class="sub" style="color:inherit">Fill it out at the end of every day, after your time is in Jobber and your job notes are sent. Two minutes. You can fix it until midnight.</p>
   <div id="drReview" class="hide"><h2>Today's reports</h2>
     <div class="drDay"><label for="drDate" class="lbl">Day</label><input type="date" id="drDate" class="in"></div>
     <div id="drRoster"></div><div id="drList"></div>
@@ -304,32 +331,7 @@ th{font-size:13px;color:var(--mute)}
     <button type="submit" class="drSend" id="drSend">Send today's report</button>
     <p class="fine" id="drMsg" aria-live="polite"></p>
   </form>
-</section>
-<section class="tab" id="t-note" data-roles="field estimator management">
-  <h1>Job note</h1>
-  <p class="sub" style="color:inherit">Fill this out before you leave each job. It goes straight into that job's notes in Jobber, photos and all. Your time still goes in Jobber.</p>
-  <div id="jnState"></div>
-  <form id="jnForm" autocomplete="off">
-    <label class="lbl">Job</label>
-    <div class="drJobs" id="jnJobs"></div>
-    <input class="in" id="jnJobAdd" type="search" placeholder="Find a job # or customer" list="jnJobDL"><datalist id="jnJobDL"></datalist>
-    <label class="lbl" for="jnDone">Work done</label><textarea class="in" id="jnDone" rows="4" placeholder="What you did, room by room"></textarea>
-    <span class="lbl">Return visit needed?</span><div class="seg" id="jnRet"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
-    <textarea class="in hide" id="jnRetTxt" rows="2" placeholder="What for, and what to bring"></textarea>
-    <label class="lbl" for="jnHic">Hiccups</label><textarea class="in" id="jnHic" rows="3" placeholder="Problems, code issues, damage"></textarea>
-    <label class="lbl" for="jnExt">Extras</label><textarea class="in" id="jnExt" rows="3" placeholder="Not on the quote: time, material, 1 or 2 guys"></textarea>
-    <span class="lbl">Material used</span>
-    <div class="jnMat"><div class="jnMH"><span>Qty</span><span>Part</span><span></span></div><div id="jnRows"></div></div>
-    <button type="button" class="jnAdd" id="jnAddRow">+ Add a part</button>
-    <span class="lbl">Photos</span>
-    <div class="jnPh" id="jnPh"></div>
-    <label class="jnAdd jnPick">+ Add photos<input type="file" id="jnFile" accept="image/*" multiple hidden></label>
-    <details class="jnPrev"><summary>See the note as it goes into Jobber</summary><pre id="jnPrevT"></pre></details>
-    <p class="fine" id="jnMsg" role="status"></p>
-    <button type="submit" class="drSend" id="jnSend">Send to Jobber</button>
-  </form>
-  <h2 style="margin-top:30px">Your notes</h2>
-  <div id="jnMine"><p class="fine">None yet today.</p></div>
+  </div>
 </section>
 <section class="tab" id="t-jobs" data-roles="field office estimator management">
   <h1>Job numbers</h1>
@@ -1512,7 +1514,7 @@ textarea.frIn{min-height:0;resize:vertical}
 #frBarGo{min-height:52px;padding:0 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer}
 @media (max-width:760px){#frBar{bottom:calc(68px + env(safe-area-inset-bottom))}}
 #frCv{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
-#t-note .lbl{display:block;margin:16px 0 6px}#t-note textarea.in{width:100%;font:inherit;font-size:17px;resize:vertical}#jnJobAdd{width:100%;margin-top:8px}
+#jnPane .lbl{display:block;margin:16px 0 6px}#jnPane textarea.in{width:100%;font:inherit;font-size:17px;resize:vertical}.dPick{margin:4px 0 16px}.dPick button{flex:1;min-height:50px;font-size:17px}#jnJobAdd{width:100%;margin-top:8px}
 .jnMat{border:2px solid var(--rule);border-radius:10px;padding:6px 10px}.jnMH,.jnR{display:grid;grid-template-columns:76px 1fr 40px;gap:8px;align-items:center}.jnMH{font-weight:700;font-size:14px;padding:4px 0}.jnR{padding:4px 0}.jnR .in{width:100%;min-width:0}
 .jnR button{width:40px;height:40px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
 .jnAdd{display:inline-flex;align-items:center;margin-top:8px;min-height:44px;padding:0 14px;font:700 16px Barlow,sans-serif;border:2px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer}
@@ -2145,7 +2147,7 @@ function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);re
 /* phone: the logo row scrolls away, the search bar stays pinned */
 function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
 addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
-const IC={'t-note':'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>','t-daily':'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 13 2 2 4-4"/>','t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-price':'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={'t-daily':'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 13 2 2 4-4"/>','t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-price':'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
  't-com':'<path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/>',
@@ -2159,7 +2161,7 @@ const IC={'t-note':'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0
  't-admin':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
-const SHORT={'t-daily':'Report','t-note':'Note','t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
+const SHORT={'t-daily':'Report','t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
 const PRI=['t-home','t-jobs','t-daily','t-flat','t-calc','t-code','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
@@ -2176,21 +2178,21 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-note','Job note'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
 const XSOP={'t-crw1':'crw-01','t-crw2':'crw-02','t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
 const SUBS=['t-crw1','t-crw2','t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
 const SOPD={'t-crw2':'Quick answers for apprentices: wire and breaker, colors, hookups, heights, tools, parts, conduit, torque and panels.','t-crw1':'Clocking in and out in Jobber, paid lunch, shop hours and fixing punches.','t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
-  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&(t!=='t-daily'||drOn())&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
+  const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&(t!=='t-daily'||drOn()||jnOn())&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
   for(const el of document.querySelectorAll('.tab [data-roles]'))el.classList.toggle('hide',!el.dataset.roles.split(' ').includes(role));
   const subs=ok.filter(([t])=>SUBS.includes(t)),navl=ok.filter(([t])=>!SUBS.includes(t)&&(t!=='t-sops'||subs.length));
   $('#tabs').innerHTML=navl.map(([t,n])=>`<button role="tab" data-t="${t}">${n}</button>`).join('');buildBnav(navl);
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw);$('#viewAs').value=role;
   $('#who').textContent=(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  loadJobs().then(()=>{try{drRenderJobs();}catch(e){}try{jnRenderJobs();}catch(e){}});jnFlush();jnLoadMine();logOpen();loadDaily();loadFR();frInbox();frFlush();if(['field','estimator','management'].includes(role))loadAsks();
+  loadJobs().then(()=>{try{drRenderJobs();}catch(e){}try{jnRenderJobs();}catch(e){}});jnFlush();jnLoadMine();try{dPick(new Date().getHours()>=15?'eod':'note');}catch(e){}logOpen();loadDaily();loadFR();frInbox();frFlush();if(['field','estimator','management'].includes(role))loadAsks();
   loadX();if(role==='office'||role==='management')loadSop();if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
@@ -2228,7 +2230,7 @@ async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster
  $('#drJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;drJobsSel=drJobsSel.includes(k)?drJobsSel.filter(x=>x!==k):[...drJobsSel,k];drRenderJobs();});
  $('#drJobAdd').addEventListener('change',e=>{const m=e.target.value.match(/#?(\d{3,6})/);if(m&&!drJobsSel.includes(m[1])){drJobsSel.push(m[1]);drRenderJobs();}e.target.value='';});
  $('#drDate').addEventListener('change',drLoadReview);
- $('#drHome').onclick=()=>show('t-daily');
+ $('#drHome').onclick=()=>{show('t-daily');dPick('eod');};
  $('#drForm').addEventListener('submit',async e=>{e.preventDefault();const row={user_id:me&&me.id,report_date:drToday(),kind:drKind(),jobs:drJobsSel,answers:drCollect(),submitted_at:new Date().toISOString()};
   if(drKind()==='field'&&!row.answers.drDone){$('#drMsg').textContent='Add what got done today first.';return;}
   if(!LIVE||!sb||!me){$('#drMsg').textContent='Preview only. Reports send in the live app.';return;}
@@ -2238,6 +2240,10 @@ async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster
   $('#drSend').disabled=false;drStateMsg();});
  addEventListener('online',drFlush);}
 /* ---------- Job note → Jobber ---------- */
+/* Lives in the Daily report tab: Job note (field, estimator, management) and End of day (the daily_report people). */
+function jnOn(){return ['field','estimator','management'].includes(role);}
+function dPick(v){const n=jnOn(),e=drOn();if(!n)v='eod';if(!e)v='note';$('#dPick').classList.toggle('hide',!(n&&e));for(const b of $('#dPick').children)b.setAttribute('aria-pressed',b.dataset.v===v);$('#jnPane').classList.toggle('hide',v!=='note');$('#drPane').classList.toggle('hide',v!=='eod');}
+
 /* Saved on the phone first (IndexedDB, photos too), then: photos → job-photos bucket, row → job_notes, job-note function → Jobber note.
    Every step can be repeated safely, so a dropped signal just means it finishes later. Material stays last in the note so the office can mark it up. */
 let jnJob='',jnRet='no',jnPhotos=[];const JN_DB='crew-jn';
@@ -2274,6 +2280,7 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
  $('#jnMine').innerHTML=all.length?all.map(r=>{const t=new Date(r.created_at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});const st=r.status==='sent'?'<span class="drIn">✓ In Jobber</span>':r.status==='waiting'?'<span class="drMiss">Waiting for signal</span>':r.status==='failed'?'<span class="drMiss">Didn\'t go through</span>':'<span class="fine">Sending…</span>';
   return `<div class="jnItem"><div><b>#${esc(r.job_number)} ${esc(r.job_title||'')}</b><p class="fine">${t} · ${(r.photos||[]).length} photo${(r.photos||[]).length===1?'':'s'}</p>${st}${r.error&&r.status!=='sent'?`<p class="fine">${esc(r.error)}</p>`:''}</div>${r.status==='failed'?`<button type="button" data-r="${esc(r.client_ref)}">Try again</button>`:''}</div>`;}).join(''):'<p class="fine">None yet.</p>';}
 {jnRow();jnRow();jnRow();
+ $('#dPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dPick(b.dataset.v);});
  $('#jnJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnJob=jnJob===b.dataset.k?'':b.dataset.k;jnRenderJobs();});
  $('#jnJobAdd').addEventListener('change',e=>{const v=e.target.value.trim();const m=v.match(/^#?(\d+)/);if(!m)return;jnJob=m[1];e.target.value='';jnRenderJobs();});
  $('#jnRet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnRet=b.dataset.v;for(const x of $('#jnRet').children)x.setAttribute('aria-pressed',x===b);$('#jnRetTxt').classList.toggle('hide',jnRet!=='yes');jnPrev();});
@@ -2304,7 +2311,7 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
 /* ---------- What's new ---------- */
 /* Newest first. t = tab it lives in; calc/mode/el = optional spot inside the tab. Add a line here with every change people should know about. */
 const NEWS=[
- {d:'2026-12-24',t:'t-note',h:'Job note',x:'Write your job note in the app: work done, return visit, hiccups, extras, material (qty and part) and photos. One tap sends it into that job\'s notes in Jobber.'},
+ {d:'2026-12-24',t:'t-daily',h:'Job note',x:'Daily report tab, Job note: write your job note in the app: work done, return visit, hiccups, extras, material (qty and part) and photos. One tap sends it into that job\'s notes in Jobber.'},
  {d:'2026-12-24',t:'t-crw2',h:'Apprentice cheat sheet',x:'Wire sizes, colors, hookups, Summit heights, tools to carry, part names, conduit straps, torque and panels, all on one page.'},
  {d:'2026-12-24',t:'t-crw1',h:'Timesheets SOP',x:'How to clock in and out in Jobber: each job, shop hours, paid lunch, and fixing a missed punch.'},
  {d:'2026-12-24',t:'t-daily',h:'Daily report',x:'Fill out your daily report at the end of every day, after your time and notes are in Jobber. It takes about two minutes.'},
@@ -2320,7 +2327,7 @@ const NEWS=[
  {d:'2026-12-06',t:'t-jobs',h:'Job # tab',x:'Open Jobber jobs, newest first, searchable by job #, client or address.'}
 ];
 function wnKey(){return 'crew.wn.'+(me&&me.id?me.id:'local');}
-function wnCan(t){const el=$('#'+t);if(!el)return false;if(!el.dataset.roles.split(' ').includes(role))return false;if(t==='t-act')return OWNER();if(t==='t-price')return OWNER()||role==='estimator';if(t==='t-admin')return !DEMO;if(t==='t-daily')return drOn();return true;}
+function wnCan(t){const el=$('#'+t);if(!el)return false;if(!el.dataset.roles.split(' ').includes(role))return false;if(t==='t-act')return OWNER();if(t==='t-price')return OWNER()||role==='estimator';if(t==='t-admin')return !DEMO;if(t==='t-daily')return drOn()||jnOn();return true;}
 function wnGo(n){$('#wn').classList.add('hide');show(n.t);setTimeout(()=>{if(n.calc){const b=$('#calcPick button[data-v="'+n.calc+'"]');if(b)b.click();}if(n.mode){const b=$('#mode button[data-v="'+n.mode+'"]');if(b)b.click();}const el=n.el?document.querySelector(n.el):n.calc?$('#c-'+n.calc):null;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},150);}
 function wnShow(items,all){if(!items.length)return;const L=$('#wnL');L.innerHTML='';items.forEach(n=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.innerHTML='<b>'+esc(n.h)+'</b><span>'+esc(n.x)+'</span><small>Open it →</small>';b.onclick=()=>wnGo(n);li.appendChild(b);L.appendChild(li);});
  $('#wnSub').textContent=all?'The latest changes to the app.':'Added since you last opened the app.';$('#wn').classList.remove('hide');}
@@ -2726,7 +2733,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261223235348';let lastVer=0;
+const BUILD='20261223235633';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
