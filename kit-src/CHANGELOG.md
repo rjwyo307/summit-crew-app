@@ -3,6 +3,10 @@
 Newest first. One entry per change: date, what changed, files touched.
 Keep your own copy of this in your app's repo in the same format, so the two shops can compare and borrow from each other.
 
+## 2026-12-23
+- **SDS / MSDS lookup (Safety tab).** Type a product or tap a common one (PVC cement, primer, pulling lube, spray foam, fuel...) to open a web search for the maker's Safety Data Sheet. First aid (section 4, Poison Control 1-800-222-1222) and spill/PPE (sections 6 and 8) reminders. Files: public/index.html (`#s-sds`).
+- Summit content: removed the "highest breaker handle" row from Summit's working space table.
+
 ## 2026-12-11
 - **What's new window.** When someone opens the app, a window lists what was added since they last opened it on that phone, with an "Open it" link to each spot (only items in tabs their role can see). First open on a phone shows the last 7 days. "What's new in the app" on Home shows the latest 10 any time. Add a line to `NEWS` in public/index.html with every change people should know about (date, tab, optional calc/mode/element, title, one sentence).
 

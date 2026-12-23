@@ -1170,8 +1170,17 @@ ol.steps li{margin:6px 0}
       <tr><td data-l="Item">Dedicated space</td><td data-l="Req.">Nothing foreign, such as pipes or ducts, from the floor to 6 ft above the panel or to the structural ceiling.</td><td data-l="Ref">110.26(E)</td></tr>
       <tr><td data-l="Item">Light</td><td data-l="Req.">Indoor working spaces need illumination.</td><td data-l="Ref">110.26(D)</td></tr>
       <tr><td data-l="Item">Not allowed</td><td data-l="Req.">Panels can't go in clothes closets, bathrooms or over the steps of a stairway.</td><td data-l="Ref">240.24</td></tr>
-      <tr><td data-l="Item">Highest handle</td><td data-l="Req.">The center of the highest breaker handle can be no more than 6 ft 7 in above the floor.</td><td data-l="Ref">240.24(A)</td></tr>
     </tbody></table></div>
+  </div>
+  <div class="rs" id="s-sds"><h2>SDS / MSDS sheets</h2>
+    <p>Every chemical you use on the job has a Safety Data Sheet: what's in it, the hazards, first aid and how to clean up a spill. You have the right to see it before you use it.</p>
+    <form id="sdsF" class="sdsF" autocomplete="off"><input class="in" id="sdsQ" type="search" placeholder="Product name or brand, e.g. Oatey PVC cement" aria-label="Product name or brand"><button type="submit" class="sdsGo">Look up</button></form>
+    <p class="fine" style="margin-top:6px">Opens a web search for the manufacturer's SDS. Use the sheet from the maker's own website.</p>
+    <div class="sdsC" id="sdsC"><button type="button" data-q="PVC cement">PVC cement</button><button type="button" data-q="PVC primer">PVC primer</button><button type="button" data-q="Wire pulling lubricant">Wire pulling lubricant</button><button type="button" data-q="Cutting / threading oil">Cutting / threading oil</button><button type="button" data-q="Spray paint (marking)">Spray paint (marking)</button><button type="button" data-q="Electrical contact cleaner">Electrical contact cleaner</button><button type="button" data-q="Duct seal">Duct seal</button><button type="button" data-q="Fire caulk / firestop">Fire caulk / firestop</button><button type="button" data-q="Silicone sealant">Silicone sealant</button><button type="button" data-q="Spray foam">Spray foam</button><button type="button" data-q="Concrete anchor epoxy">Concrete anchor epoxy</button><button type="button" data-q="WD-40">WD-40</button><button type="button" data-q="Gasoline / 2-cycle fuel">Gasoline / 2-cycle fuel</button><button type="button" data-q="Propane">Propane</button></div>
+    <ul>
+      <li><b>Someone exposed?</b> Check section 4 of the SDS (first aid). For anything serious call 911, or Poison Control at <a href="tel:18002221222">1-800-222-1222</a>.</li>
+      <li><b>Spill or leak?</b> Section 6 says how to clean it up. Section 8 says what PPE to wear.</li>
+    </ul>
   </div>
 </section>
 
@@ -1421,6 +1430,9 @@ textarea.frIn{min-height:0;resize:vertical}
 #frBarGo{min-height:52px;padding:0 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer}
 @media (max-width:760px){#frBar{bottom:calc(68px + env(safe-area-inset-bottom))}}
 #frCv{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+.sdsF{display:flex;gap:10px;margin-top:12px}.sdsF .in{flex:1;min-width:0}
+.sdsGo{min-height:48px;padding:0 18px;font:700 16px Barlow,sans-serif;border:2px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.sdsC{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}.sdsC button{min-height:44px;padding:6px 14px;font:700 15px Barlow,sans-serif;border:2px solid var(--rule);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
 #wn{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #wn.hide{display:none}
 #wn .wnIn{background:var(--bg);color:var(--ink);width:100%;max-width:640px;max-height:85vh;overflow:auto;border-radius:16px 16px 0 0;border:3px solid var(--rule);border-bottom:0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));position:relative}
@@ -2082,9 +2094,14 @@ function enter(){
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();whatsNew();
 }
+/* ---------- SDS lookup ---------- */
+{const go=q=>{q=(q||'').trim();if(!q)return;window.open('https://www.google.com/search?q='+encodeURIComponent(q+' SDS safety data sheet pdf'),'_blank','noopener');};
+ $('#sdsF').addEventListener('submit',e=>{e.preventDefault();go($('#sdsQ').value);});
+ $('#sdsC').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.q);});}
 /* ---------- What's new ---------- */
 /* Newest first. t = tab it lives in; calc/mode/el = optional spot inside the tab. Add a line here with every change people should know about. */
 const NEWS=[
+ {d:'2026-12-23',t:'t-safe',el:'#s-sds',h:'SDS sheet lookup',x:'Safety tab: look up the Safety Data Sheet for PVC cement, spray foam, fuel and other job chemicals, plus first aid and spill steps.'},
  {d:'2026-12-10',t:'t-local',el:'#l-util',h:'Line extension policy link',x:'The Local tab links the City of Gillette\'s full line extension policy, with capital fee examples for 200 A services.'},
  {d:'2026-12-09',t:'t-jobs',h:'Search jobs by status',x:'Type "unscheduled", "late", "today" or "upcoming" in the Job # search to list just those jobs.'},
  {d:'2026-12-09',t:'t-res',el:'#r-ht',h:'Standard heights updated',x:'Receptacles 18" and switches and countertop devices 48" to the top of the box. Under-cabinet lights 55".'},
@@ -2502,7 +2519,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261211125922';let lastVer=0;
+const BUILD='20261223193354';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
