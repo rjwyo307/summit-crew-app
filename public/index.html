@@ -276,7 +276,10 @@ th{font-size:13px;color:var(--mute)}
     <input class="in" id="jnJobAdd" type="search" placeholder="Find a job # or customer" list="jnJobDL"><datalist id="jnJobDL"></datalist>
     <label class="lbl" for="jnDone">Work done</label><textarea class="in" id="jnDone" rows="4" placeholder="What you did, room by room"></textarea>
     <span class="lbl">Return visit needed?</span><div class="seg" id="jnRet"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
-    <textarea class="in hide" id="jnRetTxt" rows="2" placeholder="What for, and what to bring"></textarea>
+    <div id="jnRetBox" class="hide">
+      <span class="lbl">When?</span><div class="seg" id="jnWhen"><button type="button" data-v="Tomorrow" aria-pressed="false">Tomorrow</button><button type="button" data-v="Waiting on something" aria-pressed="false">Waiting on something</button><button type="button" data-v="Another day" aria-pressed="false">Another day</button></div>
+      <input class="in hide" id="jnWait" placeholder="Waiting on what? Parts, customer, inspection…" style="width:100%;margin-top:8px">
+      <label class="lbl" for="jnRetTxt">What for, and what to bring</label><textarea class="in" id="jnRetTxt" rows="2"></textarea></div>
     <label class="lbl" for="jnHic">Hiccups</label><textarea class="in" id="jnHic" rows="3" placeholder="Problems, code issues, damage"></textarea>
     <label class="lbl" for="jnExt">Extras</label><textarea class="in" id="jnExt" rows="3" placeholder="Not on the quote: time, material, 1 or 2 guys"></textarea>
     <span class="lbl">Material used</span>
@@ -2209,7 +2212,8 @@ function drCollect(){const a={};if(drKind()==='field'){drF.forEach(k=>{const v=$
 function drFill(r){const a=(r&&r.answers)||{};[...drF,...drOT].forEach(k=>$('#'+k).value=a[k]||'');drON.forEach(k=>$('#'+k).value=a[k]??'');[...drFC,...drOC].forEach(k=>$('#'+k).checked=!!a[k]);drSafe=a.safety||'no';for(const b of $('#drSafe').children)b.setAttribute('aria-pressed',b.dataset.v===drSafe);$('#drSafeTxt').classList.toggle('hide',drSafe!=='yes');drJobsSel=(r&&r.jobs)||[];drRenderJobs();}
 function drStateMsg(){const sent=drMine&&drMine.report_date===drToday();$('#drState').innerHTML=sent?`<div class="drOk">✓ Sent at ${new Date(drMine.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Change anything and send again to update it.</div>`:'';$('#drSend').textContent=sent?'Update today\'s report':'Send today\'s report';
  const late=new Date().getHours()>=14;$('#drHome').classList.toggle('hide',sent||!late||DEMO||!(me&&me.daily_report)||!['field','office','estimator','management'].includes(role));}
-async function drSave(row){const {data,error}=await sb.from('daily_reports').upsert(row,{onConflict:'user_id,report_date'}).select('report_date,submitted_at,jobs,answers,kind').single();if(error)throw error;return data;}
+async function drNotify(d){try{await sb.functions.invoke('daily-notify',{body:{report_date:d}});}catch(e){}}
+async function drSave(row){const {data,error}=await sb.from('daily_reports').upsert(row,{onConflict:'user_id,report_date'}).select('report_date,submitted_at,jobs,answers,kind').single();if(error)throw error;drNotify(row.report_date);return data;}
 async function drFlush(){if(!LIVE||!sb||!navigator.onLine||!me)return;let q=[];try{q=JSON.parse(localStorage.getItem(DRQ_KEY)||'[]');}catch(e){}if(!q.length)return;const left=[];for(const r of q){try{const d=await drSave(r);if(r.report_date===drToday())drMine=d;}catch(e){left.push(r);}}try{localStorage.setItem(DRQ_KEY,JSON.stringify(left));}catch(e){}drStateMsg();}
 async function loadDaily(){$('#drField').classList.toggle('hide',drKind()!=='field');$('#drOffice').classList.toggle('hide',drKind()!=='office');
  const rev=OWNER()||(role==='management'&&!DEMO);$('#drReview').classList.toggle('hide',!rev);if(rev&&!$('#drDate').value)$('#drDate').value=drToday();
@@ -2217,7 +2221,7 @@ async function loadDaily(){$('#drField').classList.toggle('hide',drKind()!=='fie
  drFill(drMine);drStateMsg();drFlush();drLoadNotes();if(rev)drLoadReview();}
 let drNotesCache=[];
 const drNoteHtml=n=>{const f=n.fields||n;const mat=(f.mat||[]).map(([q,p])=>esc((q||'?')+' × '+(p||'?'))).join(', ');
- return `<div class="drCard"><h3>#${esc(n.job_number||n.job)} ${esc(n.job_title||n.title||'')}</h3><p>${esc(f.work||'')}</p>${f.ret==='yes'?`<p><span class="k">Return visit:</span> ${esc(f.retTxt||'Yes')}</p>`:''}${f.hic?`<p><span class="k">Hiccups:</span> ${esc(f.hic)}</p>`:''}${f.ext?`<p><span class="k">Extras:</span> ${esc(f.ext)}</p>`:''}${mat?`<p><span class="k">Material:</span> ${mat}</p>`:''}</div>`;};
+ return `<div class="drCard"><h3>#${esc(n.job_number||n.job)} ${esc(n.job_title||n.title||'')}</h3><p>${esc(f.work||'')}</p>${f.ret==='yes'?`<p><span class="k">Return visit:</span> ${esc([f.when,f.when==='Waiting on something'?f.wait:'',f.retTxt].filter(Boolean).join(' · ')||'Yes')}</p>`:''}${f.hic?`<p><span class="k">Hiccups:</span> ${esc(f.hic)}</p>`:''}${f.ext?`<p><span class="k">Extras:</span> ${esc(f.ext)}</p>`:''}${mat?`<p><span class="k">Material:</span> ${mat}</p>`:''}</div>`;};
 async function drLoadNotes(){if(!$('#drNotes'))return;const t0=new Date();t0.setHours(0,0,0,0);
  let local=[];try{local=(await jnAll()).filter(x=>new Date(x.created_at)>=t0);}catch(e){}
  let srv=[];if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,fields,created_at').eq('created_by',me.id).gte('created_at',t0.toISOString()).order('created_at');srv=data||[];}
@@ -2248,7 +2252,7 @@ function dPick(v){const n=jnOn(),e=drOn();if(!n)v='eod';if(!e)v='note';$('#dPick
 
 /* Saved on the phone first (IndexedDB, photos too), then: photos → job-photos bucket, row → job_notes, job-note function → Jobber note.
    Every step can be repeated safely, so a dropped signal just means it finishes later. Material stays last in the note so the office can mark it up. */
-let jnJob='',jnRet='no',jnPhotos=[];const JN_DB='crew-jn';
+let jnJob='',jnRet='no',jnWhen='',jnPhotos=[];const JN_DB='crew-jn';
 const jnIdb=()=>new Promise((ok,no)=>{const r=indexedDB.open(JN_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'client_ref'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 async function jnQ(mode,fn){const db=await jnIdb();return new Promise((ok,no)=>{const t=db.transaction('q',mode),st=t.objectStore('q');let out;const r=fn(st);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);});}
 const jnAll=()=>jnQ('readonly',st=>st.getAll()).catch(()=>[]),jnPut=v=>jnQ('readwrite',st=>st.put(v)),jnDel=k=>jnQ('readwrite',st=>st.delete(k));
@@ -2257,10 +2261,10 @@ function jnRenderJobs(){const today=(JOBS||[]).filter(j=>j.status==='today');con
  $('#jnJobDL').innerHTML=(JOBS||[]).slice(0,400).map(j=>`<option value="${esc(drJobLabel(j))}">`).join('');}
 function jnRow(q='',p=''){const first=!document.querySelector('#jnRows .jnR');const d=document.createElement('div');d.className='jnR';d.innerHTML=`<input class="in jnQty" inputmode="decimal" placeholder="${first?'e.g. 2':''}" value="${esc(q)}" aria-label="Quantity"><input class="in jnPart" placeholder="${first?'e.g. 20A GFCI receptacle':''}" value="${esc(p)}" aria-label="Part"><button type="button" aria-label="Remove this part">×</button>`;$('#jnRows').appendChild(d);}
 function jnMat(){return [...document.querySelectorAll('#jnRows .jnR')].map(r=>[r.querySelector('.jnQty').value.trim(),r.querySelector('.jnPart').value.trim()]).filter(([q,p])=>q||p);}
-function jnFields(){return {work:$('#jnDone').value.trim(),ret:jnRet,retTxt:$('#jnRetTxt').value.trim(),hic:$('#jnHic').value.trim(),ext:$('#jnExt').value.trim(),mat:jnMat()};}
+function jnFields(){return {work:$('#jnDone').value.trim(),ret:jnRet,when:jnWhen,wait:$('#jnWait').value.trim(),retTxt:$('#jnRetTxt').value.trim(),hic:$('#jnHic').value.trim(),ext:$('#jnExt').value.trim(),mat:jnMat()};}
 function jnMessage(f,who,when){const d=when||new Date();const day=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
  const sec=(h,v)=>h+'\n'+(v||'None');
- return ['JOB NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE',f.work),sec('RETURN VISIT',f.ret==='yes'?('Yes'+(f.retTxt?': '+f.retTxt:'')):'No'),sec('HICCUPS',f.hic),sec('EXTRAS',f.ext),
+ return ['JOB NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE',f.work),sec('RETURN VISIT',f.ret==='yes'?('Yes'+(f.when?' · '+f.when+(f.when==='Waiting on something'&&f.wait?': '+f.wait:''):'')+(f.retTxt?'\nFor: '+f.retTxt:'')):'No'),sec('HICCUPS',f.hic),sec('EXTRAS',f.ext),
   'MATERIAL USED\n'+(f.mat.length?'Qty | Part\n'+f.mat.map(([q,p])=>(q||'?')+' | '+(p||'?')).join('\n'):'None')].join('\n\n');}
 const jnWho=()=>me&&me.name?me.name:(role[0].toUpperCase()+role.slice(1));
 function jnPrev(){$('#jnPrevT').textContent=jnMessage(jnFields(),jnWho());}
@@ -2268,7 +2272,7 @@ function jnDrawPh(){$('#jnPh').innerHTML=jnPhotos.map((p,i)=>`<div><img src="${p
 async function jnShrink(file){const max=1600;let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){bmp=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file);});}
  const w=bmp.width,h=bmp.height,k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.8));}
-function jnReset(){jnJob='';jnRet='no';jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetTxt').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnPrev();}
+function jnReset(){jnJob='';jnRet='no';jnWhen='';$('#jnWait').value='';$('#jnWait').classList.add('hide');for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed','false');jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetBox').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnPrev();}
 async function jnSendOne(it){const uid=me.id,paths=[];
  for(let i=0;i<it.photos.length;i++){const path=uid+'/'+it.client_ref+'/'+(i+1)+'.jpg';const {error}=await sb.storage.from('job-photos').upload(path,it.photos[i],{contentType:'image/jpeg',upsert:true});if(error)throw error;paths.push(path);}
  const {error:e1}=await sb.from('job_notes').upsert({client_ref:it.client_ref,created_by:uid,author:it.author,job_number:it.job_number,job_title:it.job_title,fields:it.fields,message:it.message,photos:paths},{onConflict:'client_ref',ignoreDuplicates:true});if(e1)throw e1;
@@ -2285,7 +2289,8 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
  $('#dPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dPick(b.dataset.v);});
  $('#jnJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnJob=jnJob===b.dataset.k?'':b.dataset.k;jnRenderJobs();});
  $('#jnJobAdd').addEventListener('change',e=>{const v=e.target.value.trim();const m=v.match(/^#?(\d+)/);if(!m)return;jnJob=m[1];e.target.value='';jnRenderJobs();});
- $('#jnRet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnRet=b.dataset.v;for(const x of $('#jnRet').children)x.setAttribute('aria-pressed',x===b);$('#jnRetTxt').classList.toggle('hide',jnRet!=='yes');jnPrev();});
+ $('#jnRet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnRet=b.dataset.v;for(const x of $('#jnRet').children)x.setAttribute('aria-pressed',x===b);$('#jnRetBox').classList.toggle('hide',jnRet!=='yes');jnPrev();});
+ $('#jnWhen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnWhen=jnWhen===b.dataset.v?'':b.dataset.v;for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed',x.dataset.v===jnWhen);$('#jnWait').classList.toggle('hide',jnWhen!=='Waiting on something');jnPrev();});
  $('#jnAddRow').onclick=()=>{jnRow();const r=[...document.querySelectorAll('#jnRows .jnQty')].pop();r&&r.focus();};
  $('#jnRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.parentElement.remove();if(!document.querySelector('#jnRows .jnR'))jnRow();jnPrev();});
  $('#jnForm').addEventListener('input',jnPrev);
@@ -2735,7 +2740,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261224000133';let lastVer=0;
+const BUILD='20261224002844';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
