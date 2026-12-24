@@ -1526,7 +1526,7 @@ textarea.frIn{min-height:0;resize:vertical}
 .jnCamBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#000}
 .jnShut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer}.jnShut:active{transform:scale(.93)}
 .jnCamX,.jnCamDone{min-height:48px;font:700 18px Barlow,sans-serif;color:#fff;background:none;border:0;cursor:pointer}.jnCamX{justify-self:start}.jnCamDone{justify-self:end;background:#2b5aa0;border-radius:10px;padding:0 18px}
-.jnCamStrip{position:absolute;left:0;right:0;bottom:calc(110px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:0 12px;overflow-x:auto}.jnCamStrip img{width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid #fff;flex:none}
+.jnCamStrip{position:absolute;left:0;right:0;bottom:calc(110px + env(safe-area-inset-bottom));display:flex;gap:12px;padding:10px 12px 4px;overflow-x:auto}.jnCamStrip div{position:relative;flex:none}.jnCamStrip img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:2px solid #fff;display:block}.jnCamStrip button{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#c22;color:#fff;font:700 24px/24px Arial,sans-serif;cursor:pointer;padding:0}
 .jnPh{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.jnPh div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--panel)}.jnPh img{width:100%;height:100%;object-fit:cover;display:block}
 .jnPh button{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:30px;cursor:pointer}
 .jnPrev{margin:18px 0 0}.jnPrev summary{font-weight:700;cursor:pointer}.jnPrev pre{white-space:pre-wrap;font:15px/1.45 Barlow,sans-serif;background:var(--panel);border-radius:8px;padding:12px;margin:8px 0 0}
@@ -2335,8 +2335,10 @@ async function jnSnap(){const v=$('#jnVid');if(!v.videoWidth)return;const max=16
  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
  const f=$('#jnFlash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}
  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.8));if(!b)return;jnShots.push(b);
- const im=document.createElement('img');im.src=URL.createObjectURL(b);im.alt='';$('#jnCamStrip').appendChild(im);$('#jnCamStrip').scrollLeft=1e6;$('#jnCamDone').textContent='Use '+jnShots.length;}
-{$('#jnCamBtn').onclick=jnCamOpen;$('#jnShut').onclick=jnSnap;$('#jnCamDone').onclick=()=>jnCamClose(true);
+ jnDrawStrip();$('#jnCamStrip').scrollLeft=1e6;}
+function jnDrawStrip(){const st=$('#jnCamStrip');[...st.querySelectorAll('img')].forEach(i=>URL.revokeObjectURL(i.src));
+ st.innerHTML=jnShots.map((b,i)=>`<div><img src="${URL.createObjectURL(b)}" alt="Photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');$('#jnCamDone').textContent='Use '+jnShots.length;}
+{$('#jnCamBtn').onclick=jnCamOpen;$('#jnCamStrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnShots.splice(+b.dataset.i,1);jnDrawStrip();});$('#jnShut').onclick=jnSnap;$('#jnCamDone').onclick=()=>jnCamClose(true);
  $('#jnCamX').onclick=()=>{if(jnShots.length&&!confirm('Throw away '+jnShots.length+' photo'+(jnShots.length===1?'':'s')+'?'))return;jnCamClose(false);};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&jnStream)jnCamClose(true);});}
 /* ---------- SDS lookup ---------- */
@@ -2768,7 +2770,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261224025041';let lastVer=0;
+const BUILD='20261224025243';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
