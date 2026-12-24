@@ -287,7 +287,10 @@ th{font-size:13px;color:var(--mute)}
     <button type="button" class="jnAdd" id="jnAddRow">+ Add a part</button>
     <span class="lbl">Photos</span>
     <div class="jnPh" id="jnPh"></div>
-    <label class="jnAdd jnPick">+ Add photos<input type="file" id="jnFile" accept="image/*" multiple hidden></label>
+    <div class="jnPhBtns"><button type="button" class="jnAdd" id="jnCamBtn">📷 Take photos</button><label class="jnAdd jnPick">From camera roll<input type="file" id="jnFile" accept="image/*" multiple hidden></label></div>
+    <div id="jnCam" class="jnCam hide" role="dialog" aria-label="Camera"><video id="jnVid" playsinline muted autoplay></video><div class="jnFlash" id="jnFlash"></div>
+      <div class="jnCamBar"><button type="button" class="jnCamX" id="jnCamX">Cancel</button><button type="button" class="jnShut" id="jnShut" aria-label="Take photo"></button><button type="button" class="jnCamDone" id="jnCamDone">Use 0</button></div>
+      <div class="jnCamStrip" id="jnCamStrip"></div></div>
     <details class="jnPrev"><summary>See the note as it goes into Jobber</summary><pre id="jnPrevT"></pre></details>
     <p class="fine" id="jnMsg" role="status"></p>
     <button type="submit" class="drSend" id="jnSend">Send to Jobber</button>
@@ -1517,6 +1520,13 @@ textarea.frIn{min-height:0;resize:vertical}
 .jnMat{border:2px solid var(--rule);border-radius:10px;padding:6px 10px}.jnMH,.jnR{display:grid;grid-template-columns:76px 1fr 40px;gap:8px;align-items:center}.jnMH{font-weight:700;font-size:14px;padding:4px 0}.jnR{padding:4px 0}.jnR .in{width:100%;min-width:0}
 .jnR button{width:40px;height:40px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
 .jnAdd{display:inline-flex;align-items:center;margin-top:8px;min-height:44px;padding:0 14px;font:700 16px Barlow,sans-serif;border:2px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer}
+.jnPhBtns{display:flex;gap:8px;flex-wrap:wrap}.jnPhBtns .jnAdd{flex:1;justify-content:center}
+.jnCam{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}.jnCam.hide{display:none}.jnCam video{flex:1;width:100%;min-height:0;object-fit:cover;background:#000}
+.jnFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s}.jnFlash.on{opacity:.7;transition:none}
+.jnCamBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#000}
+.jnShut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer}.jnShut:active{transform:scale(.93)}
+.jnCamX,.jnCamDone{min-height:48px;font:700 18px Barlow,sans-serif;color:#fff;background:none;border:0;cursor:pointer}.jnCamX{justify-self:start}.jnCamDone{justify-self:end;background:#2b5aa0;border-radius:10px;padding:0 18px}
+.jnCamStrip{position:absolute;left:0;right:0;bottom:calc(110px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:0 12px;overflow-x:auto}.jnCamStrip img{width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid #fff;flex:none}
 .jnPh{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.jnPh div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--panel)}.jnPh img{width:100%;height:100%;object-fit:cover;display:block}
 .jnPh button{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:30px;cursor:pointer}
 .jnPrev{margin:18px 0 0}.jnPrev summary{font-weight:700;cursor:pointer}.jnPrev pre{white-space:pre-wrap;font:15px/1.45 Barlow,sans-serif;background:var(--panel);border-radius:8px;padding:12px;margin:8px 0 0}
@@ -2311,6 +2321,24 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
   $('#jnMsg').textContent=left?(navigator.onLine?'Saved on your phone. It didn\'t go through yet; it\'ll keep trying.':'No signal. Saved on your phone; it sends when you have signal.'):'Sent. It\'s in the job\'s notes in Jobber.';
   $('#jnSend').disabled=false;});
  addEventListener('online',jnFlush);jnPrev();}
+
+/* In-app camera: keep snapping, every shot lands in the list, one "Use" at the end. Falls back to the phone's camera picker if the camera can't open. */
+let jnStream=null,jnShots=[];
+async function jnCamOpen(){jnShots=[];$('#jnCamStrip').innerHTML='';$('#jnCamDone').textContent='Use 0';
+ try{jnStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1920}},audio:false});}
+ catch(e){$('#jnMsg').textContent='Camera didn\'t open, so the phone\'s camera picker opened instead. Allow camera access in Settings to snap several at once.';$('#jnFile').click();return;}
+ const v=$('#jnVid');v.srcObject=jnStream;$('#jnCam').classList.remove('hide');document.body.style.overflow='hidden';try{await v.play();}catch(e){}}
+function jnCamClose(keep){if(jnStream){jnStream.getTracks().forEach(t=>t.stop());jnStream=null;}$('#jnVid').srcObject=null;$('#jnCam').classList.add('hide');document.body.style.overflow='';
+ if(keep){jnShots.forEach(b=>jnPhotos.push({blob:b,url:URL.createObjectURL(b)}));jnDrawPh();jnPrev();}
+ jnShots=[];$('#jnCamStrip').innerHTML='';}
+async function jnSnap(){const v=$('#jnVid');if(!v.videoWidth)return;const max=1600,w=v.videoWidth,h=v.videoHeight,k=Math.min(1,max/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ const f=$('#jnFlash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),60);try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}
+ const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.8));if(!b)return;jnShots.push(b);
+ const im=document.createElement('img');im.src=URL.createObjectURL(b);im.alt='';$('#jnCamStrip').appendChild(im);$('#jnCamStrip').scrollLeft=1e6;$('#jnCamDone').textContent='Use '+jnShots.length;}
+{$('#jnCamBtn').onclick=jnCamOpen;$('#jnShut').onclick=jnSnap;$('#jnCamDone').onclick=()=>jnCamClose(true);
+ $('#jnCamX').onclick=()=>{if(jnShots.length&&!confirm('Throw away '+jnShots.length+' photo'+(jnShots.length===1?'':'s')+'?'))return;jnCamClose(false);};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&jnStream)jnCamClose(true);});}
 /* ---------- SDS lookup ---------- */
 {const go=q=>{q=(q||'').trim();if(!q)return;window.open('https://www.google.com/search?q='+encodeURIComponent(q+' SDS safety data sheet pdf'),'_blank','noopener');};
  $('#sdsF').addEventListener('submit',e=>{e.preventDefault();go($('#sdsQ').value);});
@@ -2740,7 +2768,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261224002844';let lastVer=0;
+const BUILD='20261224025041';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
