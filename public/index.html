@@ -301,18 +301,14 @@ th{font-size:13px;color:var(--mute)}
   <div id="drState"></div>
   <form id="drForm" autocomplete="off">
     <div id="drField">
-      <label class="lbl">Jobs you worked today</label>
-      <div class="drJobs" id="drJobs"></div>
-      <input class="in" id="drJobAdd" type="search" placeholder="Add a job # or customer" list="drJobDL"><datalist id="drJobDL"></datalist>
-      <label class="lbl" for="drDone">Work completed today</label><textarea class="in" id="drDone" rows="3" placeholder="What got done, job by job"></textarea>
-      <label class="lbl" for="drNext">Still to do / plan for tomorrow</label><textarea class="in" id="drNext" rows="2"></textarea>
-      <label class="lbl" for="drMat">Material to order or pick up</label><textarea class="in" id="drMat" rows="2" placeholder="Item, qty, which job"></textarea>
-      <label class="lbl" for="drProb">Problems, delays or callbacks</label><textarea class="in" id="drProb" rows="2"></textarea>
-      <label class="lbl" for="drExtra">Extra work found or customer issues</label><textarea class="in" id="drExtra" rows="2"></textarea>
+      <label class="lbl">Today's job notes</label>
+      <div id="drNotes"><p class="fine">Loading…</p></div>
+      <label class="lbl" for="drNext">Plan for tomorrow</label><textarea class="in" id="drNext" rows="2"></textarea>
+      <label class="lbl" for="drMat">Material to order or pick up</label><textarea class="in" id="drMat" rows="2" placeholder="Qty, item, which job"></textarea>
       <span class="lbl">Injury or near miss today?</span><div class="seg" id="drSafe"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
       <textarea class="in hide" id="drSafeTxt" rows="2" placeholder="What happened? Also tell your manager right away (CRW-09)."></textarea>
       <label class="lbl" for="drWin">Wins or shout-outs</label><textarea class="in" id="drWin" rows="2"></textarea>
-      <div class="drChk"><label><input type="checkbox" id="drC1"> Time is done in Jobber</label><label><input type="checkbox" id="drC2"> Job notes, material and photos are in Jobber</label><label><input type="checkbox" id="drC3"> Truck is clean and stocked</label></div>
+      <div class="drChk"><label><input type="checkbox" id="drC1"> Time is done in Jobber</label><label><input type="checkbox" id="drC3"> Truck is clean and stocked</label></div>
     </div>
     <div id="drOffice" class="hide">
       <div class="drNums">
@@ -2203,10 +2199,10 @@ const DRQ_KEY='crew.dr.queue';let drJobsSel=[],drSafe='no',drMine=null;
 const drToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const drKind=()=>role==='office'?'office':'field';
 function drOn(){return !LIVE||DEMO||OWNER()||role==='management'||!!(me&&me.daily_report);}
-const drF=['drDone','drNext','drMat','drProb','drExtra','drSafeTxt','drWin'],drFC=['drC1','drC2','drC3'],drON=['drO1','drO2','drO3','drO4','drO5','drO6','drO7'],drOC=['drOC1','drOC2','drOC3','drOC4'],drOT=['drORJ','drONote'];
-const drLabels={drDone:'Work completed',drNext:'Still to do / tomorrow',drMat:'Material needed',drProb:'Problems, delays, callbacks',drExtra:'Extra work / customer issues',drSafeTxt:'Injury or near miss',drWin:'Wins',drC1:'Time done in Jobber',drC2:'Notes, material, photos in Jobber',drC3:'Truck clean and stocked',drO1:'Calls / requests',drO2:'Jobs booked',drO3:'Quotes followed up',drO4:'Invoices sent',drO5:'Payments collected ($)',drO6:'Happy calls',drO7:'Past-due follow-ups',drOC1:'Yesterday closed out',drOC2:'Tomorrow confirmed',drOC3:'Basecamp update',drOC4:'Receipts matched',drORJ:'Needs RJ',drONote:'For tomorrow'};
+const drF=['drNext','drMat','drSafeTxt','drWin'],drFC=['drC1','drC3'],drON=['drO1','drO2','drO3','drO4','drO5','drO6','drO7'],drOC=['drOC1','drOC2','drOC3','drOC4'],drOT=['drORJ','drONote'];
+const drLabels={drDone:'Work completed',drNext:'Plan for tomorrow',drMat:'Material needed',drProb:'Problems, delays, callbacks',drExtra:'Extra work / customer issues',drSafeTxt:'Injury or near miss',drWin:'Wins',drC1:'Time done in Jobber',drC2:'Notes, material, photos in Jobber',drC3:'Truck clean and stocked',drO1:'Calls / requests',drO2:'Jobs booked',drO3:'Quotes followed up',drO4:'Invoices sent',drO5:'Payments collected ($)',drO6:'Happy calls',drO7:'Past-due follow-ups',drOC1:'Yesterday closed out',drOC2:'Tomorrow confirmed',drOC3:'Basecamp update',drOC4:'Receipts matched',drORJ:'Needs RJ',drONote:'For tomorrow'};
 function drJobLabel(j){return '#'+j.job_number+' '+(j.client||j.title||'');}
-function drRenderJobs(){const today=(JOBS||[]).filter(j=>j.status==='today');const set=new Map();today.forEach(j=>set.set(String(j.job_number),drJobLabel(j)));drJobsSel.forEach(k=>{if(!set.has(k)){const j=(JOBS||[]).find(x=>String(x.job_number)===k);set.set(k,j?drJobLabel(j):'#'+k);}});
+function drRenderJobs(){if(!$('#drJobs'))return;const today=(JOBS||[]).filter(j=>j.status==='today');const set=new Map();today.forEach(j=>set.set(String(j.job_number),drJobLabel(j)));drJobsSel.forEach(k=>{if(!set.has(k)){const j=(JOBS||[]).find(x=>String(x.job_number)===k);set.set(k,j?drJobLabel(j):'#'+k);}});
  $('#drJobs').innerHTML=[...set].map(([k,l])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${drJobsSel.includes(k)}">${esc(l)}</button>`).join('')||'<span class="fine">No jobs scheduled today in Jobber. Add one below.</span>';
  $('#drJobDL').innerHTML=(JOBS||[]).slice(0,400).map(j=>`<option value="${esc(drJobLabel(j))}">`).join('');}
 function drCollect(){const a={};if(drKind()==='field'){drF.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});drFC.forEach(k=>a[k]=$('#'+k).checked);a.safety=drSafe;}else{drON.forEach(k=>{const v=$('#'+k).value;if(v!=='')a[k]=Number(v);});drOC.forEach(k=>a[k]=$('#'+k).checked);drOT.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});}return a;}
@@ -2218,21 +2214,27 @@ async function drFlush(){if(!LIVE||!sb||!navigator.onLine||!me)return;let q=[];t
 async function loadDaily(){$('#drField').classList.toggle('hide',drKind()!=='field');$('#drOffice').classList.toggle('hide',drKind()!=='office');
  const rev=OWNER()||(role==='management'&&!DEMO);$('#drReview').classList.toggle('hide',!rev);if(rev&&!$('#drDate').value)$('#drDate').value=drToday();
  drMine=null;if(LIVE&&sb&&me&&navigator.onLine){const {data}=await sb.from('daily_reports').select('report_date,submitted_at,jobs,answers,kind').eq('user_id',me.id).eq('report_date',drToday()).maybeSingle();drMine=data||null;}
- drFill(drMine);drStateMsg();drFlush();if(rev)drLoadReview();}
+ drFill(drMine);drStateMsg();drFlush();drLoadNotes();if(rev)drLoadReview();}
+let drNotesCache=[];
+const drNoteHtml=n=>{const f=n.fields||n;const mat=(f.mat||[]).map(([q,p])=>esc((q||'?')+' × '+(p||'?'))).join(', ');
+ return `<div class="drCard"><h3>#${esc(n.job_number||n.job)} ${esc(n.job_title||n.title||'')}</h3><p>${esc(f.work||'')}</p>${f.ret==='yes'?`<p><span class="k">Return visit:</span> ${esc(f.retTxt||'Yes')}</p>`:''}${f.hic?`<p><span class="k">Hiccups:</span> ${esc(f.hic)}</p>`:''}${f.ext?`<p><span class="k">Extras:</span> ${esc(f.ext)}</p>`:''}${mat?`<p><span class="k">Material:</span> ${mat}</p>`:''}</div>`;};
+async function drLoadNotes(){if(!$('#drNotes'))return;const t0=new Date();t0.setHours(0,0,0,0);
+ let local=[];try{local=(await jnAll()).filter(x=>new Date(x.created_at)>=t0);}catch(e){}
+ let srv=[];if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,fields,created_at').eq('created_by',me.id).gte('created_at',t0.toISOString()).order('created_at');srv=data||[];}
+ drNotesCache=[...srv,...local.filter(x=>!srv.some(r=>r.client_ref===x.client_ref))];
+ $('#drNotes').innerHTML=drNotesCache.length?drNotesCache.map(drNoteHtml).join('')+'<p class="fine">These come in with your report. To fix one, send a new job note.</p>':`<p class="fine">No job notes today. Did you send one from each job? <button type="button" class="jnAdd" onclick="dPick('note')">Write a job note</button></p>`;}
 async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster').innerHTML='';$('#drList').innerHTML='<p class="fine">Loading…</p>';
  if(!LIVE||!sb){$('#drList').innerHTML='<p class="fine">Reports show here in the live app.</p>';return;}
  if(OWNER()){const {data:ros}=await sb.rpc('daily_report_roster',{d});if(ros)$('#drRoster').innerHTML=ros.map(r=>`<div class="drRow"><b>${esc(r.name)}</b><span class="${r.submitted_at?'drIn':'drMiss'}">${r.submitted_at?'In '+new Date(r.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Not in'}</span></div>`).join('');}
  const {data,error}=await sb.from('daily_reports').select('user_id,report_date,kind,jobs,answers,submitted_at').eq('report_date',d).order('submitted_at');if(error){$('#drList').innerHTML='<p class="fine">Couldn\'t load reports.</p>';return;}
  const names={};try{const {data:ps}=await sb.rpc('staff_names');(ps||[]).forEach(p=>names[p.id]=p.name);}catch(e){}
  $('#drList').innerHTML=(data||[]).filter(r=>r.user_id!==me.id).map(r=>{const a=r.answers||{};const rows=Object.keys(drLabels).filter(k=>a[k]!==undefined&&a[k]!==''&&a[k]!==false).map(k=>`<p><span class="k">${drLabels[k]}:</span> ${a[k]===true?'✓':esc(String(a[k]))}</p>`).join('');
-  return `<div class="drCard"><h3>${esc(names[r.user_id]||'Report')} · ${new Date(r.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</h3>${r.jobs&&r.jobs.length?'<p><span class="k">Jobs:</span> '+esc(r.jobs.map(k=>'#'+k).join(', '))+'</p>':''}${a.safety==='yes'?'<p class="drMiss">Injury or near miss reported</p>':''}${rows}</div>`;}).join('')||'<p class="fine">No reports for this day yet.</p>';}
+  return `<div class="drCard"><h3>${esc(names[r.user_id]||'Report')} · ${new Date(r.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</h3>${r.jobs&&r.jobs.length?'<p><span class="k">Jobs:</span> '+esc(r.jobs.map(k=>'#'+k).join(', '))+'</p>':''}${a.safety==='yes'?'<p class="drMiss">Injury or near miss reported</p>':''}${(a.notes||[]).map(drNoteHtml).join('')}${rows}</div>`;}).join('')||'<p class="fine">No reports for this day yet.</p>';}
 {seg('#drSafe',v=>{drSafe=v;$('#drSafeTxt').classList.toggle('hide',v!=='yes');});
- $('#drJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;drJobsSel=drJobsSel.includes(k)?drJobsSel.filter(x=>x!==k):[...drJobsSel,k];drRenderJobs();});
- $('#drJobAdd').addEventListener('change',e=>{const m=e.target.value.match(/#?(\d{3,6})/);if(m&&!drJobsSel.includes(m[1])){drJobsSel.push(m[1]);drRenderJobs();}e.target.value='';});
  $('#drDate').addEventListener('change',drLoadReview);
  $('#drHome').onclick=()=>{show('t-daily');dPick('eod');};
  $('#drForm').addEventListener('submit',async e=>{e.preventDefault();const row={user_id:me&&me.id,report_date:drToday(),kind:drKind(),jobs:drJobsSel,answers:drCollect(),submitted_at:new Date().toISOString()};
-  if(drKind()==='field'&&!row.answers.drDone){$('#drMsg').textContent='Add what got done today first.';return;}
+  if(drKind()==='field'){row.answers.notes=drNotesCache.map(n=>({job:n.job_number,title:n.job_title||'',...(n.fields||{})}));row.jobs=[...new Set(drNotesCache.map(n=>String(n.job_number)))];}
   if(!LIVE||!sb||!me){$('#drMsg').textContent='Preview only. Reports send in the live app.';return;}
   if(DEMO){$('#drMsg').textContent='This is a demo login, so reports aren\'t saved.';return;}
   $('#drSend').disabled=true;$('#drMsg').textContent='Sending…';
@@ -2242,7 +2244,7 @@ async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster
 /* ---------- Job note → Jobber ---------- */
 /* Lives in the Daily report tab: Job note (field, estimator, management) and End of day (the daily_report people). */
 function jnOn(){return ['field','estimator','management'].includes(role);}
-function dPick(v){const n=jnOn(),e=drOn();if(!n)v='eod';if(!e)v='note';$('#dPick').classList.toggle('hide',!(n&&e));for(const b of $('#dPick').children)b.setAttribute('aria-pressed',b.dataset.v===v);$('#jnPane').classList.toggle('hide',v!=='note');$('#drPane').classList.toggle('hide',v!=='eod');}
+function dPick(v){const n=jnOn(),e=drOn();if(!n)v='eod';if(!e)v='note';$('#dPick').classList.toggle('hide',!(n&&e));for(const b of $('#dPick').children)b.setAttribute('aria-pressed',b.dataset.v===v);$('#jnPane').classList.toggle('hide',v!=='note');$('#drPane').classList.toggle('hide',v!=='eod');if(v==='eod')drLoadNotes();}
 
 /* Saved on the phone first (IndexedDB, photos too), then: photos → job-photos bucket, row → job_notes, job-note function → Jobber note.
    Every step can be repeated safely, so a dropped signal just means it finishes later. Material stays last in the note so the office can mark it up. */
@@ -2733,7 +2735,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261223235633';let lastVer=0;
+const BUILD='20261224000133';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
