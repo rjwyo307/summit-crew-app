@@ -2456,7 +2456,7 @@ function buildIdx(ok){
       add(t,head,el.textContent.replace(/\s+/g,' ').trim(),()=>el);}
     for(const h of sec.querySelectorAll('.bend h2'))add(t,h.textContent,'bending calculator '+h.textContent,()=>h.parentNode);
   }
-  if(FR)for(const i of FR.items)add('t-flat',i.name+' (flat rate)',i.cat+'. '+money(i.price)+'. '+(i.desc||'')+' '+(i.tags||''),()=>{frCat='All';$('#frQ').value=i.name;frOpen=null;frList();return $('#frList');});
+  if(FR)for(const i of FR.items)add('t-flat',i.name+' (flat rate)',i.cat+'. '+money(tx(i.price))+'. '+(i.desc||'')+' '+(i.tags||''),()=>{frCat='All';$('#frQ').value=i.name;frOpen=null;frList();return $('#frList');});
   if(allowed.has('t-sop'))indexSop();
   for(const t in XSOP)if(allowed.has(t))indexX(t);
   for(const [t,n] of ok)add(t,n,'tab '+n,()=>null);
@@ -2610,14 +2610,18 @@ let jobClr;document.addEventListener('input',e=>{if(e.target&&e.target.id==='job
 const FR_KEY='crew.fr',FRD_KEY='crew.fr.draft',FRQ_KEY='crew.fr.queue',FRS_KEY='crew.fr.sent';
 let FR=null,frCat='All',frOpen=null,frIbF='new',FRIB=[];
 const frId=()=>{try{return crypto.randomUUID();}catch(x){return Date.now().toString(36)+Math.random().toString(36).slice(2);}};
-const frBlank=()=>{const t={id:frId(),job:null,customer:'',notes:'',svc:'reg',lines:[],opts:null,cur:0,pick:null,quote:null};t.opts=[{name:'',lines:t.lines}];return t;};
+const frBlank=()=>{const t={tx:1,id:frId(),job:null,customer:'',notes:'',svc:'reg',lines:[],opts:null,cur:0,pick:null,quote:null};t.opts=[{name:'',lines:t.lines}];return t;};
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(x){return d;}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(x){}};
 let frT=lsGet(FRD_KEY,null)||frBlank();if(frT.svc===true)frT.svc='reg';if(frT.svc===false)frT.svc='none';
 if(!Array.isArray(frT.opts)||!frT.opts.length){frT.opts=[{name:'',lines:frT.lines||[]}];frT.cur=0;}frT.cur=Math.min(frT.cur||0,frT.opts.length-1);frT.lines=frT.opts[frT.cur].lines;
+if(!frT.tx){frT.opts.forEach(o=>o.lines.forEach(l=>l.price=Math.round(l.price*1.05)));frT.tx=1;}
 const money=v=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const frRules=()=>(FR&&FR.rules)||{diagnostic:99};
-const frSvcOpts=()=>{const R=frRules(),o=[['reg','Regular '+money(R.diagnostic),'Service call',R.diagnostic]];if(R.afterHours)o.push(['after','After-hours '+money(R.afterHours),'After-hours / weekend service call',R.afterHours]);o.push(['none','None (scheduled job)','',0]);return o;};
+/* Sales tax is built into every price the customer sees (Campbell County 5%: 4% state + 1% county), rounded to the dollar. No tax line anywhere; Jobber lines are non-taxable. */
+const frTaxRate=()=>{const r=FR&&FR.rules&&FR.rules.taxRate;return typeof r==='number'?r:0.05;};
+const tx=p=>Math.round(Number(p||0)*(1+frTaxRate()));
+const frSvcOpts=()=>{const R=frRules(),dg=tx(R.diagnostic),ah=R.afterHours?tx(R.afterHours):0,o=[['reg','Regular '+money(dg),'Service call',dg]];if(ah)o.push(['after','After-hours '+money(ah),'After-hours / weekend service call',ah]);o.push(['none','None (scheduled job)','',0]);return o;};
 const FR_DISC=[{id:'senior',name:'Senior citizen',pct:10},{id:'veteran',name:'Veteran',pct:10},{id:'responder',name:'First responder',pct:10}];
 const frDiscs=()=>(FR&&Array.isArray(FR.discounts)&&FR.discounts.length)?FR.discounts:FR_DISC;
 const frDisc=t=>t.disc?frDiscs().find(d=>d.id===t.disc)||null:null;
@@ -2635,8 +2639,9 @@ function frText(t,who,at){const c=frCalc(t),L=[];
   if(t.opts&&t.opts.length>1){t.opts.forEach((o,i)=>{const oc=frCalc({...t,lines:o.lines});L.push('');L.push(o.name.toUpperCase()+' - '+money(oc.total)+(t.pick===i?'  <- CUSTOMER PICKED':''));for(const l of o.lines)L.push('- '+l.qty+' x '+frJobName(l)+(l.qty>1?' @ '+money(l.price):'')+' = '+money(l.price*l.qty));for(const [n,v] of oc.rows)L.push(n+': '+money(v));});L.push('');if(t.pick==null)L.push('Customer has not picked an option yet.');}
   else{for(const l of t.lines)L.push('- '+l.qty+' x '+frJobName(l)+(l.qty>1?' @ '+money(l.price):'')+' = '+money(l.price*l.qty));
   for(const [n,v] of c.rows)L.push(n+': '+money(v));
-  L.push('TOTAL: '+money(c.total)+' (before tax)');}
+  L.push('TOTAL: '+money(c.total));}
   if(t.notes)L.push('Notes: '+t.notes);
+  L.push('Prices include '+Math.round(frTaxRate()*100)+'% sales tax. Bill as non-taxable.');
   if(FR)L.push('Price book '+FR.version);
   return L.join('\n');}
 function frMatch(){if(!FR)return[];const w=($('#frQ').value||'').toLowerCase().split(/\s+/).filter(Boolean);
@@ -2647,12 +2652,12 @@ function frList(){
   $('#frCats').innerHTML=['All',...FR.cats].map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===frCat}">${esc(c)}</button>`).join('');
   const rows=frMatch();
   $('#frList').innerHTML=rows.length?rows.map(i=>{const q=frQty(i.id),tiers=i.tiers&&i.tiers.length;
-    let a;if(tiers&&frOpen===i.id)a=i.tiers.map((t,k)=>`<button type="button" class="frTier" data-k="${k}"><b>${esc(t.tier)} · ${money(t.price)}</b>${esc(t.desc||'')}</button>`).join('');
+    let a;if(tiers&&frOpen===i.id)a=i.tiers.map((t,k)=>`<button type="button" class="frTier" data-k="${k}"><b>${esc(t.tier)} · ${money(tx(t.price))}</b>${esc(t.desc||'')}</button>`).join('');
     else if(q&&!tiers)a=`<div class="frStep"><button type="button" data-a="dec" aria-label="One less">−</button><b>${q}</b><button type="button" data-a="inc" aria-label="One more">+</button></div>`;
     else a=`<button type="button" class="frAdd" data-a="add">${tiers?(q?'Add another tier':'Choose tier'):'Add'}${q&&tiers?' ('+q+' on ticket)':''}</button>`;
-    return `<div class="fri${q?' on':''}" data-id="${esc(i.id)}"><div><div class="c">${esc(i.cat)}</div><div class="n">${esc(i.name)}</div><div class="d">${esc(i.desc||'')}</div></div><div class="p">${tiers?'<small style="font-size:16px">from </small>':''}${money(i.price)}</div><div class="a">${a}</div></div>`;}).join(''):'<div class="empty">Nothing matches that. Try another word, or put it in Notes for the office.</div>';}
+    return `<div class="fri${q?' on':''}" data-id="${esc(i.id)}"><div><div class="c">${esc(i.cat)}</div><div class="n">${esc(i.name)}</div><div class="d">${esc(i.desc||'')}</div></div><div class="p">${tiers?'<small style="font-size:16px">from </small>':''}${money(tx(i.price))}</div><div class="a">${a}</div></div>`;}).join(''):'<div class="empty">Nothing matches that. Try another word, or put it in Notes for the office.</div>';}
 function frAddLine(i,t){frT.quote=null;const key=i.id+'|'+(t?t.tier:'');const l=frT.lines.find(x=>x.key===key);
-  if(l)l.qty++;else frT.lines.push({key,id:i.id,cat:i.cat,name:i.name,tier:t?t.tier:'',desc:t?(t.desc||i.desc):i.desc,price:t?t.price:i.price,qty:1});frChanged();}
+  if(l)l.qty++;else frT.lines.push({key,id:i.id,cat:i.cat,name:i.name,tier:t?t.tier:'',desc:t?(t.desc||i.desc):i.desc,price:tx(t?t.price:i.price),qty:1});frChanged();}
 function frStep(key,d){const l=frT.lines.find(x=>x.key===key);if(!l)return;frT.quote=null;l.qty+=d;if(l.qty<=0)frT.lines=frT.lines.filter(x=>x!==l);frChanged();}
 
 /* Good / Better / Best: up to 3 options on one ticket. The customer picks one; that one becomes the Jobber quote and every option goes in the quote's notes. */
@@ -2672,7 +2677,7 @@ function frTicket(){const c=frCalc(frT);$('#frOpts').innerHTML=frOptsHtml();frQu
   if(frT.job)$('#frJobChip').innerHTML=`<span>#${esc(frT.job.job_number)} · ${esc(frT.job.client||'')}${frT.job.address?'<br><small>'+esc(frT.job.address)+'</small>':''}</span><button type="button" class="mbtn" id="frJobX">Change</button>`;
   $('#frLines').innerHTML=(frT.lines.length?frT.lines.map(l=>`<div class="frLn" data-key="${esc(l.key)}"><div class="n">${esc(l.name)}${l.tier?' · '+esc(l.tier):''}</div><div class="m">${money(l.price*l.qty)}</div><div class="frStep"><button type="button" data-a="dec" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-a="inc" aria-label="One more">+</button>${l.qty>1?'<span class="s">'+money(l.price)+' each</span>':''}</div></div>`).join(''):'<p class="empty" style="padding:8px 0">Tap Add on the items you\'re fixing.</p>')
     +c.rows.filter(r=>r[1]>=0).map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')
-    +discH+c.rows.filter(r=>r[1]<0).map(([n,v])=>`<div class="frRow frDiscRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')+`<div class="frTot"><span>Total <small>(before tax)</small></span><b>${money(c.total)}</b></div>`;
+    +discH+c.rows.filter(r=>r[1]<0).map(([n,v])=>`<div class="frRow frDiscRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')+`<div class="frTot"><span>Total</span><b>${money(c.total)}</b></div>`;
   $('#frBarN').textContent=c.count?c.count+(c.count===1?' item':' items'):'No items yet';$('#frBarT').textContent=money(c.total);
   document.documentElement.style.setProperty('--frTop',(hdH()+12)+'px');}
 function frChanged(){if(frT.opts)frT.opts[frT.cur].lines=frT.lines;frSave();frList();frTicket();}
@@ -2705,13 +2710,13 @@ function frCv(){const t=frT,c=frCalc(t);if(t.opts.length>1)return frCvOpts();
   $('#frCvB').innerHTML=`<h2>Your flat-rate price</h2><p class="who">${esc(t.customer||(t.job&&t.job.client)||'')}${t.job&&t.job.address?' · '+esc(t.job.address):''}</p>`
     +t.lines.map(l=>`<div class="frCvL"><div class="n">${l.qty>1?l.qty+' × ':''}${esc(l.name)}${l.tier?' · '+esc(l.tier):''}</div><div class="m">${money(l.price*l.qty)}</div><div class="d">${esc(l.desc||'')}</div></div>`).join('')
     +c.rows.map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')
-    +`<div class="frTot"><span style="font-size:22px;font-weight:700">Total</span><b>${money(c.total)}</b></div><p class="tag">You pay for the fix, not the clock.</p><p class="fine">Parts and labor are included in each price. Sales tax is added on the invoice.</p>`;
+    +`<div class="frTot"><span style="font-size:22px;font-weight:700">Total</span><b>${money(c.total)}</b></div><p class="tag">You pay for the fix, not the clock.</p><p class="fine">Parts and labor are included in each price.</p>`;
   $('#frCv').classList.remove('hide');}
 function frCvOpts(){const t=frT;
  $('#frCvB').innerHTML=`<h2>Your options</h2><p class="who">${esc(t.customer||(t.job&&t.job.client)||'')}${t.job&&t.job.address?' · '+esc(t.job.address):''}</p><div class="frCvOpts">`+t.opts.map((o,i)=>{const c=frOptCalc(i);
   return `<div class="frCvOpt${t.pick===i?' on':''}"><h3>${esc(o.name)}</h3>`+o.lines.map(l=>`<div class="frCvL"><div class="n">${l.qty>1?l.qty+' × ':''}${esc(l.name)}${l.tier?' · '+esc(l.tier):''}</div><div class="m">${money(l.price*l.qty)}</div><div class="d">${esc(l.desc||'')}</div></div>`).join('')
   +c.rows.map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')+`<div class="frTot"><span style="font-size:20px;font-weight:700">Total</span><b>${money(c.total)}</b></div><button type="button" class="pick" data-pick="${i}">${t.pick===i?'✓ Picked':'Pick '+esc(o.name)}</button></div>`;}).join('')
-  +`</div><p class="tag">You pay for the fix, not the clock.</p><p class="fine">Parts and labor are included in each price. Sales tax is added on the invoice.</p>`;
+  +`</div><p class="tag">You pay for the fix, not the clock.</p><p class="fine">Parts and labor are included in each price.</p>`;
  $('#frCv').classList.remove('hide');}
 $('#frCvB').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;frT.pick=+b.dataset.pick;frT.quote=null;frChanged();frCvOpts();});
 async function loadFR(){let d=null;
@@ -2745,7 +2750,7 @@ $('#frJobChip').addEventListener('click',e=>{if(e.target.closest('#frJobX')){frT
 const frCanQuote=()=>['estimator','management'].includes(role);
 function frQuoteUi(){const b=$('#frQuote'),r=$('#frQRes');if(!b)return;b.classList.toggle('hide',!frCanQuote());const q=frT.quote;
  if(q&&q.number!==undefined){r.classList.remove('hide');b.classList.add('hide');
-  r.innerHTML=`<b>✓ Jobber quote #${esc(q.number||'')} made</b><p class="fine" style="margin:4px 0 0">${esc(q.option||'')} ${money(q.total||0)} + tax · 50% deposit. It's waiting in Jobber for the customer.</p><div class="row">${q.hub?`<a href="${esc(q.hub)}" target="_blank" rel="noopener">Customer's page (approve + pay)</a>`:''}${q.hub?`<a href="sms:?&body=${encodeURIComponent('Here is your quote from Summit Electrical. You can approve it and pay the deposit here: '+q.hub)}">Text them the link</a>`:''}${q.web?`<a href="${esc(q.web)}" target="_blank" rel="noopener">Open in Jobber</a>`:''}</div>`;}
+  r.innerHTML=`<b>✓ Jobber quote #${esc(q.number||'')} made</b><p class="fine" style="margin:4px 0 0">${esc(q.option||'')} ${money(q.total||0)} · 50% deposit. It's waiting in Jobber for the customer.</p><div class="row">${q.hub?`<a href="${esc(q.hub)}" target="_blank" rel="noopener">Customer's page (approve + pay)</a>`:''}${q.hub?`<a href="sms:?&body=${encodeURIComponent('Here is your quote from Summit Electrical. You can approve it and pay the deposit here: '+q.hub)}">Text them the link</a>`:''}${q.web?`<a href="${esc(q.web)}" target="_blank" rel="noopener">Open in Jobber</a>`:''}</div>`;}
  else{r.classList.add('hide');r.innerHTML='';}}
 async function frMakeQuote(){const t=frT;
  if(!frCanQuote())return;
@@ -2759,7 +2764,7 @@ async function frMakeQuote(){const t=frT;
  const c=frOptCalc(i),who=me&&me.name||'tech',at=new Date();
  const desc=frOptLines(i).join('\n');
  const notes=(multi?'OPTIONS GIVEN (customer picked '+t.opts[i].name+')\n\n'+t.opts.map((o,k)=>o.name.toUpperCase()+' - '+money(frOptCalc(k).total)+(k===i?'  <- PICKED':'')+'\n'+frOptLines(k).join('\n')).join('\n\n'):'FLAT RATE\n'+frOptLines(i).join('\n'))
-   +'\n\nTOTAL '+money(c.total)+' (before tax)'+(t.notes?'\n\nTech notes: '+t.notes:'')+'\n\nPriced by '+who+' in the crew app, '+at.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+(FR?' · Price book '+FR.version:'');
+   +'\n\nTOTAL '+money(c.total)+' (includes '+Math.round(frTaxRate()*100)+'% sales tax; line is non-taxable)'+(t.notes?'\n\nTech notes: '+t.notes:'')+'\n\nPriced by '+who+' in the crew app, '+at.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+(FR?' · Price book '+FR.version:'');
  const ref=t.id+'-q'+Date.now().toString(36);
  const b=$('#frQuote');b.disabled=true;b.textContent='Making quote…';frMsg('');
  try{const {error:e1}=await sb.from('jobber_quotes').insert({client_ref:ref,created_by:me.id,tech_name:who,job_number:Number(t.job.job_number),option_name:multi?t.opts[i].name:'',total:c.total,description:desc,notes,payload:{customer:t.customer||t.job.client||'',options:t.opts.map((o,k)=>({name:o.name,total:frOptCalc(k).total,lines:o.lines})),pick:i}});if(e1)throw e1;
@@ -2846,7 +2851,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261224172647';let lastVer=0;
+const BUILD='20261224173222';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
