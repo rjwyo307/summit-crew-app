@@ -2651,7 +2651,7 @@ function frText(t,who,at){const c=frCalc(t),L=[];
   for(const [n,v] of c.rows)L.push(n+': '+money(v));
   L.push('TOTAL: '+money(c.total));}
   if(t.notes)L.push('Notes: '+t.notes);
-  L.push('Prices include '+Math.round(frTaxRate()*100)+'% sales tax. Bill as non-taxable.');
+  L.push('Item prices include '+Math.round(frTaxRate()*100)+'% sales tax (service call not taxed). Bill as non-taxable.');
   if(FR)L.push('Price book '+FR.version);
   return L.join('\n');}
 function frMatch(){if(!FR)return[];const w=($('#frQ').value||'').toLowerCase().split(/\s+/).filter(Boolean);
@@ -2774,7 +2774,7 @@ async function frMakeQuote(){const t=frT;
  const c=frOptCalc(i),who=me&&me.name||'tech',at=new Date();
  const desc=frOptLines(i).join('\n');
  const notes=(multi?'OPTIONS GIVEN (customer picked '+t.opts[i].name+')\n\n'+t.opts.map((o,k)=>[o,k]).reverse().map(([o,k])=>o.name.toUpperCase()+' - '+money(frOptCalc(k).total)+(k===i?'  <- PICKED':'')+'\n'+frOptLines(k).join('\n')).join('\n\n'):'FLAT RATE\n'+frOptLines(i).join('\n'))
-   +'\n\nTOTAL '+money(c.total)+' (includes '+Math.round(frTaxRate()*100)+'% sales tax; line is non-taxable)'+(t.notes?'\n\nTech notes: '+t.notes:'')+'\n\nPriced by '+who+' in the crew app, '+at.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+(FR?' · Price book '+FR.version:'');
+   +'\n\nTOTAL '+money(c.total)+' (item prices include '+Math.round(frTaxRate()*100)+'% sales tax; service call not taxed; line is non-taxable)'+(t.notes?'\n\nTech notes: '+t.notes:'')+'\n\nPriced by '+who+' in the crew app, '+at.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+(FR?' · Price book '+FR.version:'');
  const ref=t.id+'-q'+Date.now().toString(36);
  const b=$('#frQuote');b.disabled=true;b.textContent='Making quote…';frMsg('');
  try{const {error:e1}=await sb.from('jobber_quotes').insert({client_ref:ref,created_by:me.id,tech_name:who,job_number:Number(t.job.job_number),option_name:multi?t.opts[i].name:'',total:c.total,description:desc,notes,payload:{customer:t.customer||t.job.client||'',options:t.opts.map((o,k)=>({name:o.name,total:frOptCalc(k).total,lines:o.lines})),pick:i}});if(e1)throw e1;
@@ -2863,7 +2863,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261226201556';let lastVer=0;
+const BUILD='20261226201854';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
