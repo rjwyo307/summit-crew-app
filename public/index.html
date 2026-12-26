@@ -1320,6 +1320,13 @@ ol.steps li{margin:6px 0}
   <iframe class="xsopF" title="Timesheets SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 
+<section class="tab" id="t-crw3" data-roles="field estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Job notes and close-out</h1>
+  <p class="sub">How to send your job note from the app and how jobs get closed out, SOP CRW-03.</p>
+  <iframe class="xsopF" title="Job notes and close-out" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+
 <section class="tab" id="t-crw2" data-roles="field management">
   <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
   <h1>Apprentice cheat sheet</h1>
@@ -2198,11 +2205,11 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-crw3','Job notes and close-out'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
-const XSOP={'t-crw1':'crw-01','t-crw2':'crw-02','t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
-const SUBS=['t-crw1','t-crw2','t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
-const SOPD={'t-crw2':'Quick answers for apprentices: wire and breaker, colors, hookups, heights, tools, parts, conduit, torque and panels.','t-crw1':'Clocking in and out in Jobber, paid lunch, shop hours and fixing punches.','t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
+const XSOP={'t-crw1':'crw-01','t-crw2':'crw-02','t-crw3':'crw-03','t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
+const SUBS=['t-crw1','t-crw2','t-crw3','t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
+const SOPD={'t-crw3':'Send your job note from the app before you leave each visit: work done, is the job done, hiccups, extras, material and photos. Alicia closes jobs out from your note.','t-crw2':'Quick answers for apprentices: wire and breaker, colors, hookups, heights, tools, parts, conduit, torque and panels.','t-crw1':'Clocking in and out in Jobber, paid lunch, shop hours and fixing punches.','t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
   const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&(t!=='t-daily'||drOn()||jnOn())&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
@@ -2371,6 +2378,7 @@ function jnDrawStrip(){const st=$('#jnCamStrip');[...st.querySelectorAll('img')]
 /* ---------- What's new ---------- */
 /* Newest first. t = tab it lives in; calc/mode/el = optional spot inside the tab. Add a line here with every change people should know about. */
 const NEWS=[
+ {d:'2026-12-26',t:'t-crw3',h:'Job notes SOP',x:'How to send your job note from the app, what goes in it, and how jobs get closed out. Don\'t mark visits complete in Jobber; answer Is the job done? in your note.'},
  {d:'2026-12-24',t:'t-daily',h:'Job note',x:'Daily report tab, Job note: write your job note in the app: work done, return visit, hiccups, extras, material (qty and part) and photos. One tap sends it into that job\'s notes in Jobber.'},
  {d:'2026-12-24',t:'t-crw2',h:'Apprentice cheat sheet',x:'Wire sizes, colors, hookups, Summit heights, tools to carry, part names, conduit straps, torque and panels, all on one page.'},
  {d:'2026-12-24',t:'t-crw1',h:'Timesheets SOP',x:'How to clock in and out in Jobber: each job, shop hours, paid lunch, and fixing a missed punch.'},
@@ -2851,7 +2859,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261226195753';let lastVer=0;
+const BUILD='20261226200220';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
