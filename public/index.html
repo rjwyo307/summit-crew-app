@@ -275,7 +275,7 @@ th{font-size:13px;color:var(--mute)}
     <div class="drJobs" id="jnJobs"></div>
     <input class="in" id="jnJobAdd" type="search" placeholder="Find a job # or customer" list="jnJobDL"><datalist id="jnJobDL"></datalist>
     <label class="lbl" for="jnDone">Work done</label><textarea class="in" id="jnDone" rows="4" placeholder="What you did, room by room"></textarea>
-    <span class="lbl">Return visit needed?</span><div class="seg" id="jnRet"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
+    <span class="lbl">Is the job done?</span><div class="seg" id="jnRet"><button type="button" data-v="no" aria-pressed="true">Yes, complete</button><button type="button" data-v="yes" aria-pressed="false">No, coming back</button></div>
     <div id="jnRetBox" class="hide">
       <span class="lbl">When?</span><div class="seg" id="jnWhen"><button type="button" data-v="Tomorrow" aria-pressed="false">Tomorrow</button><button type="button" data-v="Waiting on something" aria-pressed="false">Waiting on something</button><button type="button" data-v="Another day" aria-pressed="false">Another day</button></div>
       <input class="in hide" id="jnWait" placeholder="Waiting on what? Parts, customer, inspection…" style="width:100%;margin-top:8px">
@@ -2242,7 +2242,7 @@ async function loadDaily(){$('#drField').classList.toggle('hide',drKind()!=='fie
  drFill(drMine);drStateMsg();drFlush();drLoadNotes();if(rev)drLoadReview();}
 let drNotesCache=[];
 const drNoteHtml=n=>{const f=n.fields||n;const mat=(f.mat||[]).map(([q,p])=>esc((q||'?')+' × '+(p||'?'))).join(', ');
- return `<div class="drCard"><h3>#${esc(n.job_number||n.job)} ${esc(n.job_title||n.title||'')}</h3><p>${esc(f.work||'')}</p>${f.ret==='yes'?`<p><span class="k">Return visit:</span> ${esc([f.when,f.when==='Waiting on something'?f.wait:'',f.retTxt].filter(Boolean).join(' · ')||'Yes')}</p>`:''}${f.hic?`<p><span class="k">Hiccups:</span> ${esc(f.hic)}</p>`:''}${f.ext?`<p><span class="k">Extras:</span> ${esc(f.ext)}</p>`:''}${mat?`<p><span class="k">Material:</span> ${mat}</p>`:''}</div>`;};
+ return `<div class="drCard"><h3>#${esc(n.job_number||n.job)} ${esc(n.job_title||n.title||'')}</h3><p>${esc(f.work||'')}</p>${f.ret!=='yes'?'<p><span class="k">Status:</span> Complete</p>':''}${f.ret==='yes'?`<p><span class="k">Not complete, return visit:</span> ${esc([f.when,f.when==='Waiting on something'?f.wait:'',f.retTxt].filter(Boolean).join(' · ')||'Yes')}</p>`:''}${f.hic?`<p><span class="k">Hiccups:</span> ${esc(f.hic)}</p>`:''}${f.ext?`<p><span class="k">Extras:</span> ${esc(f.ext)}</p>`:''}${mat?`<p><span class="k">Material:</span> ${mat}</p>`:''}</div>`;};
 async function drLoadNotes(){if(!$('#drNotes'))return;const t0=new Date();t0.setHours(0,0,0,0);
  let local=[];try{local=(await jnAll()).filter(x=>new Date(x.created_at)>=t0);}catch(e){}
  let srv=[];if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,fields,created_at').eq('created_by',me.id).gte('created_at',t0.toISOString()).order('created_at');srv=data||[];}
@@ -2285,7 +2285,7 @@ function jnMat(){return [...document.querySelectorAll('#jnRows .jnR')].map(r=>[r
 function jnFields(){return {work:$('#jnDone').value.trim(),ret:jnRet,when:jnWhen,wait:$('#jnWait').value.trim(),retTxt:$('#jnRetTxt').value.trim(),hic:$('#jnHic').value.trim(),ext:$('#jnExt').value.trim(),mat:jnMat()};}
 function jnMessage(f,who,when){const d=when||new Date();const day=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
  const sec=(h,v)=>h+'\n'+(v||'None');
- return ['JOB NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE',f.work),sec('RETURN VISIT',f.ret==='yes'?('Yes'+(f.when?' · '+f.when+(f.when==='Waiting on something'&&f.wait?': '+f.wait:''):'')+(f.retTxt?'\nFor: '+f.retTxt:'')):'No'),sec('HICCUPS',f.hic),sec('EXTRAS',f.ext),
+ return ['JOB NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE',f.work),sec('JOB STATUS',f.ret==='yes'?('Not complete. Return visit'+(f.when?' · '+f.when+(f.when==='Waiting on something'&&f.wait?': '+f.wait:''):'')+(f.retTxt?'\nFor: '+f.retTxt:'')):'Complete. Ready to invoice.'),sec('HICCUPS',f.hic),sec('EXTRAS',f.ext),
   'MATERIAL USED\n'+(f.mat.length?'Qty | Part\n'+f.mat.map(([q,p])=>(q||'?')+' | '+(p||'?')).join('\n'):'None')].join('\n\n');}
 const jnWho=()=>me&&me.name?me.name:(role[0].toUpperCase()+role.slice(1));
 function jnPrev(){$('#jnPrevT').textContent=jnMessage(jnFields(),jnWho());}
@@ -2851,7 +2851,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261224173255';let lastVer=0;
+const BUILD='20261226195753';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
