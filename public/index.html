@@ -2435,6 +2435,7 @@ function jnEdPt(e){const c=$('#jnEdC'),r=c.getBoundingClientRect();return [(e.cl
 /* ---------- What's new ---------- */
 /* Newest first. t = tab it lives in; calc/mode/el = optional spot inside the tab. Add a line here with every change people should know about. */
 const NEWS=[
+ {d:'2026-12-26',t:'t-off2',h:'Intake calls, Rev 7',x:'Phone prices now match the app (tax built in). Example: GFCI swap is $104 plus the $99 service call, $203.'},
  {d:'2026-12-26',t:'t-daily',h:'Mark up photos',x:'In your job note, tap a photo to draw on it, add arrows, boxes, circles or text. Pinch to zoom in. The marked-up photo is what goes to Jobber.'},
  {d:'2026-12-26',t:'t-crw3',h:'Job notes SOP',x:'How to send your job note from the app, what goes in it, and how jobs get closed out. Don\'t mark visits complete in Jobber; answer Is the job done? in your note.'},
  {d:'2026-12-24',t:'t-daily',h:'Job note',x:'Daily report tab, Job note: write your job note in the app: work done, return visit, hiccups, extras, material (qty and part) and photos. One tap sends it into that job\'s notes in Jobber.'},
@@ -2919,7 +2920,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261226202613';let lastVer=0;
+const BUILD='20261226203100';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
