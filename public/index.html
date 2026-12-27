@@ -105,6 +105,7 @@ header{background:var(--blk);color:#fff;border-bottom:5px solid var(--blue);posi
 .chip{font-size:13px;font-weight:700;padding:4px 10px;border:2px solid var(--grey);color:var(--grey);border-radius:99px;white-space:nowrap}
 .out{background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;color:var(--grey)}
 nav{display:flex;overflow-x:auto}
+#tabs{flex-wrap:wrap;overflow:visible}#tabs button{min-height:40px;padding:0 12px}
 nav button{flex:none;min-height:46px;padding:0 14px;border:0;border-bottom:4px solid transparent;background:none;font-weight:700;cursor:pointer;color:var(--grey);text-transform:uppercase;letter-spacing:.04em;font-size:14px}
 nav button[aria-selected=true]{color:#fff;border-color:#7fa4e0}
 nav button:hover{color:#fff}
@@ -363,6 +364,13 @@ th{font-size:13px;color:var(--mute)}
   <p id="jobMeta" style="margin:0 0 12px;font-size:14px;font-weight:600"></p>
   <div id="jobList"></div>
 </section>
+<section class="tab" id="t-req" data-roles="estimator management">
+  <h1>Requests</h1>
+  <p class="sub" style="color:inherit">Your estimate visits from Jobber. Add notes and photos (they go on the request in Jobber and the address's CompanyCam project), then build the quote right off the request.</p>
+  <div class="rqTop"><div class="seg hide" id="rqWho"><button type="button" data-v="mine" aria-pressed="true">Mine</button><button type="button" data-v="all" aria-pressed="false">Everyone</button></div><button type="button" class="mbtn" id="rqLoad">Refresh</button></div>
+  <div id="rqList"><p class="fine">Loading…</p></div>
+</section>
+
 <section class="tab" id="t-flat" data-roles="estimator management">
   <h1>Flat rate</h1>
   <p class="sub" style="color:inherit">Price the fix, not the clock. Pick the job, tap what you're fixing, show the customer the total (or Good / Better / Best options), then make the Jobber quote or send it to the office.</p>
@@ -1245,6 +1253,29 @@ ol.steps li{margin:6px 0}
 
 <section class="tab" id="t-safe" data-roles="field estimator management">
   <h1>Safety</h1>
+  <div class="rs" id="s-lp">
+    <button type="button" class="go" id="lpOpen" aria-expanded="false" style="width:100%">Live work permit</button>
+    <div id="lpBody" class="hide">
+    <p>Only for live work beyond testing, when the site won't let us shut it off (CRW-13). Testing, troubleshooting and voltage checks don't need a permit, but they do need full PPE. Send it, then <b>wait for RJ's OK before you start</b>.</p>
+    <form id="lpF" autocomplete="off">
+      <label class="lbl" for="lpJob">Job</label><input class="in" id="lpJob" list="jnJobDL" placeholder="Job # or customer">
+      <label class="lbl" for="lpEq">Equipment and location</label><input class="in" id="lpEq" placeholder="e.g. 200A main panel, basement">
+      <label class="lbl" for="lpWork">Work to be done live</label><textarea class="in" id="lpWork" rows="2"></textarea>
+      <label class="lbl" for="lpWhy">Why it can't be shut off</label><textarea class="in" id="lpWhy" rows="2" placeholder="e.g. hospital, server room, customer won't allow a shutdown"></textarea>
+      <span class="lbl">Voltage</span><div class="seg" id="lpV"><button type="button" data-v="120/240V" aria-pressed="false">120/240V</button><button type="button" data-v="120/208V" aria-pressed="false">120/208V</button><button type="button" data-v="277/480V" aria-pressed="false">277/480V</button></div>
+      <p class="fine" id="lpShock"></p>
+      <label class="lbl" for="lpArc">Arc flash: PPE category or incident energy, and arc flash boundary</label><input class="in" id="lpArc" placeholder="From the equipment's label. No label? Pick the voltage above.">
+      <label class="lbl" for="lpPpe">PPE you'll wear</label><textarea class="in" id="lpPpe" rows="2">Arc-rated coat and face shield, voltage-rated gloves with leather protectors, safety glasses, hearing protection, insulated tools</textarea>
+      <label class="lbl" for="lpKeep">How you'll keep other people back</label><input class="in" id="lpKeep" placeholder="e.g. cones and tape, customer told to stay out">
+      <label class="lbl" for="lpCrew">Who's on the job</label><input class="in" id="lpCrew">
+      <label class="lpChk"><input type="checkbox" id="lpBrief"> We went over the hazards, PPE and plan together before starting (job briefing)</label>
+      <p class="fine" id="lpMsg" role="status"></p>
+      <button type="submit" class="drSend" id="lpSend">Send to RJ for OK</button>
+    </form>
+    <h3 style="margin-top:22px">Your permits <button type="button" class="mbtn" id="lpRef" style="margin-left:8px">Refresh</button></h3><div id="lpMine"><p class="fine">None yet.</p></div>
+    </div>
+    <div id="lpRJ" class="hide"><h3 style="margin-top:22px">Waiting for your OK</h3><div id="lpQueue"></div></div>
+  </div>
   <div class="rs"><h2>Lockout / tagout</h2>
     <p class="sample">Draft steps. Match these to Summit's written safety program.</p>
     <ol class="steps">
@@ -1341,11 +1372,23 @@ ol.steps li{margin:6px 0}
   <iframe class="xsopF" title="Timesheets SOP" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 
-<section class="tab" id="t-crw3" data-roles="field office estimator management">
+<section class="tab" id="t-crw12" data-roles="field estimator management">
   <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
-  <h1>Job notes and close-out</h1>
-  <p class="sub">How to send your job note from the app and how jobs get closed out, SOP CRW-03.</p>
-  <iframe class="xsopF" title="Job notes and close-out" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+  <h1>Cold weather work and PPE</h1>
+  <p class="sub">Working safe in a Wyoming winter, and the PPE every task needs, SOP CRW-12.</p>
+  <iframe class="xsopF" title="Cold weather work and PPE" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-crw11" data-roles="field office estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Callbacks and warranty work</h1>
+  <p class="sub">Going back to fix our own work: find the cause, fix it, note it, SOP CRW-11.</p>
+  <iframe class="xsopF" title="Callbacks and warranty work" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-crw8" data-roles="field office estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Extra work found on site</h1>
+  <p class="sub">Stop, show them, price it, get a yes. Change orders on quoted jobs, SOP CRW-08.</p>
+  <iframe class="xsopF" title="Extra work found on site" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 <section class="tab" id="t-crw4" data-roles="field office estimator management">
   <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
@@ -1359,23 +1402,11 @@ ol.steps li{margin:6px 0}
   <p class="sub">Parking, booties, breakers, pricing and clean-up on every residential visit, SOP CRW-05.</p>
   <iframe class="xsopF" title="In the customer's home" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
-<section class="tab" id="t-crw8" data-roles="field office estimator management">
+<section class="tab" id="t-crw3" data-roles="field office estimator management">
   <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
-  <h1>Extra work found on site</h1>
-  <p class="sub">Stop, show them, price it, get a yes. Change orders on quoted jobs, SOP CRW-08.</p>
-  <iframe class="xsopF" title="Extra work found on site" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
-</section>
-<section class="tab" id="t-crw11" data-roles="field office estimator management">
-  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
-  <h1>Callbacks and warranty work</h1>
-  <p class="sub">Going back to fix our own work: find the cause, fix it, note it, SOP CRW-11.</p>
-  <iframe class="xsopF" title="Callbacks and warranty work" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
-</section>
-<section class="tab" id="t-crw12" data-roles="field estimator management">
-  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
-  <h1>Cold weather work and PPE</h1>
-  <p class="sub">Working safe in a Wyoming winter, and the PPE every task needs, SOP CRW-12.</p>
-  <iframe class="xsopF" title="Cold weather work and PPE" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+  <h1>Job notes and close-out</h1>
+  <p class="sub">How to send your job note from the app and how jobs get closed out, SOP CRW-03.</p>
+  <iframe class="xsopF" title="Job notes and close-out" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
 
 <section class="tab" id="t-crw2" data-roles="field estimator management">
@@ -1574,12 +1605,22 @@ textarea.frIn{min-height:0;resize:vertical}
 .frSec{min-height:56px;border:3px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:700 16px Barlow,sans-serif;cursor:pointer}
 #frNew{grid-column:1/-1}
 #frMsg{min-height:1.5em;font-weight:700;margin:10px 0 0}#frMsg.bad{color:#c0392b}
+#jnForm.rq [data-job]{display:none!important}#jnForm:not(.rq) #jnReqChip{display:none}
+.jnReqChip{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:2px solid var(--blue);border-radius:10px;margin:0 0 6px;font-weight:600}.jnReqChip button{min-height:48px}
+.rqTop{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px;flex-wrap:wrap}.rqTop .mbtn{min-height:48px}
+.rqC{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--panel)}
+.rqC .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:700;font-size:19px}
+.rqC .st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;text-transform:capitalize;color:var(--mute)}
+.rqC .st.upcoming,.rqC .st.today{color:var(--ok)}.rqC .st.overdue{color:var(--red)}.rqC .st.new,.rqC .st.unscheduled{color:var(--cu)}
+.rqC p{margin:4px 0}.rqC .t{font-weight:600}.rqC .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.rqC .b button,.rqC .b a{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px}
+.lpChk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-weight:600}.lpChk input{width:26px;height:26px;flex:none;margin-top:2px}
+.lpC{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--panel)}.lpC p{margin:3px 0}.lpC .b{display:flex;gap:8px;margin-top:8px}.lpC .b button{min-height:48px;flex:1}
+.lpS{font-weight:700}.lpS.requested{color:var(--cu)}.lpS.approved{color:var(--ok)}.lpS.denied{color:var(--red)}
 .bigOk{display:block;margin:12px 0 4px;padding:14px 16px;border-radius:10px;background:#e6f4ea;border:3px solid #1e7d34;color:#1e7d34;font:800 26px/1.2 Barlow,sans-serif;text-align:center}
 .bigOk small{display:block;font-size:15px;font-weight:600;color:#1e5d2a;margin-top:4px}
 .bigWait{display:block;margin:12px 0 4px;padding:12px 14px;border-radius:10px;background:#fff4e0;border:3px solid #b26a00;color:#8a5200;font:700 19px/1.25 Barlow,sans-serif;text-align:center}
 :root[data-theme=dark] .bigOk{background:#123d1d;color:#8ee0a0;border-color:#4caf65}:root[data-theme=dark] .bigOk small{color:#b6eec2}
 :root[data-theme=dark] .bigWait{background:#3d2a08;color:#ffc56b}
-#jnForm.rq [data-job]{display:none!important}#jnForm:not(.rq) #jnReqChip{display:none}
 #jnForm.bigjob .nb{display:none!important}#jnForm:not(.bigjob) .bo{display:none!important}
 .jnKind{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;border-radius:10px;border:2px solid var(--line);font-weight:700}
 .jnKind.isbig{border-color:#b26a00;background:#fff4e0;color:#8a5200}.jnKind button{min-height:44px;padding:0 12px;font-size:14px}
@@ -2243,7 +2284,7 @@ function hdH(){const h=document.querySelector('header'),c=getComputedStyle(h);re
 /* phone: the logo row scrolls away, the search bar stays pinned */
 function pinSearch(){const h=document.querySelector('header'),gs=h.querySelector('.gs');if(!gs)return;h.style.setProperty('--hdTop',-(gs.offsetTop)+'px');}
 addEventListener('resize',pinSearch);addEventListener('online',()=>setTimeout(pinSearch,0));addEventListener('offline',()=>setTimeout(pinSearch,0));
-const IC={'t-daily':'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 13 2 2 4-4"/>','t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-price':'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={'t-req':'<path d="M4 13h4l1.5 3h5l1.5-3h4"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>','t-daily':'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 13 2 2 4-4"/>','t-flat':'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>','t-price':'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>','t-act':'<path d="M3 12h4l3-8 4 16 3-8h4"/>','t-jobs':'<path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/>','t-home':'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  't-20s':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
  't-res':'<path d="M4 20V10l8-6 8 6v10z"/><path d="M13 9l-3 5h4l-3 5"/>',
  't-com':'<path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/>',
@@ -2257,8 +2298,8 @@ const IC={'t-daily':'<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path 
  't-admin':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  more:'<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'};
 const icon=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[t]||IC['t-sops']}</svg>`;
-const SHORT={'t-daily':'Report','t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
-const PRI=['t-home','t-jobs','t-daily','t-flat','t-calc','t-code','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
+const SHORT={'t-daily':'Report','t-price':'Prices','t-act':'Activity','t-home':'Home','t-jobs':'Job #','t-flat':'Flat rate','t-req':'Requests','t-20s':'The 20','t-res':'Residential','t-com':'Commercial','t-calc':'Calcs','t-bend':'Bending','t-code':'Code','t-local':'Local','t-hb':'Handbook','t-sops':'SOPs','t-safe':'Safety','t-admin':'Invite'};
+const PRI=['t-home','t-jobs','t-daily','t-flat','t-req','t-calc','t-code','t-res','t-hb','t-sops','t-local','t-safe','t-20s'];
 let BOT=[],NAVL=[];
 {const app=$('#app');app.insertAdjacentHTML('beforeend','<nav id="bnav" aria-label="Main"></nav><div id="more" class="hide" role="dialog" aria-modal="true" aria-label="All sections"><div class="sheet"><h2>All sections <button type="button" class="x" aria-label="Close">×</button></h2><div class="grid"></div><div class="foot"><button type="button" class="out" id="refresh2">Refresh app</button><button type="button" class="out" id="signout2">Sign out</button></div></div></div>');}
 function buildBnav(navl){NAVL=navl;const ids=navl.map(([t])=>t);BOT=PRI.filter(t=>ids.includes(t)).slice(0,5);
@@ -2274,8 +2315,8 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-crw3','Job notes and close-out'],['t-crw4','Material pickups and receipts'],['t-crw5','In the customer\'s home'],['t-crw8','Extra work found on site'],['t-crw11','Callbacks and warranty work'],['t-crw12','Cold weather work and PPE'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
-function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-req','Requests'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-crw3','Job notes and close-out'],['t-crw4','Material pickups and receipts'],['t-crw5','In the customer\'s home'],['t-crw8','Extra work found on site'],['t-crw11','Callbacks and warranty work'],['t-crw12','Cold weather work and PPE'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
+function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();if(id==='t-req'&&!RQ)rqLoad();if(id==='t-safe')lpLoad();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
 const XSOP={'t-crw1':'crw-01','t-crw2':'crw-02','t-crw3':'crw-03','t-crw4':'crw-04','t-crw5':'crw-05','t-crw8':'crw-08','t-crw11':'crw-11','t-crw12':'crw-12','t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
 const SUBS=['t-crw1','t-crw2','t-crw3','t-crw4','t-crw5','t-crw8','t-crw11','t-crw12','t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
 const SOPD={'t-crw4':'4-digit job # on every ticket, one company card, receipts in weekly, leftovers back to the supplier or shop.','t-crw12':'Layers, boots, frostbite and hypothermia signs, brittle PVC and dead batteries, plus PPE by task.','t-crw11':'Lifetime craftsmanship warranty. On a callback: read the old notes, find the cause, fix it, and tap Yes, callback on your job note.','t-crw8':'Found something not on the work order? Stop, show them, price it in the app, get a yes. Who prices change orders and when the customer approves in Jobber.','t-crw5':'Booties, parking, breakers, pricing from the app, and leaving it cleaner than you found it.','t-crw3':'Send your job note from the app before you leave each visit: work done, is the job done, hiccups, extras, material and photos. Alicia closes jobs out from your note.','t-crw2':'Quick answers for apprentices: wire and breaker, colors, hookups, heights, tools, parts, conduit, torque and panels.','t-crw1':'Clocking in and out in Jobber, paid lunch, shop hours and fixing punches.','t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
@@ -2321,7 +2362,7 @@ const drNoteHtml=n=>{const f=n.fields||n;const mat=(f.mat||[]).map(([q,p])=>esc(
  return `<div class="drCard"><h3>#${esc(n.job_number||n.job)} ${esc(n.job_title||n.title||'')}</h3><p>${esc(f.work||'')}</p>${f.ret!=='yes'?'<p><span class="k">Status:</span> Complete</p>':''}${f.ret==='yes'?`<p><span class="k">Not complete, return visit:</span> ${esc([f.when,f.when==='Waiting on something'?f.wait:'',f.left?'about '+f.left+' left':'',f.retTxt].filter(Boolean).join(' · ')||'Yes')}</p>`:''}${f.hic?`<p><span class="k">Hiccups:</span> ${esc(f.hic)}</p>`:''}${f.ext?`<p><span class="k">Extras:</span> ${esc(f.ext)}</p>`:''}${mat?`<p><span class="k">Material:</span> ${mat}</p>`:''}</div>`;};
 async function drLoadNotes(){if(!$('#drNotes'))return;const t0=new Date();t0.setHours(0,0,0,0);
  let local=[];try{local=(await jnAll()).filter(x=>new Date(x.created_at)>=t0);}catch(e){}
- let srv=[];if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,fields,created_at').eq('created_by',me.id).gte('created_at',t0.toISOString()).order('created_at');srv=data||[];}
+ let srv=[];if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,fields,created_at').eq('created_by',me.id).not('job_number','is',null).gte('created_at',t0.toISOString()).order('created_at');srv=data||[];}
  drNotesCache=[...srv,...local.filter(x=>!srv.some(r=>r.client_ref===x.client_ref))];
  $('#drNotes').innerHTML=drNotesCache.length?drNotesCache.map(drNoteHtml).join('')+'<p class="fine">These come in with your report. To fix one, send a new job note.</p>':`<p class="fine">No job notes today. Did you send one from each job? <button type="button" class="jnAdd" onclick="dPick('note')">Write a job note</button></p>`;}
 async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster').innerHTML='';$('#drList').innerHTML='<p class="fine">Loading…</p>';
@@ -2349,7 +2390,7 @@ function dPick(v){const n=jnOn(),e=role==='office'&&drOn();if(!n)v='eod';if(!e)v
 
 /* Saved on the phone first (IndexedDB, photos too), then: photos → job-photos bucket, row → job_notes, job-note function → Jobber note.
    Every step can be repeated safely, so a dropped signal just means it finishes later. Material stays last in the note so the office can mark it up. */
-let jnReq=null;let jnJob='',jnCb='no',jnCbWhy='',jnRet='no',jnWhen='',jnLeft='',jnPct='',jnHold='no',jnSafe='no',jnBig=false,jnPhotos=[];const JN_DB='crew-jn';
+let jnJob='',jnCb='no',jnCbWhy='',jnRet='no',jnWhen='',jnLeft='',jnPct='',jnHold='no',jnSafe='no',jnBig=false,jnPhotos=[],jnReq=null;const JN_DB='crew-jn';
 const jnIdb=()=>new Promise((ok,no)=>{const r=indexedDB.open(JN_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'client_ref'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 async function jnQ(mode,fn){const db=await jnIdb();return new Promise((ok,no)=>{const t=db.transaction('q',mode),st=t.objectStore('q');let out;const r=fn(st);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);});}
 const jnAll=()=>jnQ('readonly',st=>st.getAll()).catch(()=>[]),jnPut=v=>jnQ('readwrite',st=>st.put(v)),jnDel=k=>jnQ('readwrite',st=>st.delete(k));
@@ -2376,20 +2417,21 @@ async function jnShrink(file){const max=1600;let bmp;try{bmp=await createImageBi
  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.8));}
 function jnKindDraw(){const k=$('#jnKind');if(jnReq||!jnJob){k.classList.add('hide');return;}const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);jnBig=!!(j&&j.big);
  k.classList.remove('hide');k.classList.toggle('isbig',jnBig);k.innerHTML=`<span>${jnBig?'Big job: daily report':'Job note'}</span>${role==='management'?`<button type="button" class="mbtn" id="jnBigX">${jnBig?'Make it a job note':'Make it a big job'}</button>`:''}`;}
-function jnMode(){jnKindDraw();const on=!!jnReq;const big=!on&&jnBig;$('#jnForm').classList.toggle('bigjob',big);$('#jnHicL').textContent=big?'Delays, problems or inspections':'Hiccups';$('#jnExt').placeholder=(big?'Change orders or work not in the contract':'Not on the quote: time, material, 1 or 2 guys')+'. Type no if none.';$('#jnForm').classList.toggle('rq',on);$('#jnDoneL').textContent=on?'Notes':big?'What got done today':'Work done';$('#jnDone').placeholder=on?'What they want, what you found, measurements, panel and wire, anything for the quote':'What you did, room by room';$('#jnSend').textContent=on?'Send to the request':big?'Send daily report':'Send to Jobber';$('#jnIntro').textContent=on?'Estimate visit.':big?'Big job: send one of these every day you\'re on it. It goes into the job\'s notes in Jobber as that day\'s log. Material gets tracked from the parts-house tickets, so no material list here.':'Short job: send one every day you\'re on it, with the material you used. It goes into the job\'s notes in Jobber, photos and all. Your time still goes in Jobber.';jnPrev();}
-function jnReset(){jnJob='';jnCb='no';jnCbWhy='';$('#jnCbBox').classList.add('hide');for(const x of $('#jnCb').children)x.setAttribute('aria-pressed',String(x.dataset.v==='no'));for(const x of $('#jnCbWhy').children)x.setAttribute('aria-pressed','false');jnRet='no';jnWhen='';jnLeft='';jnPct='';jnHold='no';jnSafe='no';['jnCrew','jnNext','jnQ','jnSafeTxt'].forEach(k=>$('#'+k).value='');$('#jnSafeTxt').classList.add('hide');$('#jnHoldBox').classList.add('hide');for(const g of ['#jnPct','#jnHold','#jnSafe'])for(const x of $(g).children)x.setAttribute('aria-pressed',g==='#jnPct'?'false':String(x.dataset.v==='no'));$('#jnLeftTxt').value='';for(const x of $('#jnLeft').children)x.setAttribute('aria-pressed','false');$('#jnWait').value='';$('#jnWait').classList.add('hide');for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed','false');jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetBox').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnPrev();}
+function jnMode(){jnKindDraw();const on=!!jnReq;const big=!on&&jnBig;$('#jnForm').classList.toggle('bigjob',big);$('#jnHicL').textContent=big?'Delays, problems or inspections':'Hiccups';$('#jnExt').placeholder=(big?'Change orders or work not in the contract':'Not on the quote: time, material, 1 or 2 guys')+'. Type no if none.';$('#jnForm').classList.toggle('rq',on);$('#jnDoneL').textContent=on?'Notes':big?'What got done today':'Work done';$('#jnDone').placeholder=on?'What they want, what you found, measurements, panel and wire, anything for the quote':'What you did, room by room';$('#jnSend').textContent=on?'Send to the request':big?'Send daily report':'Send to Jobber';$('#jnIntro').textContent=on?'Estimate visit: your notes and photos go on the request in Jobber and into CompanyCam for that address.':big?'Big job: send one of these every day you\'re on it. It goes into the job\'s notes in Jobber as that day\'s log. Material gets tracked from the parts-house tickets, so no material list here.':'Short job: send one every day you\'re on it, with the material you used. It goes into the job\'s notes in Jobber, photos and all. Your time still goes in Jobber.';
+ $('#jnReqChip').innerHTML=on?`<span>Estimate · ${esc(jnReq.client||'')}<br><small>${esc([jnReq.title,jnReq.address].filter(Boolean).join(' · '))}</small></span><button type="button" class="mbtn" id="jnReqX">Back to job note</button>`:'';jnPrev();}
+function jnReset(){jnJob='';jnReq=null;jnCb='no';jnCbWhy='';$('#jnCbBox').classList.add('hide');for(const x of $('#jnCb').children)x.setAttribute('aria-pressed',String(x.dataset.v==='no'));for(const x of $('#jnCbWhy').children)x.setAttribute('aria-pressed','false');jnRet='no';jnWhen='';jnLeft='';jnPct='';jnHold='no';jnSafe='no';['jnCrew','jnNext','jnQ','jnSafeTxt'].forEach(k=>$('#'+k).value='');$('#jnSafeTxt').classList.add('hide');$('#jnHoldBox').classList.add('hide');for(const g of ['#jnPct','#jnHold','#jnSafe'])for(const x of $(g).children)x.setAttribute('aria-pressed',g==='#jnPct'?'false':String(x.dataset.v==='no'));$('#jnLeftTxt').value='';for(const x of $('#jnLeft').children)x.setAttribute('aria-pressed','false');$('#jnWait').value='';$('#jnWait').classList.add('hide');for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed','false');jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetBox').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnMode();}
 async function jnSendOne(it){const uid=me.id,paths=[];
  for(let i=0;i<it.photos.length;i++){const path=uid+'/'+it.client_ref+'/'+(i+1)+'.jpg';const {error}=await sb.storage.from('job-photos').upload(path,it.photos[i],{contentType:'image/jpeg',upsert:true});if(error)throw error;paths.push(path);}
- const {error:e1}=await sb.from('job_notes').upsert({client_ref:it.client_ref,created_by:uid,author:it.author,job_number:it.job_number,job_title:it.job_title,fields:it.fields,message:it.message,photos:paths},{onConflict:'client_ref',ignoreDuplicates:true});if(e1)throw e1;
+ const {error:e1}=await sb.from('job_notes').upsert({client_ref:it.client_ref,created_by:uid,author:it.author,job_number:it.job_number,job_title:it.job_title,request_id:it.request_id||null,request_title:it.request_title||null,fields:it.fields,message:it.message,photos:paths},{onConflict:'client_ref',ignoreDuplicates:true});if(e1)throw e1;
  const {data,error:e2}=await sb.functions.invoke('job-note',{body:{client_ref:it.client_ref}});if(e2){let m=e2.message;try{const b=await e2.context.json();if(b&&b.error)m=b.error;}catch(x){}throw new Error(m);}if(!data||!data.ok)throw new Error((data&&data.error)||'Not sent');}
 let jnBusy=false;
 async function jnFlush(){if(!LIVE||!sb||!me||DEMO||jnBusy||!navigator.onLine)return;jnBusy=true;try{for(const it of await jnAll()){try{await jnSendOne(it);await jnDel(it.client_ref);}catch(e){it.err=String(e.message||e).slice(0,200);await jnPut(it).catch(()=>{});}}}finally{jnBusy=false;}jnLoadMine();}
 async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let rows=[];
- if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const since=new Date(Date.now()-3*864e5).toISOString();const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,status,error,created_at,photos').eq('created_by',me.id).gte('created_at',since).order('created_at',{ascending:false}).limit(30);rows=data||[];}
- const waiting=q.map(it=>({client_ref:it.client_ref,job_number:it.job_number,job_title:it.job_title,created_at:it.created_at,status:'waiting',error:it.err,photos:it.photos}));
+ if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const since=new Date(Date.now()-3*864e5).toISOString();const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,request_id,request_title,status,error,cc_status,cc_error,created_at,photos').eq('created_by',me.id).gte('created_at',since).order('created_at',{ascending:false}).limit(30);rows=data||[];}
+ const waiting=q.map(it=>({client_ref:it.client_ref,job_number:it.job_number,job_title:it.job_title,request_id:it.request_id,created_at:it.created_at,status:'waiting',error:it.err,photos:it.photos}));
  const all=[...waiting,...rows.filter(r=>!q.some(x=>x.client_ref===r.client_ref))];
- $('#jnMine').innerHTML=all.length?all.map(r=>{const t=new Date(r.created_at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});const st=r.status==='sent'?'<span class="drIn">✓ In Jobber</span>':r.status==='waiting'?'<span class="drMiss">Waiting for signal</span>':r.status==='failed'?'<span class="drMiss">Didn\'t go through</span>':'<span class="fine">Sending…</span>';
-  return `<div class="jnItem"><div><b>#${esc(r.job_number)} ${esc(r.job_title||'')}</b><p class="fine">${t} · ${(r.photos||[]).length} photo${(r.photos||[]).length===1?'':'s'}</p>${st}${r.error&&r.status!=='sent'?`<p class="fine">${esc(r.error)}</p>`:''}</div>${r.status==='failed'?`<button type="button" data-r="${esc(r.client_ref)}">Try again</button>`:''}</div>`;}).join(''):'<p class="fine">None yet.</p>';}
+ $('#jnMine').innerHTML=all.length?all.map(r=>{const t=new Date(r.created_at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});const st=r.status==='sent'?(r.cc_status==='sent'?'<span class="drIn">✓ In Jobber and CompanyCam</span>':'<span class="drIn">✓ In Jobber</span>'):r.status==='waiting'?'<span class="drMiss">Waiting for signal</span>':r.status==='failed'?'<span class="drMiss">Didn\'t go through</span>':'<span class="fine">Sending…</span>';
+  return `<div class="jnItem"><div><b>${r.request_id?'Estimate · '+esc(r.job_title||''):'#'+esc(r.job_number)+' '+esc(r.job_title||'')}</b><p class="fine">${t} · ${(r.photos||[]).length} photo${(r.photos||[]).length===1?'':'s'}</p>${st}${r.error&&r.status!=='sent'?`<p class="fine">${esc(r.error)}</p>`:''}${r.status==='sent'&&r.cc_status==='failed'?`<p class="fine">Didn't reach CompanyCam: ${esc(r.cc_error||'')}</p>`:''}</div>${r.status==='failed'?`<button type="button" data-r="${esc(r.client_ref)}">Try again</button>`:''}</div>`;}).join(''):'<p class="fine">None yet.</p>';}
 {jnRow();jnRow();jnRow();
  $('#dPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dPick(b.dataset.v);});
  $('#jnJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnJob=jnJob===b.dataset.k?'':b.dataset.k;jnRenderJobs();});
@@ -2415,8 +2457,8 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
  $('#jnPh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;URL.revokeObjectURL(jnPhotos[i].url);jnPhotos.splice(i,1);jnDrawPh();});
  $('#jnMine').addEventListener('click',async e=>{const b=e.target.closest('button[data-r]');if(!b)return;b.disabled=true;try{const {data,error}=await sb.functions.invoke('job-note',{body:{client_ref:b.dataset.r}});if(error)throw error;}catch(x){}jnLoadMine();});
  $('#jnForm').addEventListener('submit',async e=>{e.preventDefault();const f=jnFields();
-  if(!jnJob){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick the job first.';return;}
-  if(!f.work){$('#jnMsg').className='fine',$('#jnMsg').textContent='Add the work you did first.';return;}
+  if(!jnJob&&!jnReq){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick the job first.';return;}
+  if(!f.work){$('#jnMsg').className='fine',$('#jnMsg').textContent=jnReq?'Add your notes first.':'Add the work you did first.';return;}
   if(f.kind==='daily'&&!f.pct){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick about how far along the job is.';return;}
   if(f.cb==='yes'&&!f.cbWhy){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick what caused the callback.';return;}
   if(f.safe==='yes'&&!f.safeTxt){$('#jnMsg').className='fine',$('#jnMsg').textContent='Say what happened (injury or near miss).';return;}
@@ -2429,13 +2471,14 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
   if(!LIVE||!sb||!me){$('#jnMsg').className='fine',$('#jnMsg').textContent='Preview only. Notes send to Jobber in the live app.';return;}
   if(DEMO){$('#jnMsg').className='fine',$('#jnMsg').textContent='This is a demo login, so notes don\'t go into Jobber.';return;}
   const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);const now=new Date();
-  const rq=null;const it={client_ref:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),job_number:+jnJob,job_title:j?(j.client||j.title||''):'',author:jnWho(),fields:f,message:jnMessage(f,jnWho(),now),photos:jnPhotos.map(p=>p.blob),created_at:now.toISOString()};
+  const rq=jnReq;const it={client_ref:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)),job_number:rq?null:+jnJob,job_title:rq?(rq.client||''):j?(j.client||j.title||''):'',request_id:rq?rq.id:null,request_title:rq?(rq.title||''):null,author:jnWho(),fields:f,message:jnMessage(f,jnWho(),now),photos:jnPhotos.map(p=>p.blob),created_at:now.toISOString()};
   $('#jnSend').disabled=true;bigMsg($('#jnMsg'),'','Saving…');
   try{await jnPut(it);}catch(x){$('#jnMsg').className='fine',$('#jnMsg').textContent='Couldn\'t save on this phone: '+(x.message||x);$('#jnSend').disabled=false;return;}
   jnReset();bigMsg($('#jnMsg'),navigator.onLine?'':'wait',navigator.onLine?'Sending to Jobber…':'No signal. Saved on your phone. It sends when you have signal.');
   await jnFlush();const left=(await jnAll()).some(x=>x.client_ref===it.client_ref);
   if(left)bigMsg($('#jnMsg'),'wait',navigator.onLine?'Saved on your phone. It didn\'t go through yet; it\'ll keep trying.':'No signal. Saved on your phone. It sends when you have signal.');else bigMsg($('#jnMsg'),'ok','Sent',it.fields.kind==='daily'?'Today\'s report is in the job\'s notes in Jobber.':rq?'It\'s on the request in Jobber.':'It\'s in the job\'s notes in Jobber.');
   $('#jnSend').disabled=false;if(!left)sentLock($('#jnSend'));});
+ $('#jnReqChip').addEventListener('click',e=>{if(e.target.closest('#jnReqX')){jnReq=null;jnMode();}});
  addEventListener('online',jnFlush);jnPrev();}
 
 /* In-app camera: keep snapping, every shot lands in the list, one "Use" at the end. Falls back to the phone's camera picker if the camera can't open. */
@@ -2518,18 +2561,71 @@ function jnEdPt(e){const c=$('#jnEdC'),r=c.getBoundingClientRect();return [(e.cl
  $('#sdsC').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.q);});}
 /* ---------- What's new ---------- */
 /* Newest first. t = tab it lives in; calc/mode/el = optional spot inside the tab. Add a line here with every change people should know about. */
+/* Requests (estimators): open Jobber requests assigned to you. Notes & photos reuse the job-note form in request mode; Build quote opens Flat rate on the request. */
+let RQ=null,rqAll=false;
+const RQSAMPLE=[{id:'s1',title:'Estimate - Garage heater',status:'upcoming',client:'Sample Client',address:'42 Main St, Gillette',at:new Date(Date.now()+864e5).toISOString(),who:['Dallen Madsen'],info:'Customer wants a 240V heater in the garage.',quotes:[],url:''},{id:'s2',title:'Generator hook up',status:'overdue',client:'Sample Builder',address:'100 Oak Ave, Gillette',at:new Date(Date.now()-3*864e5).toISOString(),who:['Dallen Madsen'],info:'',quotes:[{n:2300,s:'draft'}],url:''}];
+async function rqLoad(){const box=$('#rqList');if(!box)return;$('#rqWho').classList.toggle('hide',role!=='management');
+ if(!LIVE||!sb||!me||DEMO){RQ=RQSAMPLE;rqDraw(!LIVE||!sb||!me?'Preview: sample requests.':'Demo login: sample requests.');return;}
+ if(!navigator.onLine){if(!RQ)box.innerHTML='<p class="fine">Requests need signal. Try again when you have it.</p>';return;}
+ box.innerHTML='<p class="fine">Loading from Jobber…</p>';
+ try{const {data,error}=await sb.functions.invoke('requests',{body:{all:rqAll}});if(error){let m=error.message;try{const b=await error.context.json();if(b&&b.error)m=b.error;}catch(x){}throw new Error(m);}if(!data||!data.ok)throw new Error((data&&data.error)||'Couldn\'t load requests.');RQ=data.requests||[];rqDraw();}
+ catch(e){box.innerHTML='<p class="fine">Couldn\'t load requests: '+esc(e.message||e)+'</p>';}}
+function rqWhen(at){if(!at)return 'Not scheduled';const d=new Date(at);return d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function rqDraw(note){const box=$('#rqList');const st=s=>String(s||'').replace(/_/g,' ');
+ box.innerHTML=(note?'<p class="fine">'+esc(note)+'</p>':'')+((RQ||[]).length?RQ.map((r,i)=>`<div class="rqC"><div class="h"><span>${esc(r.client)}</span><span class="st ${esc(r.status)}">${esc(st(r.status))}</span></div>
+  <p class="t">${esc(r.title||'(no title)')}</p>${r.address?`<p>${esc(r.address)}</p>`:''}<p class="fine">Visit: ${esc(rqWhen(r.at))}${r.who&&r.who.length&&rqAll?' · '+esc(r.who.join(', ')):''}</p>
+  ${r.info?`<p class="fine">${esc(r.info)}</p>`:''}${r.quotes&&r.quotes.length?`<p class="fine">Quote ${r.quotes.map(q=>'#'+esc(q.n)+' ('+esc(st(q.s))+')').join(', ')}</p>`:''}
+  <div class="b"><button type="button" class="mbtn" data-a="note" data-i="${i}">📷 Notes &amp; photos</button><button type="button" class="mbtn" data-a="quote" data-i="${i}">Build quote</button>${r.url?`<a class="mbtn" href="${esc(r.url)}" target="_blank" rel="noopener">Open in Jobber</a>`:''}</div></div>`).join(''):'<div class="empty">No open requests'+(rqAll?'':' assigned to you')+'.</div>');}
+$('#rqLoad').addEventListener('click',rqLoad);
+$('#rqWho').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rqAll=b.dataset.v==='all';for(const x of $('#rqWho').children)x.setAttribute('aria-pressed',x===b);rqLoad();});
+$('#rqList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const r=RQ[+b.dataset.i];if(!r)return;const req={id:r.id,client:r.client,title:r.title,address:r.address};
+ if(b.dataset.a==='note'){jnReq=req;jnJob='';show('t-daily');dPick('note');jnMode();$('#jnMsg').className='fine',$('#jnMsg').textContent='';setTimeout(()=>$('#jnDone').focus(),60);}
+ else{if(frT.lines.length&&frT.req&&frT.req.id!==r.id&&!confirm('Start a new ticket for this request? The one you have open will be cleared.'))return;if(!frT.req||frT.req.id!==r.id){if(frT.lines.length||frT.job)frT=frBlank();}frT.job=null;frT.req=req;if(!frT.customer)frT.customer=r.client||'';frChanged();show('t-flat');}});
+
+/* Live work permit (NFPA 70E energized electrical work permit, bare minimum). Crew sends it, RJ gets an email and approves or denies it here. */
+const LP_SHOCK='Shock: limited approach 3 ft 6 in, restricted approach 1 ft (NFPA 70E Table 130.4(E)(a), 151–750V). Don\'t cross the restricted line without voltage-rated gloves.';
+const LP_ARC={'120/240V':'No label: panelboard 240V and below = PPE Category 1, arc flash boundary 19 in (Table 130.7(C)(15)(a), up to 25 kA)','120/208V':'No label: panelboard 240V and below = PPE Category 1, arc flash boundary 19 in (Table 130.7(C)(15)(a), up to 25 kA)','277/480V':'No label: panelboard over 240V up to 600V = PPE Category 2, arc flash boundary 3 ft (Table 130.7(C)(15)(a), up to 25 kA)'};
+let lpVolt='';
+function lpCard(r,rj){const t=new Date(r.created_at).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});const st={requested:'Waiting for RJ\'s OK',approved:'Approved: OK to start',denied:'Denied: don\'t do it live',done:'Done'}[r.status]||r.status;
+ return `<div class="lpC"><p><b>${esc(r.job_label||'')}</b> · ${esc(r.equipment)}</p><p class="fine">${esc(r.crew_name||'')} · ${t}</p>${rj?`<p><b>Work:</b> ${esc(r.work)}</p><p><b>Why live:</b> ${esc(r.why)}</p><p><b>Voltage:</b> ${esc(r.voltage)} · <b>Arc:</b> ${esc(r.arc)}</p><p><b>PPE:</b> ${esc(r.ppe)}</p><p><b>Keep back:</b> ${esc(r.keep_back)}</p><p><b>Crew:</b> ${esc(r.crew||'')} · Briefing ${r.briefing?'done':'not done'}</p>`:''}<p class="lpS ${esc(r.status)}">${esc(st)}${r.decided_by&&r.status!=='requested'?' ('+esc(r.decided_by)+')':''}</p>${rj&&r.status==='requested'?`<div class="b"><button type="button" class="mbtn" data-a="approved" data-id="${r.id}">Approve</button><button type="button" class="mbtn" data-a="denied" data-id="${r.id}">Deny</button></div>`:''}</div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('#lpOpen');if(!b)return;const open=$('#lpBody').classList.toggle('hide');b.setAttribute('aria-expanded',String(!open));b.textContent=open?'Live work permit':'Close live work permit';});
+async function lpLoad(){if(!$('#lpMine'))return;$('#lpRJ').classList.toggle('hide',!OWNER());
+ if(!LIVE||!sb||!me||DEMO||!navigator.onLine)return;
+ const since=new Date(Date.now()-30*864e5).toISOString();
+ const {data}=await sb.from('live_permits').select('*').eq('created_by',me.id).gte('created_at',since).order('created_at',{ascending:false}).limit(20);
+ $('#lpMine').innerHTML=(data||[]).length?data.map(r=>lpCard(r,false)).join(''):'<p class="fine">None yet.</p>';
+ if(OWNER()){const {data:q}=await sb.from('live_permits').select('*').eq('status','requested').order('created_at',{ascending:false});$('#lpQueue').innerHTML=(q||[]).length?q.map(r=>lpCard(r,true)).join(''):'<p class="fine">Nothing waiting.</p>';}}
+$('#lpV').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lpVolt=b.dataset.v;for(const x of $('#lpV').children)x.setAttribute('aria-pressed',x===b);$('#lpShock').textContent=LP_SHOCK;const a=$('#lpArc');if(!a.value||Object.values(LP_ARC).includes(a.value))a.value=LP_ARC[lpVolt];});
+$('#lpRef').addEventListener('click',lpLoad);
+$('#lpQueue').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||!OWNER())return;b.disabled=true;
+ const {error}=await sb.from('live_permits').update({status:b.dataset.a,decided_by:me.name||'RJ',decided_at:new Date().toISOString()}).eq('id',+b.dataset.id);if(error){b.disabled=false;alert('Didn\'t save: '+error.message);return;}lpLoad();});
+$('#lpF').addEventListener('submit',async e=>{e.preventDefault();const v=k=>$('#'+k).value.trim();const msg=t=>$('#lpMsg').textContent=t;
+ const need=[['lpJob','the job'],['lpEq','the equipment'],['lpWork','the work'],['lpWhy','why it can\'t be shut off'],['lpArc','the arc flash info'],['lpPpe','the PPE'],['lpKeep','how you\'ll keep people back']].filter(([k])=>!v(k));
+ if(need.length){msg('Fill in '+need.map(x=>x[1]).join(', ')+'.');return;}if(!lpVolt){msg('Pick the voltage.');return;}if(!$('#lpBrief').checked){msg('Do the job briefing with everyone on the job first, then check the box.');return;}
+ if(!LIVE||!sb||!me){msg('Preview only. Permits go to RJ in the live app.');return;}if(DEMO){msg('Demo login: permits don\'t send.');return;}if(!navigator.onLine){msg('Sending a permit needs signal. Call RJ instead.');return;}
+ const m=v('lpJob').match(/^#?(\d+)/);const ref=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+ $('#lpSend').disabled=true;msg('Sending…');
+ try{const {error}=await sb.from('live_permits').insert({client_ref:ref,crew_name:me.name||'',job_number:m?+m[1]:null,job_label:v('lpJob'),equipment:v('lpEq'),work:v('lpWork'),why:v('lpWhy'),voltage:lpVolt,shock:LP_SHOCK,arc:v('lpArc'),ppe:v('lpPpe'),keep_back:v('lpKeep'),briefing:true,crew:v('lpCrew')});if(error)throw error;
+  await sb.functions.invoke('permit-notify',{body:{client_ref:ref}}).catch(()=>{});
+  ['lpJob','lpEq','lpWork','lpWhy','lpArc','lpKeep','lpCrew'].forEach(k=>$('#'+k).value='');$('#lpBrief').checked=false;lpVolt='';for(const x of $('#lpV').children)x.setAttribute('aria-pressed','false');$('#lpShock').textContent='';
+  msg('Sent to RJ. Don\'t start until it shows Approved below. Tap Refresh to check.');lpLoad();}
+ catch(x){msg('Didn\'t send: '+(x.message||x)+'. Call RJ.');}finally{$('#lpSend').disabled=false;}});
+
 /* Big, easy-to-see result after sending a job note or end of day (RJ 12/27: so nobody taps Send twice). */
 function bigMsg(el,kind,head,sub){el.className=kind==='ok'?'bigOk':kind==='wait'?'bigWait':'fine';el.innerHTML=kind==='ok'?'✓ '+esc(head)+(sub?'<small>'+esc(sub)+'</small>':''):esc(head);}
 function sentLock(btn,label){const t=btn.textContent;btn.disabled=true;btn.textContent='✓ Sent';setTimeout(()=>{btn.disabled=false;btn.textContent=label||t;},4000);}
 
 const NEWS=[
- {d:'2026-12-26',t:'t-off2',h:'Intake calls, Rev 7',x:'Phone prices now match the app (tax built in), plus a short call script with answers for the usual what-ifs. Example: GFCI swap is $104 plus the $99 service call, $203.'},
- {d:'2026-12-26',t:'t-daily',h:'Mark up photos',x:'In your job note, tap a photo to draw on it, add arrows, boxes, circles or text. Pinch to zoom in. The marked-up photo is what goes to Jobber.'},
  {d:'2026-12-26',t:'t-crw4',h:'Material pickups and receipts',x:'Every ticket gets the 4-digit job #, receipts go in weekly, and leftovers go back to the supplier or the shop.'},
+ {d:'2026-12-26',t:'t-safe',h:'Live work permit',x:'Safety tab: if a site won\'t let you shut it off, send a live work permit to RJ and wait for his OK before you start.'},
  {d:'2026-12-26',t:'t-crw12',h:'Cold weather work and PPE',x:'Dressing for a Wyoming winter, frostbite and hypothermia signs, PVC and batteries in the cold, and the PPE each task needs.'},
  {d:'2026-12-26',t:'t-crw11',h:'Callbacks and warranty work',x:'Going back to fix our own work: read the old notes first, find the cause, fix it, and tap Yes, callback on your job note.'},
  {d:'2026-12-26',t:'t-crw8',h:'Extra work found on site',x:'Found something extra? Stop, show the customer, price it in Flat rate, get a yes. RJ or Dallen prices change orders on quoted jobs.'},
  {d:'2026-12-26',t:'t-crw5',h:'In the customer\'s home',x:'How we act in every customer\'s home: booties, parking, breakers, pricing from the app, and clean-up before you leave.'},
+ {d:'2026-12-26',t:'t-req',h:'Requests',x:'Estimators: your estimate visits from Jobber in one list. Add notes and photos right on the request, then Build quote makes the Jobber quote linked to it. Photos also land in that address\'s CompanyCam project.'},
+ {d:'2026-12-26',t:'t-daily',h:'Photos to CompanyCam',x:'Job note photos now also go into the CompanyCam project for that address, along with your note. No extra steps.'},
+ {d:'2026-12-26',t:'t-off2',h:'Intake calls, Rev 7',x:'Phone prices now match the app (tax built in), plus a short call script with answers for the usual what-ifs. Example: GFCI swap is $104 plus the $99 service call, $203.'},
+ {d:'2026-12-26',t:'t-daily',h:'Mark up photos',x:'In your job note, tap a photo to draw on it, add arrows, boxes, circles or text. Pinch to zoom in. The marked-up photo is what goes to Jobber.'},
  {d:'2026-12-26',t:'t-crw3',h:'Job notes SOP',x:'How to send your job note from the app, what goes in it, and how jobs get closed out. Don\'t mark visits complete in Jobber; answer Is the job done? in your note.'},
  {d:'2026-12-24',t:'t-daily',h:'Job note',x:'Daily report tab, Job note: write your job note in the app: work done, return visit, hiccups, extras, material (qty and part) and photos. One tap sends it into that job\'s notes in Jobber.'},
  {d:'2026-12-24',t:'t-crw2',h:'Apprentice cheat sheet',x:'Wire sizes, colors, hookups, Summit heights, tools to carry, part names, conduit straps, torque and panels, all on one page.'},
@@ -2833,8 +2929,9 @@ function frTicket(){const c=frCalc(frT);$('#frOpts').innerHTML=frOptsHtml();frQu
   const discH='<div class="frDiscW"><span>Discount</span><div class="seg frDiscB" id="frDisc">'+[{id:'',name:'None'},...frDiscs()].map(d=>`<button type="button" data-v="${esc(d.id)}" aria-pressed="${(frT.disc||'')===d.id}">${esc(d.name)}${d.pct?' '+d.pct+'%':''}</button>`).join('')+'</div></div>';
   $('#frSvc').innerHTML=frSvcOpts().map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${o[0]===frT.svc}">${esc(o[1])}</button>`).join('');
   if($('#frCust')!==document.activeElement)$('#frCust').value=frT.customer;if($('#frNotes')!==document.activeElement)$('#frNotes').value=frT.notes;
-  $('#frJobPick').classList.toggle('hide',!!frT.job);$('#frJobChip').classList.toggle('hide',!frT.job);
-  if(frT.job)$('#frJobChip').innerHTML=`<span>#${esc(frT.job.job_number)} · ${esc(frT.job.client||'')}${frT.job.address?'<br><small>'+esc(frT.job.address)+'</small>':''}</span><button type="button" class="mbtn" id="frJobX">Change</button>`;
+  $('#frJobPick').classList.toggle('hide',!!(frT.job||frT.req));$('#frJobChip').classList.toggle('hide',!(frT.job||frT.req));
+  if(frT.req)$('#frJobChip').innerHTML=`<span>Request · ${esc(frT.req.client||'')}<br><small>${esc([frT.req.title,frT.req.address].filter(Boolean).join(' · '))}</small></span><button type="button" class="mbtn" id="frJobX">Change</button>`;
+  else if(frT.job)$('#frJobChip').innerHTML=`<span>#${esc(frT.job.job_number)} · ${esc(frT.job.client||'')}${frT.job.address?'<br><small>'+esc(frT.job.address)+'</small>':''}</span><button type="button" class="mbtn" id="frJobX">Change</button>`;
   $('#frLines').innerHTML=(frT.lines.length?frT.lines.map(l=>`<div class="frLn" data-key="${esc(l.key)}"><div class="n">${esc(l.name)}${l.tier?' · '+esc(l.tier):''}</div><div class="m">${money(l.price*l.qty)}</div><div class="frStep"><button type="button" data-a="dec" aria-label="One less">−</button><b>${l.qty}</b><button type="button" data-a="inc" aria-label="One more">+</button>${l.qty>1?'<span class="s">'+money(l.price)+' each</span>':''}</div></div>`).join(''):'<p class="empty" style="padding:8px 0">Tap Add on the items you\'re fixing.</p>')
     +c.rows.filter(r=>r[1]>=0).map(([n,v])=>`<div class="frRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')
     +discH+c.rows.filter(r=>r[1]<0).map(([n,v])=>`<div class="frRow frDiscRow"><span>${esc(n)}</span><span>${money(v)}</span></div>`).join('')+`<div class="frTot"><span>Total</span><b>${money(c.total)}</b></div>`;
@@ -2854,7 +2951,7 @@ async function frFlush(){if(!LIVE||DEMO||!sb||!navigator.onLine)return;let Q=lsG
 async function frSend(){const t=frT,c=frCalc(t);
   if(!t.lines.length&&t.svc==='none'){frMsg('Add at least one item first.',1);return;}
   if(!t.job&&!t.customer.trim()){frMsg('Pick the job or type the customer name first.',1);$('#frJob').focus();return;}
-  const at=Date.now(),rec={client_ref:t.id,job_number:t.job?Number(t.job.job_number)||null:null,customer:t.customer.trim()||(t.job&&t.job.client)||'',address:t.job&&t.job.address||'',notes:t.notes,
+  const at=Date.now(),rec={client_ref:t.id,job_number:t.job?Number(t.job.job_number)||null:null,customer:t.customer.trim()||(t.job&&t.job.client)||'',address:(t.job||t.req)&&(t.job||t.req).address||'',notes:t.notes,
     items:(t.opts.length>1&&t.pick!=null?t.opts[t.pick].lines:t.lines).map(l=>({id:l.id,name:frJobName(l),qty:l.qty,price:l.price})),service_call:t.svc!=='none',discount:c.disc?c.disc.name+' '+c.disc.pct+'%':'',total:t.opts.length>1&&t.pick!=null?frOptCalc(t.pick).total:c.total,summary:frText(t,null,at),price_version:FR?FR.version:'',tech_name:me&&me.name||'',at};
   if(LIVE&&!DEMO)lsSet(FRQ_KEY,[...lsGet(FRQ_KEY,[]),rec]);else lsSet(FRS_KEY,[rec,...lsGet(FRS_KEY,[])].slice(0,20));
   frT=frBlank();frChanged();frMine();
@@ -2903,8 +3000,8 @@ $('#frCust').addEventListener('input',e=>{frT.customer=e.target.value;frSave();}
 $('#frNotes').addEventListener('input',e=>{frT.notes=e.target.value;frSave();});
 $('#frJob').addEventListener('input',frJobs);
 $('#frJobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=JOBS.find(x=>String(x.job_number)===b.dataset.n);if(!j)return;
-  frT.job={job_number:j.job_number,client:j.client||'',address:j.address||'',title:j.title||''};if(!frT.customer)frT.customer=j.client||'';$('#frJob').value='';$('#frJobs').innerHTML='';frChanged();});
-$('#frJobChip').addEventListener('click',e=>{if(e.target.closest('#frJobX')){frT.job=null;frChanged();$('#frJob').focus();}});
+  frT.req=null;frT.job={job_number:j.job_number,client:j.client||'',address:j.address||'',title:j.title||''};if(!frT.customer)frT.customer=j.client||'';$('#frJob').value='';$('#frJobs').innerHTML='';frChanged();});
+$('#frJobChip').addEventListener('click',e=>{if(e.target.closest('#frJobX')){frT.job=null;frT.req=null;frChanged();$('#frJob').focus();}});
 
 /* Make Jobber quote: needs the job picked (that's how we know the customer and property in Jobber) and signal. */
 const frCanQuote=()=>['estimator','management'].includes(role);
@@ -2914,7 +3011,7 @@ function frQuoteUi(){const b=$('#frQuote'),r=$('#frQRes');if(!b)return;b.classLi
  else{r.classList.add('hide');r.innerHTML='';}}
 async function frMakeQuote(){const t=frT;
  if(!frCanQuote())return;
- if(!t.job){frMsg('Pick the job first. The quote goes on that customer in Jobber.',1);$('#frJob').focus();return;}
+ if(!t.job&&!t.req){frMsg('Pick the job or open a request first. The quote goes on that customer in Jobber.',1);$('#frJob').focus();return;}
  const multi=t.opts.length>1,i=multi?t.pick:0;
  if(multi&&i==null){frMsg('Have the customer pick an option first: tap Show customer.',1);return;}
  if(!t.opts[i].lines.length){frMsg('That option has no items yet.',1);return;}
@@ -2927,7 +3024,7 @@ async function frMakeQuote(){const t=frT;
    +'\n\nTOTAL '+money(c.total)+' (item prices include '+Math.round(frTaxRate()*100)+'% sales tax; service call not taxed; line is non-taxable)'+(t.notes?'\n\nTech notes: '+t.notes:'')+'\n\nPriced by '+who+' in the crew app, '+at.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+(FR?' · Price book '+FR.version:'');
  const ref=t.id+'-q'+Date.now().toString(36);
  const b=$('#frQuote');b.disabled=true;b.textContent='Making quote…';frMsg('');
- try{const {error:e1}=await sb.from('jobber_quotes').insert({client_ref:ref,created_by:me.id,tech_name:who,job_number:Number(t.job.job_number),option_name:multi?t.opts[i].name:'',total:c.total,description:desc,notes,payload:{customer:t.customer||t.job.client||'',options:t.opts.map((o,k)=>({name:o.name,total:frOptCalc(k).total,lines:o.lines})),pick:i}});if(e1)throw e1;
+ try{const {error:e1}=await sb.from('jobber_quotes').insert({client_ref:ref,created_by:me.id,tech_name:who,job_number:t.job?Number(t.job.job_number):null,request_id:t.req?t.req.id:null,option_name:multi?t.opts[i].name:'',total:c.total,description:desc,notes,payload:{customer:t.customer||(t.job||t.req).client||'',options:t.opts.map((o,k)=>({name:o.name,total:frOptCalc(k).total,lines:o.lines})),pick:i}});if(e1)throw e1;
   const {data,error:e2}=await sb.functions.invoke('quote-create',{body:{client_ref:ref}});
   if(e2){let m=e2.message;try{const x=await e2.context.json();if(x&&x.error)m=x.error;}catch(z){}throw new Error(m);}
   if(!data||!data.ok)throw new Error((data&&data.error)||'Jobber didn\'t make the quote.');
@@ -2941,7 +3038,7 @@ $('#frShow').addEventListener('click',frCv);
 $('#frCvX').addEventListener('click',()=>$('#frCv').classList.add('hide'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#frCv').classList.add('hide');});
 let frArm=0;function frClear(e){const b=e.currentTarget,lbl=b.dataset.lbl||(b.dataset.lbl=b.textContent);
-  if(!frT.lines.length&&!frT.notes&&!frT.job&&!frT.customer&&!frT.disc&&frT.svc==='reg'){frT=frBlank();frChanged();return;}
+  if(!frT.lines.length&&!frT.notes&&!frT.job&&!frT.req&&!frT.customer&&!frT.disc&&frT.svc==='reg'){frT=frBlank();frChanged();return;}
   if(frArm!==b||Date.now()-b._at>3000){frArm=b;b._at=Date.now();b.textContent='Tap again to clear';setTimeout(()=>{b.textContent=lbl;},3000);return;}
   frArm=0;b.textContent=lbl;frT=frBlank();$('#frJob').value='';$('#frJobs').innerHTML='';$('#frCopyBox').classList.add('hide');frMsg('');frChanged();}
 $('#frNew').addEventListener('click',frClear);$('#frClr').addEventListener('click',frClear);
@@ -3013,7 +3110,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261227184344';let lastVer=0;
+const BUILD='20261227190221';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
