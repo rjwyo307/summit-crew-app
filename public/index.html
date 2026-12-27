@@ -319,6 +319,8 @@ th{font-size:13px;color:var(--mute)}
       <div id="drNotes"><p class="fine">Loading…</p></div>
       <label class="lbl" for="drNext">Plan for tomorrow</label><textarea class="in" id="drNext" rows="2"></textarea>
       <label class="lbl" for="drMat">Material to order or pick up</label><textarea class="in" id="drMat" rows="2" placeholder="Qty, item, which job"></textarea>
+       <label class="lbl" for="drQ">Anything you need answered?</label><textarea class="in" id="drQ" rows="2" placeholder="Questions for RJ, the office or a customer"></textarea>
+       <div id="drHoldBox" class="hide"><span class="lbl">Is it holding you up?</span><div class="seg" id="drHold"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes, I'm stuck</button></div></div>
       <span class="lbl">Injury or near miss today?</span><div class="seg" id="drSafe"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
       <textarea class="in hide" id="drSafeTxt" rows="2" placeholder="What happened? Also tell your manager right away (CRW-09)."></textarea>
       <label class="lbl" for="drWin">Wins or shout-outs</label><textarea class="in" id="drWin" rows="2"></textarea>
@@ -2247,18 +2249,18 @@ function enter(){
   hb();cd();buildIdx(ok);$('#gq').value='';show(ok[0][0]);load20s();pinSearch();whatsNew();
 }
 /* ---------- Daily report ---------- */
-const DRQ_KEY='crew.dr.queue';let drJobsSel=[],drSafe='no',drMine=null;
+const DRQ_KEY='crew.dr.queue';let drJobsSel=[],drSafe='no',drHold='no',drMine=null;
 const drToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const drKind=()=>role==='office'?'office':'field';
 function drOn(){return !LIVE||DEMO||OWNER()||role==='management'||!!(me&&me.daily_report);}
-const drF=['drNext','drMat','drSafeTxt','drWin'],drFC=['drC1'],drON=['drO1','drO2','drO3','drO4','drO5','drO6','drO7'],drOC=['drOC1','drOC2','drOC3','drOC4'],drOT=['drORJ','drONote'];
-const drLabels={drDone:'Work completed',drNext:'Plan for tomorrow',drMat:'Material needed',drProb:'Problems, delays, callbacks',drExtra:'Extra work / customer issues',drSafeTxt:'Injury or near miss',drWin:'Wins',drC1:'Time done in Jobber',drC2:'Notes, material, photos in Jobber',drC3:'Truck clean and stocked',drO1:'Calls / requests',drO2:'Jobs booked',drO3:'Quotes followed up',drO4:'Invoices sent',drO5:'Payments collected ($)',drO6:'Happy calls',drO7:'Past-due follow-ups',drOC1:'Yesterday closed out',drOC2:'Tomorrow confirmed',drOC3:'Basecamp update',drOC4:'Receipts matched',drORJ:'Needs RJ',drONote:'For tomorrow'};
+const drF=['drNext','drMat','drQ','drSafeTxt','drWin'],drFC=['drC1'],drON=['drO1','drO2','drO3','drO4','drO5','drO6','drO7'],drOC=['drOC1','drOC2','drOC3','drOC4'],drOT=['drORJ','drONote'];
+const drLabels={drDone:'Work completed',drNext:'Plan for tomorrow',drMat:'Material needed',drQ:'Needs an answer',drProb:'Problems, delays, callbacks',drExtra:'Extra work / customer issues',drSafeTxt:'Injury or near miss',drWin:'Wins',drC1:'Time done in Jobber',drC2:'Notes, material, photos in Jobber',drC3:'Truck clean and stocked',drO1:'Calls / requests',drO2:'Jobs booked',drO3:'Quotes followed up',drO4:'Invoices sent',drO5:'Payments collected ($)',drO6:'Happy calls',drO7:'Past-due follow-ups',drOC1:'Yesterday closed out',drOC2:'Tomorrow confirmed',drOC3:'Basecamp update',drOC4:'Receipts matched',drORJ:'Needs RJ',drONote:'For tomorrow'};
 function drJobLabel(j){return '#'+j.job_number+' '+(j.client||j.title||'');}
 function drRenderJobs(){if(!$('#drJobs'))return;const today=(JOBS||[]).filter(j=>j.status==='today');const set=new Map();today.forEach(j=>set.set(String(j.job_number),drJobLabel(j)));drJobsSel.forEach(k=>{if(!set.has(k)){const j=(JOBS||[]).find(x=>String(x.job_number)===k);set.set(k,j?drJobLabel(j):'#'+k);}});
  $('#drJobs').innerHTML=[...set].map(([k,l])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${drJobsSel.includes(k)}">${esc(l)}</button>`).join('')||'<span class="fine">No jobs scheduled today in Jobber. Add one below.</span>';
  $('#drJobDL').innerHTML=(JOBS||[]).slice(0,400).map(j=>`<option value="${esc(drJobLabel(j))}">`).join('');}
-function drCollect(){const a={};if(drKind()==='field'){drF.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});drFC.forEach(k=>a[k]=$('#'+k).checked);a.safety=drSafe;}else{drON.forEach(k=>{const v=$('#'+k).value;if(v!=='')a[k]=Number(v);});drOC.forEach(k=>a[k]=$('#'+k).checked);drOT.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});}return a;}
-function drFill(r){const a=(r&&r.answers)||{};[...drF,...drOT].forEach(k=>$('#'+k).value=a[k]||'');drON.forEach(k=>$('#'+k).value=a[k]??'');[...drFC,...drOC].forEach(k=>$('#'+k).checked=!!a[k]);drSafe=a.safety||'no';for(const b of $('#drSafe').children)b.setAttribute('aria-pressed',b.dataset.v===drSafe);$('#drSafeTxt').classList.toggle('hide',drSafe!=='yes');drJobsSel=(r&&r.jobs)||[];drRenderJobs();}
+function drCollect(){const a={};if(drKind()==='field'){drF.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});drFC.forEach(k=>a[k]=$('#'+k).checked);a.safety=drSafe;a.hold=a.drQ?drHold:'no';}else{drON.forEach(k=>{const v=$('#'+k).value;if(v!=='')a[k]=Number(v);});drOC.forEach(k=>a[k]=$('#'+k).checked);drOT.forEach(k=>{const v=$('#'+k).value.trim();if(v)a[k]=v;});}return a;}
+function drFill(r){const a=(r&&r.answers)||{};[...drF,...drOT].forEach(k=>$('#'+k).value=a[k]||'');drON.forEach(k=>$('#'+k).value=a[k]??'');[...drFC,...drOC].forEach(k=>$('#'+k).checked=!!a[k]);drSafe=a.safety||'no';drHold=a.hold||'no';for(const b of $('#drHold').children)b.setAttribute('aria-pressed',b.dataset.v===drHold);$('#drHoldBox').classList.toggle('hide',!a.drQ);for(const b of $('#drSafe').children)b.setAttribute('aria-pressed',b.dataset.v===drSafe);$('#drSafeTxt').classList.toggle('hide',drSafe!=='yes');drJobsSel=(r&&r.jobs)||[];drRenderJobs();}
 function drStateMsg(){const sent=drMine&&drMine.report_date===drToday();$('#drState').innerHTML=sent?`<div class="drOk">✓ Sent at ${new Date(drMine.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Change anything and send again to update it.</div>`:'';$('#drSend').textContent=sent?'Update today\'s report':'Send today\'s report';
  const late=new Date().getHours()>=14;$('#drHome').classList.toggle('hide',sent||!late||DEMO||!(me&&me.daily_report)||!['field','office','estimator','management'].includes(role));}
 async function drNotify(d){try{await sb.functions.invoke('daily-notify',{body:{report_date:d}});}catch(e){}}
@@ -2282,8 +2284,8 @@ async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster
  const {data,error}=await sb.from('daily_reports').select('user_id,report_date,kind,jobs,answers,submitted_at').eq('report_date',d).order('submitted_at');if(error){$('#drList').innerHTML='<p class="fine">Couldn\'t load reports.</p>';return;}
  const names={};try{const {data:ps}=await sb.rpc('staff_names');(ps||[]).forEach(p=>names[p.id]=p.name);}catch(e){}
  $('#drList').innerHTML=(data||[]).filter(r=>r.user_id!==me.id).map(r=>{const a=r.answers||{};const rows=Object.keys(drLabels).filter(k=>a[k]!==undefined&&a[k]!==''&&a[k]!==false).map(k=>`<p><span class="k">${drLabels[k]}:</span> ${a[k]===true?'✓':esc(String(a[k]))}</p>`).join('');
-  return `<div class="drCard"><h3>${esc(names[r.user_id]||'Report')} · ${new Date(r.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</h3>${r.jobs&&r.jobs.length?'<p><span class="k">Jobs:</span> '+esc(r.jobs.map(k=>'#'+k).join(', '))+'</p>':''}${a.safety==='yes'?'<p class="drMiss">Injury or near miss reported</p>':''}${(a.notes||[]).map(drNoteHtml).join('')}${rows}</div>`;}).join('')||'<p class="fine">No reports for this day yet.</p>';}
-{seg('#drSafe',v=>{drSafe=v;$('#drSafeTxt').classList.toggle('hide',v!=='yes');});
+  return `<div class="drCard"><h3>${esc(names[r.user_id]||'Report')} · ${new Date(r.submitted_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</h3>${r.jobs&&r.jobs.length?'<p><span class="k">Jobs:</span> '+esc(r.jobs.map(k=>'#'+k).join(', '))+'</p>':''}${a.hold==='yes'?'<p class="drMiss">Stuck: needs an answer to keep going</p>':''}${a.safety==='yes'?'<p class="drMiss">Injury or near miss reported</p>':''}${(a.notes||[]).map(drNoteHtml).join('')}${rows}</div>`;}).join('')||'<p class="fine">No reports for this day yet.</p>';}
+{seg('#drSafe',v=>{drSafe=v;$('#drSafeTxt').classList.toggle('hide',v!=='yes');});seg('#drHold',v=>{drHold=v;});$('#drQ').addEventListener('input',()=>$('#drHoldBox').classList.toggle('hide',!$('#drQ').value.trim()));
  $('#drDate').addEventListener('change',drLoadReview);
  $('#drHome').onclick=()=>{show('t-daily');dPick('eod');};
  $('#drForm').addEventListener('submit',async e=>{e.preventDefault();const row={user_id:me&&me.id,report_date:drToday(),kind:drKind(),jobs:drJobsSel,answers:drCollect(),submitted_at:new Date().toISOString()};
@@ -2936,7 +2938,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261227145349';let lastVer=0;
+const BUILD='20261227150812';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
