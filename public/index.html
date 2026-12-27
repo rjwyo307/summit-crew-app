@@ -276,6 +276,8 @@ th{font-size:13px;color:var(--mute)}
     <div class="drJobs" id="jnJobs" data-job></div>
     <input class="in" data-job id="jnJobAdd" type="search" placeholder="Find a job # or customer" list="jnJobDL"><datalist id="jnJobDL"></datalist>
     <div id="jnKind" class="jnKind hide"></div>
+    <span class="lbl nb" data-job>Is this a callback?</span><div class="seg nb" data-job id="jnCb"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes, callback</button></div>
+    <div id="jnCbBox" class="hide nb" data-job><span class="lbl">What caused it?</span><div class="seg" id="jnCbWhy" style="flex-wrap:wrap"><button type="button" data-v="our work" aria-pressed="false">Our work</button><button type="button" data-v="failed part" aria-pressed="false">Failed part</button><button type="button" data-v="new problem" aria-pressed="false">New problem</button></div><p class="fine" style="margin:6px 0 0">Don't charge or promise anything. RJ decides warranty or billable (CRW-11).</p></div>
     <label class="lbl" for="jnDone" id="jnDoneL">Work done</label><textarea class="in" id="jnDone" rows="4" placeholder="What you did, room by room"></textarea>
     <label class="lbl bo" for="jnCrew">Who was on the job</label><input class="in bo" id="jnCrew" placeholder="Names">
     <span class="lbl bo">About how far along is the job?</span><div class="seg bo" id="jnPct" style="flex-wrap:wrap"><button type="button" data-v="10%" aria-pressed="false">10%</button><button type="button" data-v="25%" aria-pressed="false">25%</button><button type="button" data-v="50%" aria-pressed="false">50%</button><button type="button" data-v="75%" aria-pressed="false">75%</button><button type="button" data-v="90%" aria-pressed="false">90%</button><button type="button" data-v="Done" aria-pressed="false">Done</button></div>
@@ -287,12 +289,12 @@ th{font-size:13px;color:var(--mute)}
       <span class="lbl">About how much time is left?</span><div class="seg" id="jnLeft" style="flex-wrap:wrap"><button type="button" data-v="1 hr" aria-pressed="false">1 hr</button><button type="button" data-v="2-3 hrs" aria-pressed="false">2-3 hrs</button><button type="button" data-v="half a day" aria-pressed="false">Half day</button><button type="button" data-v="a full day" aria-pressed="false">Full day</button><button type="button" data-v="2+ days" aria-pressed="false">2+ days</button></div>
       <input class="in" id="jnLeftTxt" placeholder="Or type it: 6 hrs, 2 guys for a day…" style="width:100%;margin-top:8px">
       <label class="lbl" for="jnRetTxt">What for, and what to bring</label><textarea class="in" id="jnRetTxt" rows="2"></textarea></div>
-    <label class="lbl" for="jnHic" data-job id="jnHicL">Hiccups</label><textarea class="in" data-job id="jnHic" rows="3" placeholder="Problems, code issues, damage"></textarea>
-    <label class="lbl" for="jnExt" data-job>Extras</label><textarea class="in" data-job id="jnExt" rows="3" placeholder="Not on the quote: time, material, 1 or 2 guys"></textarea>
+    <label class="lbl" for="jnHic" data-job id="jnHicL">Hiccups</label><textarea class="in" data-job id="jnHic" rows="3" placeholder="Problems, code issues, damage. Type no if none."></textarea>
+    <label class="lbl" for="jnExt" data-job>Extras</label><textarea class="in" data-job id="jnExt" rows="3" placeholder="Not on the quote: time, material, 1 or 2 guys. Type no if none."></textarea>
     <span class="lbl nb" data-job>Material used</span>
     <div class="jnMat nb" data-job><div class="jnMH"><span>Qty</span><span>Part</span><span></span></div><div id="jnRows"></div></div>
-    <button type="button" class="jnAdd nb" id="jnAddRow" data-job>+ Add a part</button>
-    <label class="lbl" for="jnQ">Anything you need answered?</label><textarea class="in" id="jnQ" rows="2" placeholder="Questions for RJ, the office or a customer"></textarea>
+    <button type="button" class="jnAdd nb" id="jnAddRow" data-job>+ Add a part</button><p class="fine nb" data-job style="margin:4px 0 0">No material? Type none in the first Part box.</p>
+    <label class="lbl" for="jnQ">Anything you need answered?</label><textarea class="in" id="jnQ" rows="2" placeholder="Questions for RJ, the office or a customer. Type no if none."></textarea>
     <div id="jnHoldBox" class="hide"><span class="lbl">Is it holding you up?</span><div class="seg" id="jnHold"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes, I'm stuck</button></div></div>
     <span class="lbl">Injury or near miss today?</span><div class="seg" id="jnSafe"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
     <textarea class="in hide" id="jnSafeTxt" rows="2" placeholder="What happened? Also tell your manager right away (CRW-09)."></textarea>
@@ -1345,6 +1347,36 @@ ol.steps li{margin:6px 0}
   <p class="sub">How to send your job note from the app and how jobs get closed out, SOP CRW-03.</p>
   <iframe class="xsopF" title="Job notes and close-out" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
 </section>
+<section class="tab" id="t-crw4" data-roles="field estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Material pickups and receipts</h1>
+  <p class="sub">Job # on every ticket, weekly receipts, returns and truck stock, SOP CRW-04.</p>
+  <iframe class="xsopF" title="Material pickups and receipts" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-crw5" data-roles="field estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>In the customer's home</h1>
+  <p class="sub">Parking, booties, breakers, pricing and clean-up on every residential visit, SOP CRW-05.</p>
+  <iframe class="xsopF" title="In the customer's home" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-crw8" data-roles="field estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Extra work found on site</h1>
+  <p class="sub">Stop, show them, price it, get a yes. Change orders on quoted jobs, SOP CRW-08.</p>
+  <iframe class="xsopF" title="Extra work found on site" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-crw11" data-roles="field estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Callbacks and warranty work</h1>
+  <p class="sub">Going back to fix our own work: find the cause, fix it, note it, SOP CRW-11.</p>
+  <iframe class="xsopF" title="Callbacks and warranty work" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
+<section class="tab" id="t-crw12" data-roles="field estimator management">
+  <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
+  <h1>Cold weather work and PPE</h1>
+  <p class="sub">Working safe in a Wyoming winter, and the PPE every task needs, SOP CRW-12.</p>
+  <iframe class="xsopF" title="Cold weather work and PPE" style="width:100%;border:3px solid var(--blk);border-radius:10px;height:80vh;display:block;background:#fff"></iframe>
+</section>
 
 <section class="tab" id="t-crw2" data-roles="field management">
   <button class="mbtn back" type="button" style="margin-bottom:12px">← All SOPs</button>
@@ -2242,11 +2274,11 @@ function telify(root){const re=/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-](\d{4})\b/g;c
   for(const n of nodes){const f=document.createElement('span');f.innerHTML=esc(n.nodeValue).replace(re,(m,a,b,c)=>`<a class="tel" href="tel:+1${a}${b}${c}">${m}</a>`);n.replaceWith(...f.childNodes);}}
 function pills(root){for(const td of root.querySelectorAll('td')){const v=td.textContent.trim();if((v==='Yes'||v==='No')&&!td.querySelector('.yn'))td.innerHTML=`<span class="yn ${v==='Yes'?'y':'n'}">${v}</span>`;}}
 /* ---------- tabs and login ---------- */
-const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-crw3','Job notes and close-out'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
+const TABS=[['t-home','Home'],['t-jobs','Job #'],['t-daily','Daily report'],['t-flat','Flat rate'],['t-res','Residential'],['t-com','Commercial'],['t-calc','Calculators'],['t-bend','Bending'],['t-code','Code'],['t-local','Local'],['t-hb','Handbook'],['t-sops','SOPs'],['t-safe','Safety'],['t-duties','Job duties'],['t-appr','Apprentice job duties'],['t-jman','Journeyman job duties'],['t-sop','Invoice follow-up'],['t-off4','Daily office routine'],['t-off2','Intake calls'],['t-off5','Quote fee invoices'],['t-off6','Basecamp daily update'],['t-truck','Truck policy'],['t-crw1','Timesheets'],['t-crw2','Apprentice cheat sheet'],['t-crw3','Job notes and close-out'],['t-crw4','Material pickups and receipts'],['t-crw5','In the customer\'s home'],['t-crw8','Extra work found on site'],['t-crw11','Callbacks and warranty work'],['t-crw12','Cold weather work and PPE'],['t-20s','The 20'],['t-admin','Invite list'],['t-price','Price book'],['t-act','Activity']];
 function show(id){if(LIVE)checkAccess();$('#gq').value='';$('#gr').classList.add('hide');if($('#cq').value){$('#cq').value='';cd();}if($('#hbq').value){$('#hbq').value='';hb();}if(id==='t-sop')setTimeout(()=>{sopFit();},50);if(XSOP[id])setTimeout(()=>xFit(id),50);if(id==='t-act')loadActivity();for(const [t] of TABS)$('#'+t).classList.toggle('hide',t!==id);const nav=SUBS.includes(id)?'t-sops':id;for(const b of $('#tabs').children)b.setAttribute('aria-selected',b.dataset.t===nav);markBnav(nav);window.scrollTo(0,0);}
-const XSOP={'t-crw1':'crw-01','t-crw2':'crw-02','t-crw3':'crw-03','t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
-const SUBS=['t-crw1','t-crw2','t-crw3','t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
-const SOPD={'t-crw3':'Send your job note from the app before you leave each visit: work done, is the job done, hiccups, extras, material and photos. Alicia closes jobs out from your note.','t-crw2':'Quick answers for apprentices: wire and breaker, colors, hookups, heights, tools, parts, conduit, torque and panels.','t-crw1':'Clocking in and out in Jobber, paid lunch, shop hours and fixing punches.','t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
+const XSOP={'t-crw1':'crw-01','t-crw2':'crw-02','t-crw3':'crw-03','t-crw4':'crw-04','t-crw5':'crw-05','t-crw8':'crw-08','t-crw11':'crw-11','t-crw12':'crw-12','t-price':'pricebook','t-hb':'handbook','t-off4':'off-04','t-off2':'off-02','t-off5':'off-05','t-off6':'off-06'};
+const SUBS=['t-crw1','t-crw2','t-crw3','t-crw4','t-crw5','t-crw8','t-crw11','t-crw12','t-duties','t-appr','t-jman','t-sop','t-off4','t-off2','t-off5','t-off6','t-truck'],CHILD=['t-appr','t-jman'];
+const SOPD={'t-crw4':'4-digit job # on every ticket, one company card, receipts in weekly, leftovers back to the supplier or shop.','t-crw12':'Layers, boots, frostbite and hypothermia signs, brittle PVC and dead batteries, plus PPE by task.','t-crw11':'Lifetime craftsmanship warranty. On a callback: read the old notes, find the cause, fix it, and tap Yes, callback on your job note.','t-crw8':'Found something not on the work order? Stop, show them, price it in the app, get a yes. Who prices change orders and when the customer approves in Jobber.','t-crw5':'Booties, parking, breakers, pricing from the app, and leaving it cleaner than you found it.','t-crw3':'Send your job note from the app before you leave each visit: work done, is the job done, hiccups, extras, material and photos. Alicia closes jobs out from your note.','t-crw2':'Quick answers for apprentices: wire and breaker, colors, hookups, heights, tools, parts, conduit, torque and panels.','t-crw1':'Clocking in and out in Jobber, paid lunch, shop hours and fixing punches.','t-duties':'Apprentice and journeyman job duties.','t-sop':'Invoicing and past-due follow-up, with scripts and notices.','t-safe':'Lockout/tagout steps and working space at panels.','t-truck':'Keeping the truck clean, no smoking, weekly upkeep.','t-off4':'The office day, start to finish, with weekly and monthly tasks.','t-off2':'Every new call: request, quote fees, scheduling, logging the lead.','t-off5':'Sending quote fee invoices and crediting them back.','t-off6':'The daily Jobber exports for the Basecamp dashboard.'};
 document.addEventListener('click',e=>{const bk=e.target.closest('.back');if(bk){show(bk.dataset.to||'t-sops');return;}const c=e.target.closest('#t-duties .sopl button');if(c)show(c.dataset.t);});
 function enter(){
   const ok=TABS.filter(([t])=>$('#'+t).dataset.roles.split(' ').includes(role)&&!(DEMO&&t==='t-admin')&&(t!=='t-daily'||drOn()||jnOn())&&((t!=='t-act'&&t!=='t-price')||OWNER()||(t==='t-price'&&role==='estimator')));
@@ -2317,7 +2349,7 @@ function dPick(v){const n=jnOn(),e=role==='office'&&drOn();if(!n)v='eod';if(!e)v
 
 /* Saved on the phone first (IndexedDB, photos too), then: photos → job-photos bucket, row → job_notes, job-note function → Jobber note.
    Every step can be repeated safely, so a dropped signal just means it finishes later. Material stays last in the note so the office can mark it up. */
-let jnReq=null;let jnJob='',jnRet='no',jnWhen='',jnLeft='',jnPct='',jnHold='no',jnSafe='no',jnBig=false,jnPhotos=[];const JN_DB='crew-jn';
+let jnReq=null;let jnJob='',jnCb='no',jnCbWhy='',jnRet='no',jnWhen='',jnLeft='',jnPct='',jnHold='no',jnSafe='no',jnBig=false,jnPhotos=[];const JN_DB='crew-jn';
 const jnIdb=()=>new Promise((ok,no)=>{const r=indexedDB.open(JN_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'client_ref'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 async function jnQ(mode,fn){const db=await jnIdb();return new Promise((ok,no)=>{const t=db.transaction('q',mode),st=t.objectStore('q');let out;const r=fn(st);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);});}
 const jnAll=()=>jnQ('readonly',st=>st.getAll()).catch(()=>[]),jnPut=v=>jnQ('readwrite',st=>st.put(v)),jnDel=k=>jnQ('readwrite',st=>st.delete(k));
@@ -2325,14 +2357,16 @@ function jnRenderJobs(){const today=(JOBS||[]).filter(j=>j.status==='today');con
  $('#jnJobs').innerHTML=[...set].map(([k,l])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${jnJob===k}">${esc(l)}</button>`).join('')||'<span class="fine">No jobs scheduled today in Jobber. Find yours below.</span>';
  $('#jnJobDL').innerHTML=(JOBS||[]).slice(0,400).map(j=>`<option value="${esc(drJobLabel(j))}">`).join('');if(typeof jnMode==='function'&&$('#jnKind'))jnMode();}
 function jnRow(q='',p=''){const first=!document.querySelector('#jnRows .jnR');const d=document.createElement('div');d.className='jnR';d.innerHTML=`<input class="in jnQty" inputmode="decimal" placeholder="${first?'e.g. 2':''}" value="${esc(q)}" aria-label="Quantity"><input class="in jnPart" placeholder="${first?'e.g. 20A GFCI receptacle':''}" value="${esc(p)}" aria-label="Part"><button type="button" aria-label="Remove this part">×</button>`;$('#jnRows').appendChild(d);}
-function jnMat(){return [...document.querySelectorAll('#jnRows .jnR')].map(r=>[r.querySelector('.jnQty').value.trim(),r.querySelector('.jnPart').value.trim()]).filter(([q,p])=>q||p);}
-function jnFields(){return {v:2,kind:jnReq?'estimate':jnBig?'daily':'job',crew:$('#jnCrew').value.trim(),pct:jnPct,next:$('#jnNext').value.trim(),q:$('#jnQ').value.trim(),hold:$('#jnQ').value.trim()?jnHold:'no',safe:jnSafe,safeTxt:jnSafe==='yes'?$('#jnSafeTxt').value.trim():'',work:$('#jnDone').value.trim(),ret:jnRet,when:jnWhen,wait:$('#jnWait').value.trim(),retTxt:$('#jnRetTxt').value.trim(),left:[jnLeft,$('#jnLeftTxt').value.trim()].filter(Boolean).join(', '),hic:$('#jnHic').value.trim(),ext:$('#jnExt').value.trim(),mat:jnMat()};}
+const NOWORD=/^(no|none|nope|nothing|n\/?a|no material|nothing needed|all good)[.!]?$/i;
+function jnMatRaw(){return [...document.querySelectorAll('#jnRows .jnR')].map(r=>[r.querySelector('.jnQty').value.trim(),r.querySelector('.jnPart').value.trim()]).filter(([q,p])=>q||p);}
+function jnMat(){return jnMatRaw().filter(([q,p])=>!(NOWORD.test(p)&&!q));}
+function jnFields(){const cbOn=!jnReq&&!jnBig&&jnCb==='yes';return {v:2,kind:jnReq?'estimate':jnBig?'daily':'job',cb:cbOn?'yes':'no',cbWhy:cbOn?jnCbWhy:'',crew:$('#jnCrew').value.trim(),pct:jnPct,next:$('#jnNext').value.trim(),q:NOWORD.test($('#jnQ').value.trim())?'':$('#jnQ').value.trim(),hold:$('#jnQ').value.trim()&&!NOWORD.test($('#jnQ').value.trim())?jnHold:'no',safe:jnSafe,safeTxt:jnSafe==='yes'?$('#jnSafeTxt').value.trim():'',work:$('#jnDone').value.trim(),ret:jnRet,when:jnWhen,wait:$('#jnWait').value.trim(),retTxt:$('#jnRetTxt').value.trim(),left:[jnLeft,$('#jnLeftTxt').value.trim()].filter(Boolean).join(', '),hic:$('#jnHic').value.trim(),ext:$('#jnExt').value.trim(),mat:jnMat()};}
 function jnMessage(f,who,when){const d=when||new Date();const day=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
  const sec=(h,v)=>h+'\n'+(v||'None');
  const qa=f.q?[sec('NEEDS AN ANSWER'+(f.hold==='yes'?' (holding us up)':''),f.q)]:[];
  if(jnReq)return ['ESTIMATE NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('NOTES',f.work),...qa].join('\n\n');
  if(f.kind==='daily')return ['DAILY REPORT · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE TODAY',f.work),sec('CREW',f.crew),sec('PROGRESS',f.pct?'About '+f.pct+(f.pct==='Done'?'':' complete'):''),sec('PLAN FOR TOMORROW',f.next),sec('DELAYS, PROBLEMS, INSPECTIONS',f.hic),sec('EXTRAS / CHANGE ORDERS',f.ext),...qa].join('\n\n');
- return ['JOB NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE',f.work),sec('JOB STATUS',f.ret==='yes'?('Not complete. Return visit'+(f.when?' · '+f.when+(f.when==='Waiting on something'&&f.wait?': '+f.wait:''):'')+(f.left?'\nTime left: about '+f.left:'')+(f.retTxt?'\nFor: '+f.retTxt:'')):'Complete. Ready to invoice.'),sec('HICCUPS',f.hic),sec('EXTRAS',f.ext),...qa,
+ return [...(f.cb==='yes'?['CALLBACK'+(f.cbWhy?' ('+f.cbWhy+')':'')]:[]),'JOB NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE',f.work),sec('JOB STATUS',f.ret==='yes'?('Not complete. Return visit'+(f.when?' · '+f.when+(f.when==='Waiting on something'&&f.wait?': '+f.wait:''):'')+(f.left?'\nTime left: about '+f.left:'')+(f.retTxt?'\nFor: '+f.retTxt:'')):'Complete. Ready to invoice.'),sec('HICCUPS',f.hic),sec('EXTRAS',f.ext),...qa,
   'MATERIAL USED\n'+(f.mat.length?'Qty | Part\n'+f.mat.map(([q,p])=>(q||'?')+' | '+(p||'?')).join('\n'):'None')].join('\n\n');}
 const jnWho=()=>me&&me.name?me.name:(role[0].toUpperCase()+role.slice(1));
 function jnPrev(){$('#jnPrevT').textContent=jnMessage(jnFields(),jnWho());}
@@ -2342,8 +2376,8 @@ async function jnShrink(file){const max=1600;let bmp;try{bmp=await createImageBi
  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.8));}
 function jnKindDraw(){const k=$('#jnKind');if(jnReq||!jnJob){k.classList.add('hide');return;}const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);jnBig=!!(j&&j.big);
  k.classList.remove('hide');k.classList.toggle('isbig',jnBig);k.innerHTML=`<span>${jnBig?'Big job: daily report':'Job note'}</span>${role==='management'?`<button type="button" class="mbtn" id="jnBigX">${jnBig?'Make it a job note':'Make it a big job'}</button>`:''}`;}
-function jnMode(){jnKindDraw();const on=!!jnReq;const big=!on&&jnBig;$('#jnForm').classList.toggle('bigjob',big);$('#jnHicL').textContent=big?'Delays, problems or inspections':'Hiccups';$('#jnExt').placeholder=big?'Change orders or work not in the contract':'Not on the quote: time, material, 1 or 2 guys';$('#jnForm').classList.toggle('rq',on);$('#jnDoneL').textContent=on?'Notes':big?'What got done today':'Work done';$('#jnDone').placeholder=on?'What they want, what you found, measurements, panel and wire, anything for the quote':'What you did, room by room';$('#jnSend').textContent=on?'Send to the request':big?'Send daily report':'Send to Jobber';$('#jnIntro').textContent=on?'Estimate visit.':big?'Big job: send one of these every day you\'re on it. It goes into the job\'s notes in Jobber as that day\'s log. Material gets tracked from the parts-house tickets, so no material list here.':'Short job: send one every day you\'re on it, with the material you used. It goes into the job\'s notes in Jobber, photos and all. Your time still goes in Jobber.';jnPrev();}
-function jnReset(){jnJob='';jnRet='no';jnWhen='';jnLeft='';jnPct='';jnHold='no';jnSafe='no';['jnCrew','jnNext','jnQ','jnSafeTxt'].forEach(k=>$('#'+k).value='');$('#jnSafeTxt').classList.add('hide');$('#jnHoldBox').classList.add('hide');for(const g of ['#jnPct','#jnHold','#jnSafe'])for(const x of $(g).children)x.setAttribute('aria-pressed',g==='#jnPct'?'false':String(x.dataset.v==='no'));$('#jnLeftTxt').value='';for(const x of $('#jnLeft').children)x.setAttribute('aria-pressed','false');$('#jnWait').value='';$('#jnWait').classList.add('hide');for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed','false');jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetBox').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnPrev();}
+function jnMode(){jnKindDraw();const on=!!jnReq;const big=!on&&jnBig;$('#jnForm').classList.toggle('bigjob',big);$('#jnHicL').textContent=big?'Delays, problems or inspections':'Hiccups';$('#jnExt').placeholder=(big?'Change orders or work not in the contract':'Not on the quote: time, material, 1 or 2 guys')+'. Type no if none.';$('#jnForm').classList.toggle('rq',on);$('#jnDoneL').textContent=on?'Notes':big?'What got done today':'Work done';$('#jnDone').placeholder=on?'What they want, what you found, measurements, panel and wire, anything for the quote':'What you did, room by room';$('#jnSend').textContent=on?'Send to the request':big?'Send daily report':'Send to Jobber';$('#jnIntro').textContent=on?'Estimate visit.':big?'Big job: send one of these every day you\'re on it. It goes into the job\'s notes in Jobber as that day\'s log. Material gets tracked from the parts-house tickets, so no material list here.':'Short job: send one every day you\'re on it, with the material you used. It goes into the job\'s notes in Jobber, photos and all. Your time still goes in Jobber.';jnPrev();}
+function jnReset(){jnJob='';jnCb='no';jnCbWhy='';$('#jnCbBox').classList.add('hide');for(const x of $('#jnCb').children)x.setAttribute('aria-pressed',String(x.dataset.v==='no'));for(const x of $('#jnCbWhy').children)x.setAttribute('aria-pressed','false');jnRet='no';jnWhen='';jnLeft='';jnPct='';jnHold='no';jnSafe='no';['jnCrew','jnNext','jnQ','jnSafeTxt'].forEach(k=>$('#'+k).value='');$('#jnSafeTxt').classList.add('hide');$('#jnHoldBox').classList.add('hide');for(const g of ['#jnPct','#jnHold','#jnSafe'])for(const x of $(g).children)x.setAttribute('aria-pressed',g==='#jnPct'?'false':String(x.dataset.v==='no'));$('#jnLeftTxt').value='';for(const x of $('#jnLeft').children)x.setAttribute('aria-pressed','false');$('#jnWait').value='';$('#jnWait').classList.add('hide');for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed','false');jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetBox').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnPrev();}
 async function jnSendOne(it){const uid=me.id,paths=[];
  for(let i=0;i<it.photos.length;i++){const path=uid+'/'+it.client_ref+'/'+(i+1)+'.jpg';const {error}=await sb.storage.from('job-photos').upload(path,it.photos[i],{contentType:'image/jpeg',upsert:true});if(error)throw error;paths.push(path);}
  const {error:e1}=await sb.from('job_notes').upsert({client_ref:it.client_ref,created_by:uid,author:it.author,job_number:it.job_number,job_title:it.job_title,fields:it.fields,message:it.message,photos:paths},{onConflict:'client_ref',ignoreDuplicates:true});if(e1)throw e1;
@@ -2364,8 +2398,9 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
  $('#jnJobAdd').addEventListener('input',e=>{const v=e.target.value;if([...$('#jnJobDL').options].some(o=>o.value===v))jnPickJob(e.target,v);});
  $('#jnRet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnRet=b.dataset.v;for(const x of $('#jnRet').children)x.setAttribute('aria-pressed',x===b);$('#jnRetBox').classList.toggle('hide',jnRet!=='yes');jnPrev();});
  $('#jnPct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnPct=jnPct===b.dataset.v?'':b.dataset.v;for(const x of $('#jnPct').children)x.setAttribute('aria-pressed',x.dataset.v===jnPct);jnPrev();});
+ seg('#jnCb',v=>{jnCb=v;$('#jnCbBox').classList.toggle('hide',v!=='yes');jnPrev();});seg('#jnCbWhy',v=>{jnCbWhy=v;jnPrev();});
  seg('#jnHold',v=>{jnHold=v;jnPrev();});seg('#jnSafe',v=>{jnSafe=v;$('#jnSafeTxt').classList.toggle('hide',v!=='yes');});
- $('#jnQ').addEventListener('input',()=>{$('#jnHoldBox').classList.toggle('hide',!$('#jnQ').value.trim());jnPrev();});
+ $('#jnQ').addEventListener('input',()=>{const qv=$('#jnQ').value.trim();$('#jnHoldBox').classList.toggle('hide',!qv||NOWORD.test(qv));jnPrev();});
  ['jnCrew','jnNext'].forEach(k=>$('#'+k).addEventListener('input',jnPrev));
  $('#jnKind').addEventListener('click',async e=>{if(!e.target.closest('#jnBigX'))return;const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);if(!j)return;const nb=!j.big;
   if(LIVE&&sb&&me&&!DEMO){const {error}=await sb.rpc('set_job_big',{p_job:j.job_number,p_big:nb});if(error){alert('Didn\'t save: '+error.message);return;}}
@@ -2383,8 +2418,14 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
   if(!jnJob){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick the job first.';return;}
   if(!f.work){$('#jnMsg').className='fine',$('#jnMsg').textContent='Add the work you did first.';return;}
   if(f.kind==='daily'&&!f.pct){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick about how far along the job is.';return;}
+  if(f.cb==='yes'&&!f.cbWhy){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick what caused the callback.';return;}
   if(f.safe==='yes'&&!f.safeTxt){$('#jnMsg').className='fine',$('#jnMsg').textContent='Say what happened (injury or near miss).';return;}
   if(f.kind!=='daily'&&f.ret==='yes'&&!f.left){$('#jnMsg').className='fine',$('#jnMsg').textContent='Add about how much time is left.';return;}
+  {const need=[['jnDone',null],['jnCrew','who was on the job'],['jnNext','the plan for tomorrow'],['jnRetTxt','what for and what to bring'],['jnWait','what you\'re waiting on'],['jnHic',null],['jnExt',null]];
+   for(const [id,nm] of need){const el=$('#'+id);if(el.offsetParent===null||el.value.trim())continue;const lb=nm||(document.querySelector('label[for='+id+']')||{}).textContent||'this';$('#jnMsg').className='fine';$('#jnMsg').textContent='Fill in '+lb.toLowerCase()+'. Type no if there\'s nothing.';el.focus();el.scrollIntoView({block:'center'});return;}
+   if(!jnReq&&!jnBig&&!jnMatRaw().length){$('#jnMsg').className='fine';$('#jnMsg').textContent='Add the material you used, or type none in the first Part box.';const pp=document.querySelector('#jnRows .jnPart');if(pp){pp.focus();pp.scrollIntoView({block:'center'});}return;}
+   {const el=$('#jnQ');if(!el.value.trim()){$('#jnMsg').className='fine';$('#jnMsg').textContent='Fill in anything you need answered. Type no if there\'s nothing.';el.focus();el.scrollIntoView({block:'center'});return;}}
+   if(!jnReq&&!jnBig&&jnRet==='yes'&&!jnWhen){$('#jnMsg').className='fine';$('#jnMsg').textContent='Pick when you\'re coming back.';return;}}
   if(!LIVE||!sb||!me){$('#jnMsg').className='fine',$('#jnMsg').textContent='Preview only. Notes send to Jobber in the live app.';return;}
   if(DEMO){$('#jnMsg').className='fine',$('#jnMsg').textContent='This is a demo login, so notes don\'t go into Jobber.';return;}
   const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);const now=new Date();
@@ -2484,6 +2525,11 @@ function sentLock(btn,label){const t=btn.textContent;btn.disabled=true;btn.textC
 const NEWS=[
  {d:'2026-12-26',t:'t-off2',h:'Intake calls, Rev 7',x:'Phone prices now match the app (tax built in), plus a short call script with answers for the usual what-ifs. Example: GFCI swap is $104 plus the $99 service call, $203.'},
  {d:'2026-12-26',t:'t-daily',h:'Mark up photos',x:'In your job note, tap a photo to draw on it, add arrows, boxes, circles or text. Pinch to zoom in. The marked-up photo is what goes to Jobber.'},
+ {d:'2026-12-26',t:'t-crw4',h:'Material pickups and receipts',x:'Every ticket gets the 4-digit job #, receipts go in weekly, and leftovers go back to the supplier or the shop.'},
+ {d:'2026-12-26',t:'t-crw12',h:'Cold weather work and PPE',x:'Dressing for a Wyoming winter, frostbite and hypothermia signs, PVC and batteries in the cold, and the PPE each task needs.'},
+ {d:'2026-12-26',t:'t-crw11',h:'Callbacks and warranty work',x:'Going back to fix our own work: read the old notes first, find the cause, fix it, and tap Yes, callback on your job note.'},
+ {d:'2026-12-26',t:'t-crw8',h:'Extra work found on site',x:'Found something extra? Stop, show the customer, price it in Flat rate, get a yes. RJ or Dallen prices change orders on quoted jobs.'},
+ {d:'2026-12-26',t:'t-crw5',h:'In the customer\'s home',x:'How we act in every customer\'s home: booties, parking, breakers, pricing from the app, and clean-up before you leave.'},
  {d:'2026-12-26',t:'t-crw3',h:'Job notes SOP',x:'How to send your job note from the app, what goes in it, and how jobs get closed out. Don\'t mark visits complete in Jobber; answer Is the job done? in your note.'},
  {d:'2026-12-24',t:'t-daily',h:'Job note',x:'Daily report tab, Job note: write your job note in the app: work done, return visit, hiccups, extras, material (qty and part) and photos. One tap sends it into that job\'s notes in Jobber.'},
  {d:'2026-12-24',t:'t-crw2',h:'Apprentice cheat sheet',x:'Wire sizes, colors, hookups, Summit heights, tools to carry, part names, conduit straps, torque and panels, all on one page.'},
@@ -2967,7 +3013,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261227171212';let lastVer=0;
+const BUILD='20261227182455';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
