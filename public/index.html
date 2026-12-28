@@ -359,7 +359,7 @@ th{font-size:13px;color:var(--mute)}
 </section>
 <section class="tab" id="t-jobs" data-roles="field office estimator management">
   <h1>Job numbers</h1>
-  <p class="sub" style="color:inherit">Every open job in Jobber, newest first. Finished jobs drop off once they're archived. Search by job #, client, address or what the job is.</p>
+  <p class="sub" style="color:inherit">Every open job in Jobber. Jobs scheduled today come first, then the rest newest first, then Summit's own (shop hours, safety meeting) at the bottom. Search by job #, client, address or what the job is.</p>
   <input id="jobQ" type="search" placeholder="Search job #, client, address…" autocomplete="off" style="width:100%;font:inherit;font-size:17px;padding:12px 14px;border:3px solid var(--rule);border-radius:10px;margin:0 0 6px;background:var(--bg);color:var(--ink)">
   <p id="jobMeta" style="margin:0 0 12px;font-size:14px;font-weight:600"></p>
   <div id="jobList"></div>
@@ -1163,7 +1163,7 @@ ol.steps li{margin:6px 0}
   <p class="sub">What the City of Gillette and the state enforce here, pulled from the city code (Chapter 5, revised June 2026), the City utility's line extension policy and the state electrical site. Call to confirm anything that matters on a job.</p>
   <div class="alert" style="margin:0 0 18px"><h3>Inside city limits: 2026 NEC</h3>Gillette adopted the 2026 NEC (Gillette City Code 5-I-6). Outside city limits, the state enforces the 2023 NEC. The Code, Residential and Calculator tabs were written from 2023 numbering, so check section numbers against the 2026 book on city jobs.</div>
 
-  <div class="rs" data-roles="office estimator management"><h2>Who to call</h2>
+  <div class="rs" data-roles="field office estimator management"><h2>Who to call</h2>
     <div class="scroll"><table class="txt stack"><thead><tr><th>Who</th><th>Number</th><th>For</th></tr></thead><tbody>
       <tr><td data-l="Who"><b>Building Inspection</b><br>City Hall, 201 E 5th St, 2nd floor</td><td data-l="Number" style="white-space:nowrap">(307) 686-5260</td><td data-l="For">Permits, inspections, licenses. Mon–Fri, 8–5.</td></tr>
       <tr><td data-l="Who"><b>Electrical Engineering / Services</b><br>611 N Exchange Ave</td><td data-l="Number" style="white-space:nowrap">(307) 686-5277</td><td data-l="For">New or changed services, temp power, line extensions.</td></tr>
@@ -1184,7 +1184,7 @@ ol.steps li{margin:6px 0}
     </ul>
   </div>
 
-  <div class="rs" data-roles="office estimator management"><h2>Residential inspections</h2>
+  <div class="rs" data-roles="field office estimator management"><h2>Residential inspections</h2>
     <ul>
       <li><b>Temporary electric:</b> once the temp meter post is set with an approved ground.</li>
       <li><b>Rough electric:</b> once all wiring and boxes are in, before insulation. It has to pass before the rough framing and insulation inspections.</li>
@@ -1234,7 +1234,7 @@ ol.steps li{margin:6px 0}
     </ul>
   </div>
 
-  <div class="rs" data-roles="office estimator management"><h2>Licensing in the city</h2>
+  <div class="rs" data-roles="field office estimator management"><h2>Licensing in the city</h2>
     <ul>
       <li>Electrical work in city limits can be done only by the owner or a city-licensed electrical contractor.</li>
       <li>A contractor needs a master electrician on staff, plus one master or journeyman on site for every two apprentices. Keep copies of state cards on file with the city.</li>
@@ -2847,6 +2847,8 @@ const SAMPLEJOBS=[{job_number:4376,title:'BestMed v2',client:'Norton Constructio
 function jobDate(j){const d=j.start_at||j.created_at;return d?new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Denver'}):'';}
 function jobRender(){const q=($('#jobQ').value||'').trim().toLowerCase();const words=q.split(/\s+/).filter(Boolean);
   let rows=JOBS;if(words.length)rows=rows.filter(j=>{const h=(j.job_number+' '+(j.title||'')+' '+(j.client||'')+' '+(j.address||'')+' '+(j.status||'').replace(/_/g,' ')).toLowerCase();return words.every(w=>h.includes(w));});
+  const rank=j=>/^summit electrical/i.test(j.client||'')?2:j.status==='today'?0:1;
+  rows=rows.map((j,i)=>[j,i]).sort((x,y)=>rank(x[0])-rank(y[0])||x[1]-y[1]).map(x=>x[0]);
   const show=rows.slice(0,words.length?200:jobShown);
   $('#jobList').innerHTML=show.length?show.map(j=>'<div class="job"><div class="no" title="Tap to copy">#'+j.job_number+'</div><div><div class="tt">'+esc(j.title||'(no title)')+(j.status?'<span class="st '+esc(j.status)+'">'+esc(j.status.replace(/_/g,' '))+'</span>':'')+'</div><div class="cl">'+esc(j.client||'')+'</div>'+(j.address?'<div class="ad">'+esc(j.address)+'</div>':'')+'<div class="ad">'+jobDate(j)+(j.jobber_url&&role!=='field'?' · <a href="'+esc(j.jobber_url)+'" target="_blank" rel="noopener">Open in Jobber</a>':'')+'</div></div></div>').join('')+(!words.length&&rows.length>jobShown?'<button id="jobMore" type="button">Show more</button>':''):'<div class="empty">'+(words.length?'No job matches that.':'No jobs yet.')+'</div>';
   const m=$('#jobMore');if(m)m.onclick=()=>{jobShown+=60;jobRender();};
@@ -3110,7 +3112,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261227190221';let lastVer=0;
+const BUILD='20261228175836';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
