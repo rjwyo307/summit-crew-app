@@ -2634,6 +2634,7 @@ function bigMsg(el,kind,head,sub){el.className=kind==='ok'?'bigOk':kind==='wait'
 function sentLock(btn,label){const t=btn.textContent;btn.disabled=true;btn.textContent='✓ Sent';setTimeout(()=>{btn.disabled=false;btn.textContent=label||t;},4000);}
 
 const NEWS=[
+ {d:'2026-12-30',t:'t-off2',h:'Deposits',x:'Residential quoted jobs need the 50% deposit paid before they go on the schedule. Pick the option on a multi-option quote first, then the deposit shows.'},
  {d:'2026-12-30',t:'t-daily',h:'Just photos',x:'Job not done yet? Report tab, tap Just photos to send pictures to Jobber and CompanyCam now. Still send your full job note before you leave.'},
  {d:'2026-12-29',t:'t-off4',h:'Office routine: one page',x:'Close-out, confirmations by 3:30 with the $99 rules, residential happy calls and weekly receipts into QuickBooks are now all in OFF-04.'},
  {d:'2026-12-29',t:'t-off18',h:'Complaints, callbacks and bad reviews',x:'Complaints go to RJ the same day. Callbacks go on the original job, titled CALLBACK, at the first opening.'},
@@ -3135,7 +3136,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261230153303';let lastVer=0;
+const BUILD='20261230163451';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
