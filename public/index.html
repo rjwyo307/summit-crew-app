@@ -272,10 +272,12 @@ th{font-size:13px;color:var(--mute)}
   <p class="sub" id="jnIntro" style="color:inherit">Fill one out before you leave each job. It goes straight into that job's notes in Jobber, photos and all. Your time still goes in Jobber.</p>
   <div id="jnState"></div>
   <form id="jnForm" autocomplete="off">
+    <div class="seg pk" id="jnWhat" data-job style="margin-bottom:4px"><button type="button" data-v="note" aria-pressed="true">Full job note</button><button type="button" data-v="pho" aria-pressed="false">📷 Just photos</button></div>
+    <p class="fine pk phoOnly" data-job style="margin:6px 0 0">Job not done yet? Send photos now (making up a panel, rough-in, before you cover it up). They go into the job's notes in Jobber and CompanyCam. Still send your full job note before you leave.</p>
     <div id="jnReqChip" class="jnReqChip"></div>
-    <label class="lbl" data-job>Job</label>
-    <div class="drJobs" id="jnJobs" data-job></div>
-    <input class="in" data-job id="jnJobAdd" type="search" placeholder="Find a job # or customer" list="jnJobDL"><datalist id="jnJobDL"></datalist>
+    <label class="lbl pk" data-job>Job</label>
+    <div class="drJobs pk" id="jnJobs" data-job></div>
+    <input class="in pk" data-job id="jnJobAdd" type="search" placeholder="Find a job # or customer" list="jnJobDL"><datalist id="jnJobDL"></datalist>
     <div id="jnKind" class="jnKind hide"></div>
     <span class="lbl nb" data-job>Is this a callback?</span><div class="seg nb" data-job id="jnCb"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes, callback</button></div>
     <div id="jnCbBox" class="hide nb" data-job><span class="lbl">What caused it?</span><div class="seg" id="jnCbWhy" style="flex-wrap:wrap"><button type="button" data-v="our work" aria-pressed="false">Our work</button><button type="button" data-v="failed part" aria-pressed="false">Failed part</button><button type="button" data-v="new problem" aria-pressed="false">New problem</button></div><p class="fine" style="margin:6px 0 0">Don't charge or promise anything. RJ decides warranty or billable (CRW-11).</p></div>
@@ -299,21 +301,22 @@ th{font-size:13px;color:var(--mute)}
     <div id="jnHoldBox" class="hide"><span class="lbl">Is it holding you up?</span><div class="seg" id="jnHold"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes, I'm stuck</button></div></div>
     <span class="lbl">Injury or near miss today?</span><div class="seg" id="jnSafe"><button type="button" data-v="no" aria-pressed="true">No</button><button type="button" data-v="yes" aria-pressed="false">Yes</button></div>
     <textarea class="in hide" id="jnSafeTxt" rows="2" placeholder="What happened? Also tell your manager right away (CRW-09)."></textarea>
-    <span class="lbl">Photos</span>
-    <div class="jnPh" id="jnPh"></div>
-    <div class="jnPhBtns"><button type="button" class="jnAdd" id="jnCamBtn">📷 Take photos</button><label class="jnAdd jnPick">From camera roll<input type="file" id="jnFile" accept="image/*" multiple hidden></label></div>
-    <div id="jnCam" class="jnCam hide" role="dialog" aria-label="Camera"><video id="jnVid" playsinline muted autoplay></video><div class="jnFlash" id="jnFlash"></div>
+    <span class="lbl pk">Photos</span>
+    <div class="jnPh pk" id="jnPh"></div>
+    <div class="jnPhBtns pk"><button type="button" class="jnAdd" id="jnCamBtn">📷 Take photos</button><label class="jnAdd jnPick">From camera roll<input type="file" id="jnFile" accept="image/*" multiple hidden></label></div>
+    <label class="lbl pk phoOnly" for="jnCap">What is it? (optional)</label><input class="in pk phoOnly" id="jnCap" placeholder="e.g. Panel made up, before cover" style="width:100%">
+    <div id="jnCam" class="jnCam hide pk" role="dialog" aria-label="Camera"><video id="jnVid" playsinline muted autoplay></video><div class="jnFlash" id="jnFlash"></div>
       <div class="jnCamBar"><button type="button" class="jnCamX" id="jnCamX">Cancel</button><button type="button" class="jnShut" id="jnShut" aria-label="Take photo"></button><button type="button" class="jnCamDone" id="jnCamDone">Use 0</button></div>
       <div class="jnCamStrip" id="jnCamStrip"></div><div class="jnLens" id="jnLens"></div></div>
-    <div id="jnEd" class="jnEd hide" role="dialog" aria-label="Mark up photo">
+    <div id="jnEd" class="jnEd hide pk" role="dialog" aria-label="Mark up photo">
       <div class="jnEdTop"><button type="button" id="jnEdX">Cancel</button><button type="button" id="jnEdU">↶ Undo</button><button type="button" id="jnEdFit">Fit</button><button type="button" id="jnEdOk" class="ok">Done</button></div>
       <div class="jnEdWrap"><canvas id="jnEdC"></canvas></div>
       <div class="jnEdTools"><div class="seg" id="jnEdT"><button type="button" data-t="pen" aria-pressed="true">✎ Draw</button><button type="button" data-t="arrow" aria-pressed="false">➜ Arrow</button><button type="button" data-t="box" aria-pressed="false">▭ Box</button><button type="button" data-t="circle" aria-pressed="false">◯ Circle</button><button type="button" data-t="text" aria-pressed="false">T Text</button></div>
         <div class="jnEdCol" id="jnEdCol"><button type="button" data-c="#ff2a2a" aria-pressed="true" style="background:#ff2a2a" aria-label="Red"></button><button type="button" data-c="#ffd400" aria-pressed="false" style="background:#ffd400" aria-label="Yellow"></button><button type="button" data-c="#ffffff" aria-pressed="false" style="background:#fff" aria-label="White"></button><button type="button" data-c="#111111" aria-pressed="false" style="background:#111" aria-label="Black"></button><button type="button" data-c="#2f8cff" aria-pressed="false" style="background:#2f8cff" aria-label="Blue"></button></div></div>
     </div>
     <details class="jnPrev"><summary>See the note as it goes into Jobber</summary><pre id="jnPrevT"></pre></details>
-    <p class="fine" id="jnMsg" role="status"></p>
-    <button type="submit" class="drSend" id="jnSend">Send to Jobber</button>
+    <p class="fine pk" id="jnMsg" role="status"></p>
+    <button type="submit" class="drSend pk" id="jnSend">Send to Jobber</button>
   </form>
   <h2 style="margin-top:30px">Your job notes</h2>
   <div id="jnMine"><p class="fine">None yet today.</p></div>
@@ -1615,7 +1618,7 @@ textarea.frIn{min-height:0;resize:vertical}
 .frSec{min-height:56px;border:3px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:700 16px Barlow,sans-serif;cursor:pointer}
 #frNew{grid-column:1/-1}
 #frMsg{min-height:1.5em;font-weight:700;margin:10px 0 0}#frMsg.bad{color:#c0392b}
-#jnForm.rq [data-job]{display:none!important}#jnForm:not(.rq) #jnReqChip{display:none}
+#jnForm.rq [data-job]{display:none!important}#jnForm.pho>:not(.pk){display:none!important}#jnForm:not(.pho) .phoOnly{display:none!important}#jnWhat button{flex:1;min-height:46px}#jnForm:not(.rq) #jnReqChip{display:none}
 .jnReqChip{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:2px solid var(--blue);border-radius:10px;margin:0 0 6px;font-weight:600}.jnReqChip button{min-height:48px}
 .rqTop{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px;flex-wrap:wrap}.rqTop .mbtn{min-height:48px}
 .rqC{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--panel)}
@@ -2374,7 +2377,7 @@ const drNoteHtml=n=>{const f=n.fields||n;const mat=(f.mat||[]).map(([q,p])=>esc(
 async function drLoadNotes(){if(!$('#drNotes'))return;const t0=new Date();t0.setHours(0,0,0,0);
  let local=[];try{local=(await jnAll()).filter(x=>new Date(x.created_at)>=t0);}catch(e){}
  let srv=[];if(LIVE&&sb&&me&&!DEMO&&navigator.onLine){const {data}=await sb.from('job_notes').select('client_ref,job_number,job_title,fields,created_at').eq('created_by',me.id).not('job_number','is',null).gte('created_at',t0.toISOString()).order('created_at');srv=data||[];}
- drNotesCache=[...srv,...local.filter(x=>!srv.some(r=>r.client_ref===x.client_ref))];
+ drNotesCache=[...srv,...local.filter(x=>!srv.some(r=>r.client_ref===x.client_ref))].filter(x=>(x.fields||{}).kind!=='photos');
  $('#drNotes').innerHTML=drNotesCache.length?drNotesCache.map(drNoteHtml).join('')+'<p class="fine">These come in with your report. To fix one, send a new job note.</p>':`<p class="fine">No job notes today. Did you send one from each job? <button type="button" class="jnAdd" onclick="dPick('note')">Write a job note</button></p>`;}
 async function drLoadReview(){const d=$('#drDate').value||drToday();$('#drRoster').innerHTML='';$('#drList').innerHTML='<p class="fine">Loading…</p>';
  if(!LIVE||!sb){$('#drList').innerHTML='<p class="fine">Reports show here in the live app.</p>';return;}
@@ -2401,7 +2404,7 @@ function dPick(v){const n=jnOn(),e=role==='office'&&drOn();if(!n)v='eod';if(!e)v
 
 /* Saved on the phone first (IndexedDB, photos too), then: photos → job-photos bucket, row → job_notes, job-note function → Jobber note.
    Every step can be repeated safely, so a dropped signal just means it finishes later. Material stays last in the note so the office can mark it up. */
-let jnJob='',jnCb='no',jnCbWhy='',jnRet='no',jnWhen='',jnLeft='',jnPct='',jnHold='no',jnSafe='no',jnBig=false,jnPhotos=[],jnReq=null;const JN_DB='crew-jn';
+let jnJob='',jnCb='no',jnCbWhy='',jnRet='no',jnWhen='',jnLeft='',jnPct='',jnHold='no',jnSafe='no',jnBig=false,jnPhotos=[],jnReq=null,jnPho=false;const JN_DB='crew-jn';
 const jnIdb=()=>new Promise((ok,no)=>{const r=indexedDB.open(JN_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'client_ref'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 async function jnQ(mode,fn){const db=await jnIdb();return new Promise((ok,no)=>{const t=db.transaction('q',mode),st=t.objectStore('q');let out;const r=fn(st);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);});}
 const jnAll=()=>jnQ('readonly',st=>st.getAll()).catch(()=>[]),jnPut=v=>jnQ('readwrite',st=>st.put(v)),jnDel=k=>jnQ('readwrite',st=>st.delete(k));
@@ -2412,10 +2415,11 @@ function jnRow(q='',p=''){const first=!document.querySelector('#jnRows .jnR');co
 const NOWORD=/^(no|none|nope|nothing|n\/?a|no material|nothing needed|all good)[.!]?$/i;
 function jnMatRaw(){return [...document.querySelectorAll('#jnRows .jnR')].map(r=>[r.querySelector('.jnQty').value.trim(),r.querySelector('.jnPart').value.trim()]).filter(([q,p])=>q||p);}
 function jnMat(){return jnMatRaw().filter(([q,p])=>!(NOWORD.test(p)&&!q));}
-function jnFields(){const cbOn=!jnReq&&!jnBig&&jnCb==='yes';return {v:2,kind:jnReq?'estimate':jnBig?'daily':'job',cb:cbOn?'yes':'no',cbWhy:cbOn?jnCbWhy:'',crew:$('#jnCrew').value.trim(),pct:jnPct,next:$('#jnNext').value.trim(),q:NOWORD.test($('#jnQ').value.trim())?'':$('#jnQ').value.trim(),hold:$('#jnQ').value.trim()&&!NOWORD.test($('#jnQ').value.trim())?jnHold:'no',safe:jnSafe,safeTxt:jnSafe==='yes'?$('#jnSafeTxt').value.trim():'',work:$('#jnDone').value.trim(),ret:jnRet,when:jnWhen,wait:$('#jnWait').value.trim(),retTxt:$('#jnRetTxt').value.trim(),left:[jnLeft,$('#jnLeftTxt').value.trim()].filter(Boolean).join(', '),hic:$('#jnHic').value.trim(),ext:$('#jnExt').value.trim(),mat:jnMat()};}
+function jnFields(){if(jnPho&&!jnReq)return {v:2,kind:'photos',work:$('#jnCap').value.trim()};const cbOn=!jnReq&&!jnBig&&jnCb==='yes';return {v:2,kind:jnReq?'estimate':jnBig?'daily':'job',cb:cbOn?'yes':'no',cbWhy:cbOn?jnCbWhy:'',crew:$('#jnCrew').value.trim(),pct:jnPct,next:$('#jnNext').value.trim(),q:NOWORD.test($('#jnQ').value.trim())?'':$('#jnQ').value.trim(),hold:$('#jnQ').value.trim()&&!NOWORD.test($('#jnQ').value.trim())?jnHold:'no',safe:jnSafe,safeTxt:jnSafe==='yes'?$('#jnSafeTxt').value.trim():'',work:$('#jnDone').value.trim(),ret:jnRet,when:jnWhen,wait:$('#jnWait').value.trim(),retTxt:$('#jnRetTxt').value.trim(),left:[jnLeft,$('#jnLeftTxt').value.trim()].filter(Boolean).join(', '),hic:$('#jnHic').value.trim(),ext:$('#jnExt').value.trim(),mat:jnMat()};}
 function jnMessage(f,who,when){const d=when||new Date();const day=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
  const sec=(h,v)=>h+'\n'+(v||'None');
  const qa=f.q?[sec('NEEDS AN ANSWER'+(f.hold==='yes'?' (holding us up)':''),f.q)]:[];
+ if(f.kind==='photos')return ['PHOTOS · '+day+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+(who||'Crew')+' · sent from the crew app',...(f.work?[f.work]:[]),'Job not done yet. Full job note to follow.'].join('\n\n');
  if(jnReq)return ['ESTIMATE NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('NOTES',f.work),...qa].join('\n\n');
  if(f.kind==='daily')return ['DAILY REPORT · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE TODAY',f.work),sec('CREW',f.crew),sec('PROGRESS',f.pct?'About '+f.pct+(f.pct==='Done'?'':' complete'):''),sec('PLAN FOR TOMORROW',f.next),sec('DELAYS, PROBLEMS, INSPECTIONS',f.hic),sec('EXTRAS / CHANGE ORDERS',f.ext),...qa].join('\n\n');
  return [...(f.cb==='yes'?['CALLBACK'+(f.cbWhy?' ('+f.cbWhy+')':'')]:[]),'JOB NOTE · '+day+' · '+(who||'Crew')+' · sent from the crew app',sec('WORK DONE',f.work),sec('JOB STATUS',f.ret==='yes'?('Not complete. Return visit'+(f.when?' · '+f.when+(f.when==='Waiting on something'&&f.wait?': '+f.wait:''):'')+(f.left?'\nTime left: about '+f.left:'')+(f.retTxt?'\nFor: '+f.retTxt:'')):'Complete. Ready to invoice.'),sec('HICCUPS',f.hic),sec('EXTRAS',f.ext),...qa,
@@ -2428,9 +2432,9 @@ async function jnShrink(file){const max=1600;let bmp;try{bmp=await createImageBi
  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.8));}
 function jnKindDraw(){const k=$('#jnKind');if(jnReq||!jnJob){k.classList.add('hide');return;}const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);jnBig=!!(j&&j.big);
  k.classList.remove('hide');k.classList.toggle('isbig',jnBig);k.innerHTML=`<span>${jnBig?'Big job: daily report':'Job note'}</span>${role==='management'?`<button type="button" class="mbtn" id="jnBigX">${jnBig?'Make it a job note':'Make it a big job'}</button>`:''}`;}
-function jnMode(){jnKindDraw();const on=!!jnReq;const big=!on&&jnBig;$('#jnForm').classList.toggle('bigjob',big);$('#jnHicL').textContent=big?'Delays, problems or inspections':'Hiccups';$('#jnExt').placeholder=(big?'Change orders or work not in the contract':'Not on the quote: time, material, 1 or 2 guys')+'. Type no if none.';$('#jnForm').classList.toggle('rq',on);$('#jnDoneL').textContent=on?'Notes':big?'What got done today':'Work done';$('#jnDone').placeholder=on?'What they want, what you found, measurements, panel and wire, anything for the quote':'What you did, room by room';$('#jnSend').textContent=on?'Send to the request':big?'Send daily report':'Send to Jobber';$('#jnIntro').textContent=on?'Estimate visit: your notes and photos go on the request in Jobber and into CompanyCam for that address.':big?'Big job: send one of these every day you\'re on it. It goes into the job\'s notes in Jobber as that day\'s log. Material gets tracked from the parts-house tickets, so no material list here.':'Short job: send one every day you\'re on it, with the material you used. It goes into the job\'s notes in Jobber, photos and all. Your time still goes in Jobber.';
- $('#jnReqChip').innerHTML=on?`<span>Estimate · ${esc(jnReq.client||'')}<br><small>${esc([jnReq.title,jnReq.address].filter(Boolean).join(' · '))}</small></span><button type="button" class="mbtn" id="jnReqX">Back to job note</button>`:'';jnPrev();}
-function jnReset(){jnJob='';jnReq=null;jnCb='no';jnCbWhy='';$('#jnCbBox').classList.add('hide');for(const x of $('#jnCb').children)x.setAttribute('aria-pressed',String(x.dataset.v==='no'));for(const x of $('#jnCbWhy').children)x.setAttribute('aria-pressed','false');jnRet='no';jnWhen='';jnLeft='';jnPct='';jnHold='no';jnSafe='no';['jnCrew','jnNext','jnQ','jnSafeTxt'].forEach(k=>$('#'+k).value='');$('#jnSafeTxt').classList.add('hide');$('#jnHoldBox').classList.add('hide');for(const g of ['#jnPct','#jnHold','#jnSafe'])for(const x of $(g).children)x.setAttribute('aria-pressed',g==='#jnPct'?'false':String(x.dataset.v==='no'));$('#jnLeftTxt').value='';for(const x of $('#jnLeft').children)x.setAttribute('aria-pressed','false');$('#jnWait').value='';$('#jnWait').classList.add('hide');for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed','false');jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetBox').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnMode();}
+function jnMode(){jnKindDraw();const on=!!jnReq;if(!['field','estimator','management'].includes(role))jnPho=false;$('#jnWhat').classList.toggle('hide',!['field','estimator','management'].includes(role));const ph=jnPho&&!on;$('#jnForm').classList.toggle('pho',ph);for(const x of $('#jnWhat').children)x.setAttribute('aria-pressed',String((x.dataset.v==='pho')===ph));const big=!on&&jnBig;$('#jnForm').classList.toggle('bigjob',big);$('#jnHicL').textContent=big?'Delays, problems or inspections':'Hiccups';$('#jnExt').placeholder=(big?'Change orders or work not in the contract':'Not on the quote: time, material, 1 or 2 guys')+'. Type no if none.';$('#jnForm').classList.toggle('rq',on);$('#jnDoneL').textContent=on?'Notes':big?'What got done today':'Work done';$('#jnDone').placeholder=on?'What they want, what you found, measurements, panel and wire, anything for the quote':'What you did, room by room';$('#jnSend').textContent=on?'Send to the request':big?'Send daily report':'Send to Jobber';$('#jnIntro').textContent=on?'Estimate visit: your notes and photos go on the request in Jobber and into CompanyCam for that address.':big?'Big job: send one of these every day you\'re on it. It goes into the job\'s notes in Jobber as that day\'s log. Material gets tracked from the parts-house tickets, so no material list here.':'Short job: send one every day you\'re on it, with the material you used. It goes into the job\'s notes in Jobber, photos and all. Your time still goes in Jobber.';
+ if(ph)$('#jnSend').textContent='Send photos';$('#jnReqChip').innerHTML=on?`<span>Estimate · ${esc(jnReq.client||'')}<br><small>${esc([jnReq.title,jnReq.address].filter(Boolean).join(' · '))}</small></span><button type="button" class="mbtn" id="jnReqX">Back to job note</button>`:'';jnPrev();}
+function jnReset(){jnJob='';jnReq=null;jnPho=false;$('#jnCap').value='';jnCb='no';jnCbWhy='';$('#jnCbBox').classList.add('hide');for(const x of $('#jnCb').children)x.setAttribute('aria-pressed',String(x.dataset.v==='no'));for(const x of $('#jnCbWhy').children)x.setAttribute('aria-pressed','false');jnRet='no';jnWhen='';jnLeft='';jnPct='';jnHold='no';jnSafe='no';['jnCrew','jnNext','jnQ','jnSafeTxt'].forEach(k=>$('#'+k).value='');$('#jnSafeTxt').classList.add('hide');$('#jnHoldBox').classList.add('hide');for(const g of ['#jnPct','#jnHold','#jnSafe'])for(const x of $(g).children)x.setAttribute('aria-pressed',g==='#jnPct'?'false':String(x.dataset.v==='no'));$('#jnLeftTxt').value='';for(const x of $('#jnLeft').children)x.setAttribute('aria-pressed','false');$('#jnWait').value='';$('#jnWait').classList.add('hide');for(const x of $('#jnWhen').children)x.setAttribute('aria-pressed','false');jnPhotos.forEach(p=>URL.revokeObjectURL(p.url));jnPhotos=[];['jnDone','jnRetTxt','jnHic','jnExt'].forEach(k=>$('#'+k).value='');$('#jnRetBox').classList.add('hide');for(const b of $('#jnRet').children)b.setAttribute('aria-pressed',b.dataset.v==='no');$('#jnRows').innerHTML='';jnRow();jnRow();jnRow();jnDrawPh();jnRenderJobs();jnMode();}
 async function jnSendOne(it){const uid=me.id,paths=[];
  for(let i=0;i<it.photos.length;i++){const path=uid+'/'+it.client_ref+'/'+(i+1)+'.jpg';const {error}=await sb.storage.from('job-photos').upload(path,it.photos[i],{contentType:'image/jpeg',upsert:true});if(error)throw error;paths.push(path);}
  const {error:e1}=await sb.from('job_notes').upsert({client_ref:it.client_ref,created_by:uid,author:it.author,job_number:it.job_number,job_title:it.job_title,request_id:it.request_id||null,request_title:it.request_title||null,fields:it.fields,message:it.message,photos:paths},{onConflict:'client_ref',ignoreDuplicates:true});if(e1)throw e1;
@@ -2451,7 +2455,7 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
  $('#jnJobAdd').addEventListener('input',e=>{const v=e.target.value;if([...$('#jnJobDL').options].some(o=>o.value===v))jnPickJob(e.target,v);});
  $('#jnRet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnRet=b.dataset.v;for(const x of $('#jnRet').children)x.setAttribute('aria-pressed',x===b);$('#jnRetBox').classList.toggle('hide',jnRet!=='yes');jnPrev();});
  $('#jnPct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jnPct=jnPct===b.dataset.v?'':b.dataset.v;for(const x of $('#jnPct').children)x.setAttribute('aria-pressed',x.dataset.v===jnPct);jnPrev();});
- seg('#jnCb',v=>{jnCb=v;$('#jnCbBox').classList.toggle('hide',v!=='yes');jnPrev();});seg('#jnCbWhy',v=>{jnCbWhy=v;jnPrev();});
+ seg('#jnWhat',v=>{jnPho=v==='pho';$('#jnMsg').textContent='';jnMode();});seg('#jnCb',v=>{jnCb=v;$('#jnCbBox').classList.toggle('hide',v!=='yes');jnPrev();});seg('#jnCbWhy',v=>{jnCbWhy=v;jnPrev();});
  seg('#jnHold',v=>{jnHold=v;jnPrev();});seg('#jnSafe',v=>{jnSafe=v;$('#jnSafeTxt').classList.toggle('hide',v!=='yes');});
  $('#jnQ').addEventListener('input',()=>{const qv=$('#jnQ').value.trim();$('#jnHoldBox').classList.toggle('hide',!qv||NOWORD.test(qv));jnPrev();});
  ['jnCrew','jnNext'].forEach(k=>$('#'+k).addEventListener('input',jnPrev));
@@ -2469,6 +2473,8 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
  $('#jnMine').addEventListener('click',async e=>{const b=e.target.closest('button[data-r]');if(!b)return;b.disabled=true;try{const {data,error}=await sb.functions.invoke('job-note',{body:{client_ref:b.dataset.r}});if(error)throw error;}catch(x){}jnLoadMine();});
  $('#jnForm').addEventListener('submit',async e=>{e.preventDefault();const f=jnFields();
   if(!jnJob&&!jnReq){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick the job first.';return;}
+  if(f.kind==='photos'){if(!jnPhotos.length){$('#jnMsg').className='fine',$('#jnMsg').textContent='Take or add at least one photo.';return;}}
+  else{
   if(!f.work){$('#jnMsg').className='fine',$('#jnMsg').textContent=jnReq?'Add your notes first.':'Add the work you did first.';return;}
   if(f.kind==='daily'&&!f.pct){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick about how far along the job is.';return;}
   if(f.cb==='yes'&&!f.cbWhy){$('#jnMsg').className='fine',$('#jnMsg').textContent='Pick what caused the callback.';return;}
@@ -2479,6 +2485,7 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
    if(!jnReq&&!jnBig&&!jnMatRaw().length){$('#jnMsg').className='fine';$('#jnMsg').textContent='Add the material you used, or type none in the first Part box.';const pp=document.querySelector('#jnRows .jnPart');if(pp){pp.focus();pp.scrollIntoView({block:'center'});}return;}
    {const el=$('#jnQ');if(!el.value.trim()){$('#jnMsg').className='fine';$('#jnMsg').textContent='Fill in anything you need answered. Type no if there\'s nothing.';el.focus();el.scrollIntoView({block:'center'});return;}}
    if(!jnReq&&!jnBig&&jnRet==='yes'&&!jnWhen){$('#jnMsg').className='fine';$('#jnMsg').textContent='Pick when you\'re coming back.';return;}}
+  }
   if(!LIVE||!sb||!me){$('#jnMsg').className='fine',$('#jnMsg').textContent='Preview only. Notes send to Jobber in the live app.';return;}
   if(DEMO){$('#jnMsg').className='fine',$('#jnMsg').textContent='This is a demo login, so notes don\'t go into Jobber.';return;}
   const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);const now=new Date();
@@ -2487,7 +2494,7 @@ async function jnLoadMine(){if(!$('#jnMine'))return;const q=await jnAll();let ro
   try{await jnPut(it);}catch(x){$('#jnMsg').className='fine',$('#jnMsg').textContent='Couldn\'t save on this phone: '+(x.message||x);$('#jnSend').disabled=false;return;}
   jnReset();bigMsg($('#jnMsg'),navigator.onLine?'':'wait',navigator.onLine?'Sending to Jobber…':'No signal. Saved on your phone. It sends when you have signal.');
   await jnFlush();const left=(await jnAll()).some(x=>x.client_ref===it.client_ref);
-  if(left)bigMsg($('#jnMsg'),'wait',navigator.onLine?'Saved on your phone. It didn\'t go through yet; it\'ll keep trying.':'No signal. Saved on your phone. It sends when you have signal.');else bigMsg($('#jnMsg'),'ok','Sent',it.fields.kind==='daily'?'Today\'s report is in the job\'s notes in Jobber.':rq?'It\'s on the request in Jobber.':'It\'s in the job\'s notes in Jobber.');
+  if(left)bigMsg($('#jnMsg'),'wait',navigator.onLine?'Saved on your phone. It didn\'t go through yet; it\'ll keep trying.':'No signal. Saved on your phone. It sends when you have signal.');else bigMsg($('#jnMsg'),'ok','Sent',it.fields.kind==='photos'?'Photos are in the job\'s notes in Jobber. Send your full job note before you leave.':it.fields.kind==='daily'?'Today\'s report is in the job\'s notes in Jobber.':rq?'It\'s on the request in Jobber.':'It\'s in the job\'s notes in Jobber.');
   $('#jnSend').disabled=false;if(!left)sentLock($('#jnSend'));});
  $('#jnReqChip').addEventListener('click',e=>{if(e.target.closest('#jnReqX')){jnReq=null;jnMode();}});
  addEventListener('online',jnFlush);jnPrev();}
@@ -2627,6 +2634,7 @@ function bigMsg(el,kind,head,sub){el.className=kind==='ok'?'bigOk':kind==='wait'
 function sentLock(btn,label){const t=btn.textContent;btn.disabled=true;btn.textContent='✓ Sent';setTimeout(()=>{btn.disabled=false;btn.textContent=label||t;},4000);}
 
 const NEWS=[
+ {d:'2026-12-30',t:'t-daily',h:'Just photos',x:'Job not done yet? Report tab, tap Just photos to send pictures to Jobber and CompanyCam now. Still send your full job note before you leave.'},
  {d:'2026-12-29',t:'t-off4',h:'Office routine: one page',x:'Close-out, confirmations by 3:30 with the $99 rules, residential happy calls and weekly receipts into QuickBooks are now all in OFF-04.'},
  {d:'2026-12-29',t:'t-off18',h:'Complaints, callbacks and bad reviews',x:'Complaints go to RJ the same day. Callbacks go on the original job, titled CALLBACK, at the first opening.'},
  {d:'2026-12-29',t:'t-off21',h:'Office Trello board',x:'Ask RJ and add a card, so nothing gets lost. Collections and payment plans have their own list.'},
@@ -3127,7 +3135,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261229174324';let lastVer=0;
+const BUILD='20261230153303';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
