@@ -2342,7 +2342,7 @@ function enter(){
   $('#sopList').innerHTML=subs.filter(([t])=>!CHILD.includes(t)).map(([t,n])=>`<button type="button" data-t="${t}"><b>${n}</b><span>${SOPD[t]||''}</span></button>`).join('');
   const sw=realRole==='management';$('#viewAs').classList.toggle('hide',!sw);$('#who').classList.toggle('hide',sw&&!me);$('#viewAs').value=role;
   $('#who').textContent=sw?(me?me.name.split(' ')[0]:''):(me?me.name.split(' ')[0]+' · ':'')+role[0].toUpperCase()+role.slice(1);
-  loadJobs().then(()=>{try{drRenderJobs();}catch(e){}try{jnRenderJobs();}catch(e){}});jnFlush();jnLoadMine();try{dPick(new Date().getHours()>=15?'eod':'note');}catch(e){}logOpen();loadDaily();loadFR();frInbox();frFlush();if(['field','estimator','management'].includes(role))loadAsks();
+  loadJobs().then(()=>{try{drRenderJobs();}catch(e){}try{jnRenderJobs();}catch(e){}loadToday();});jnFlush();jnLoadMine();try{dPick(new Date().getHours()>=15?'eod':'note');}catch(e){}logOpen();loadDaily();loadFR();frInbox();frFlush();if(['field','estimator','management'].includes(role))loadAsks();
   loadX();if(role==='office'||role==='management')loadSop();if(role==='management'&&!DEMO)loadPeople();
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
   $('#quick').innerHTML=navl.filter(([t])=>t!=='t-home').map(([t,n])=>`<button data-t="${t}">${n}</button>`).join('');
@@ -2408,7 +2408,13 @@ let jnJob='',jnCb='no',jnCbWhy='',jnRet='no',jnWhen='',jnLeft='',jnPct='',jnHold
 const jnIdb=()=>new Promise((ok,no)=>{const r=indexedDB.open(JN_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'client_ref'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 async function jnQ(mode,fn){const db=await jnIdb();return new Promise((ok,no)=>{const t=db.transaction('q',mode),st=t.objectStore('q');let out;const r=fn(st);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error);});}
 const jnAll=()=>jnQ('readonly',st=>st.getAll()).catch(()=>[]),jnPut=v=>jnQ('readwrite',st=>st.put(v)),jnDel=k=>jnQ('readwrite',st=>st.delete(k));
-function jnRenderJobs(){/* today's jobs, then 'late' ones: Jobber marks a job late when an earlier visit wasn't closed out, even if it's on today's schedule (RJ 12/31) */const today=[...(JOBS||[]).filter(j=>j.status==='today'),...(JOBS||[]).filter(j=>j.status==='late')].filter(j=>!/safety meeting|estimates/i.test(j.title||''));const set=new Map();today.forEach(j=>set.set(String(j.job_number),drJobLabel(j)));if(jnJob&&!set.has(jnJob)){const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);set.set(jnJob,j?drJobLabel(j):'#'+jnJob);}
+/* jobs with a visit scheduled today in Jobber (RJ 12/31). Jobber's job status can say "late" for a job that's on today's schedule, so ask for today's visits. Your own jobs first. */
+let TODAYV=null,todayAt=0;
+async function loadToday(){if(!LIVE||!sb||!navigator.onLine||Date.now()-todayAt<120000)return;todayAt=Date.now();try{const {data}=await sb.functions.invoke('today-jobs',{body:{}});if(data&&Array.isArray(data.jobs)){TODAYV=data.jobs;jnRenderJobs();}}catch(x){}}
+function jnRenderJobs(){const mine=String(me&&me.name||'').trim().split(/\s+/)[0].toLowerCase();let today;
+ if(TODAYV){const by=new Map((JOBS||[]).map(j=>[j.job_number,j]));today=TODAYV.map(v=>({...(by.get(v.job_number)||{job_number:v.job_number,title:'',client:''}),_mine:!!mine&&v.crew.some(c=>c.toLowerCase().split(/\s+/)[0]===mine)})).sort((a,b)=>b._mine-a._mine);}
+ else today=(JOBS||[]).filter(j=>j.status==='today');
+ today=today.filter(j=>!/safety meeting|estimates/i.test(j.title||''));const set=new Map();today.forEach(j=>set.set(String(j.job_number),drJobLabel(j)));if(jnJob&&!set.has(jnJob)){const j=(JOBS||[]).find(x=>String(x.job_number)===jnJob);set.set(jnJob,j?drJobLabel(j):'#'+jnJob);}
  $('#jnJobs').innerHTML=[...set].map(([k,l])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${jnJob===k}">${esc(l)}</button>`).join('')||'<span class="fine">No jobs scheduled today in Jobber. Find yours below.</span>';
  $('#jnJobDL').innerHTML=(JOBS||[]).slice(0,400).map(j=>`<option value="${esc(drJobLabel(j))}">`).join('');if(typeof jnMode==='function'&&$('#jnKind'))jnMode();}
 function jnRow(q='',p=''){const first=!document.querySelector('#jnRows .jnR');const d=document.createElement('div');d.className='jnR';d.innerHTML=`<input class="in jnQty" inputmode="decimal" placeholder="${first?'e.g. 2':''}" value="${esc(q)}" aria-label="Quantity"><input class="in jnPart" placeholder="${first?'e.g. 20A GFCI receptacle':''}" value="${esc(p)}" aria-label="Part"><button type="button" aria-label="Remove this part">×</button>`;$('#jnRows').appendChild(d);}
@@ -3136,7 +3142,7 @@ addEventListener('online',()=>{netBar();if(!me)return;lastCheck=0;checkAccess();
 netBar();
 if(LIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 /* new version check: when the app comes back to the screen with signal, reload if a newer version is live */
-const BUILD='20261231185955';let lastVer=0;
+const BUILD='20261231190343';let lastVer=0;
 async function verCheck(){if(!LIVE||!navigator.onLine||Date.now()-lastVer<15000)return;lastVer=Date.now();
   try{const typing=document.querySelector('input:focus,textarea:focus');
     const vr=await fetch('/version.txt',{cache:'no-store'});let v=vr.ok?(await vr.text()).trim():'';if(!/^[\w.-]{1,40}$/.test(v))v='';
